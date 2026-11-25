@@ -2,22 +2,32 @@
 
 ## Gambaran proyek
 - **Bluetech**: WebGIS Perencanaan Ruang Laut & Mitigasi Bencana. Ini tugas akhir mata kuliah Proyek Konsultansi.
-- Teknologi: Next.js 16, React 19, Tailwind v4, shadcn/ui, Prisma + SQLite (`db/custom.db`), peta Leaflet/OpenStreetMap.
-- Analisis Monte Carlo (Analisis Sensitivitas) memakai Python: `python/mcda_engine.py`, dipanggil lewat `/api/mcda`.
-- Saat ini peta di web masih memakai **data simulasi** di `src/lib/bluetech-data.ts`. Data asli ada di folder `data/` dan belum terhubung ke web.
-- Wilayah studi: koordinat data berada di sekitar Kota Makassar (kira-kira 119,38–119,42 BT dan 5,13–5,16 LS).
+- Teknologi: Next.js 16, React 19, Tailwind v4, shadcn/ui, Prisma (PostgreSQL Neon di produksi/preview Vercel atau SQLite lokal `db/custom.db`), peta Leaflet/OpenStreetMap.
+- Analisis MCDA & Monte Carlo (Analisis Sensitivitas): menggunakan `src/lib/analysis-engine.ts` + `python/mcda_engine.py` lewat `/api/mcda`, dengan **fallback TypeScript identik** bila `python3` tidak tersedia pada host Windows/Vercel. Bobot grup ternormalisasi tepat 100%.
+- Antarmuka publik dan Peta Laut sudah terhubung ke **data nyata Kawasan Pantai Losari** di `public/data/` (7 raster bahaya/potensi/fasilitas, 3 GeoJSON zona/atraksi, 2 data pasang surut, batimetri survei USV & DEM aktual, serta 8 foto destinasi wisata). Bagian indikator MCDA non-batimetri yang belum punya lapisan spasial lokal (mis. arus, ekosistem, aksesibilitas) masih memakai nilai simulasi terlabeli jelas (`dataProvenance`).
+- Wilayah studi (turunan gabungan 3 GeoJSON + buffer `0,005°` ≈ 550 m): **Kawasan Pantai Losari, Makassar — `119,38160–119,42102° BT` dan `5,12349–5,16437° LS`** (~4,37 km × 4,52 km).
 
 ## Struktur folder data
 ```
 data/
 ├── raw/                  DATA MENTAH — hanya baca, jangan diubah atau ditimpa
+│   ├── batimetri/        Excel survei USV (`Pengolahan_Batimetri_USV_RTK_Palem.xlsx`) & BigTIFF DEM (`DEM_Apache_Makassar.tif`)
 │   ├── citra_satelit/    Sentinel-2 L2A, 14 Nov 2026 (B02, B03, B04, B08, True color)
 │   └── osm_sulawesi/     Shapefile OpenStreetMap (Geofabrik) seluruh Sulawesi, per 20 Nov 2026
 ├── processed/            Hasil olahan
 │   ├── raster/           GeoTIFF bahaya & fasilitas (7 file)
-│   └── vector/           GeoJSON zona & atraksi (3 file)
+│   ├── vector/           GeoJSON zona & atraksi (3 file)
+│   └── batimetri_losari_ringkasan.json   Ringkasan 7.113 titik QC=OK & 389 sel indikator 15 m
 ├── parameter/            Data parameter (CSV pasang surut)
 └── DATA-CATALOG.md       Daftar rinci setiap file — BACA INI SEBELUM MENYENTUH DATA
+
+public/
+├── data/                 Aset ringan siap-web (< 2 MB, EPSG:4326) hasil `scripts/`
+│   ├── batimetri/        `bathy_shading.png`, `bathy_contours.geojson`, `soundings_lod.json`, `losari_land.png`, `bathy_summary.json`
+│   ├── raster/           7 overlay PNG
+│   ├── vector/           3 GeoJSON bersih
+│   └── parameter/        2 JSON pasang surut
+└── images/destinasi/     8 foto destinasi wisata (JPEG, snake_case, < 400 KB)
 ```
 
 ## Aturan wajib untuk data
@@ -28,11 +38,21 @@ data/
 5. Jangan menaruh TIFF besar (sekitar 55 MB) atau data mentah di `public/`. Browser tidak bisa menampilkannya langsung. Konversi dulu ke PNG overlay, tile, atau GeoJSON yang sudah disederhanakan, lalu taruh hasil ringannya di `public/data/`.
 6. Jangan commit `data/raw/` dan `data/processed/raster/` ke Git (sudah ada di `.gitignore`).
 
-## Sistem koordinat (CRS)
+## Sistem koordinat (CRS) & Datum Batimetri
 - Vektor (GeoJSON, OSM) dan raster besar: **EPSG:4326** (WGS 84).
-- Raster `bahaya_terpadu.tif` dan `potensi_wisata_kelass.tif`: **EPSG:32750** (WGS 84 / UTM zona 50S).
-- Web (Leaflet) memakai EPSG:4326. Reproyeksi dulu bila perlu dan catat di `DATA-CATALOG.md`.
-- Nilai NoData berbeda-beda per raster. Lihat `DATA-CATALOG.md`. Jangan memperlakukan -999, -9999, atau -3.4e38 sebagai data nyata.
+- Raster `bahaya_terpadu.tif`, `potensi_wisata_kelass.tif`, serta seluruh data batimetri USV & BigTIFF `DEM_Apache_Makassar.tif` (meski tag EPSG di header TIFF kosong): **EPSG:32750** (WGS 84 / UTM zona 50S).
+- Datum vertikal resmi batimetri: **LLWS** (*Lowest Low Water Spring*). Hanya **7.113 titik `QC = OK`** (`Bottom Elevation - Tide (m)` dikonversi menjadi kedalaman positif m di bawah LLWS) yang dipakai; 1.796 titik `QC = CHECK` dikecualikan.
+- Web (Leaflet) memakai EPSG:4326. Reproyeksi dulu bila perlu (`scripts/prepare_public_data.mjs` dan `scripts/prepare_bathymetry.mjs`) dan catat di `DATA-CATALOG.md`.
+- Nilai NoData berbeda-beda per raster (`-999`, `-9999`, `-3.4e38`). Lihat `DATA-CATALOG.md`.
+
+## Spesifikasi UI Publik & Konvensi Peta Laut
+1. **Beranda (`public-beranda.tsx`)**: penjelasan ringkas Bluetech & daftar menu di bagian paling atas, diikuti ringkasan seluruh menu (termasuk indikator batimetri).
+2. **Peta Interaktif (`public-peta.tsx`)**: menggabungkan semua layer dalam satu peta (7 raster, Batimetri, Zona & Titik Wisata, Zona & Titik Mitigasi), mendukung 3 basemap termasuk **Mode Peta Laut**, serta menampilkan panel hasil analisis MCDA + Monte Carlo (`losari-analysis-panel.tsx`).
+3. **Zona Potensial Wisata (`public-pariwisata.tsx`)**: peta dengan layer batimetri + legenda terpadu (batimetri langsung di bawah legenda zona), 8 foto destinasi tanpa kredit foto, popup klik berisi judul + foto + informasi singkat, dan tooltip hover tetap aktif.
+4. **Mitigasi Bencana (`public-mitigasi.tsx`)**: peta zona mitigasi + layer batimetri dengan legenda terpadu, data pasang surut, dan formulir **Lapor Masyarakat** di dalam menu ini.
+5. **Edukasi Mitigasi (`public-edukasi.tsx`)**: panduan kesiapsiagaan sesuai bahaya di data olahan (banjir, gelombang ekstrem & abrasi, cuaca ekstrem, gempa bumi).
+6. **Tombol Admin**: di sisi kanan navigasi; membuka dialog login pop-up sebelum masuk ke halaman Admin (`dashboard-view.tsx` juga menampilkan kartu **Peta Laut Pantai Losari – Kedalaman Perairan** nyata).
+7. **Konvensi Peta Laut (`bathymetry-layers.tsx` & `nautical-chart.tsx`)**: 6 kelas kedalaman LLWS (`<0`, `0–1`, `1–2`, `2–3`, `3–4`, `>4 m`), kontur interval `0,5 m` dengan kontur indeks `1,0 m` lebih tebal, soundings multi-LOD *shoal-biased* dirender pada satu layer `<canvas>` (klik untuk detail koordinat desimal + DMS), daratan dari Sentinel-2 NDWI, dan hanya menggunakan nama tempat terverifikasi dari OSM/data.
 
 ## Hal yang belum pasti — tanya pengguna, jangan menebak
 - Arti nilai di raster bahaya (skala 0–1, kelas 0–3, dan lainnya) dan metode pembuatannya.

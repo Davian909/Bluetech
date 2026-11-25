@@ -2,7 +2,7 @@
 
 Daftar data proyek. Informasi bertanda **[terverifikasi]** dibaca langsung dari file (header TIFF, isi CSV/GeoJSON, daftar arsip). Bertanda **[dugaan]** berarti belum pasti dan perlu dikonfirmasi pemilik data.
 
-Terakhir diperiksa: 22 November 2026. Total data sekitar 1,8 GB, 126 entri dalam arsip asli.
+Terakhir diperiksa: 25 November 2026. Total data sekitar 1,8 GB (termasuk data batimetri USV/DEM terbaru dan 8 foto destinasi wisata).
 
 ## Pemetaan nama folder dan file
 
@@ -43,10 +43,10 @@ Semua mencakup area yang sama: **119,0–120,0 BT dan 6,0–5,0 LS** (sekitar 1�
 
 Mencakup area kecil sekitar 4 km × 3,5 km, tipe uint8.
 
-| Nama | Piksel | Resolusi | Nilai | Dugaan isi |
+| Nama | Piksel (L × T) | Resolusi | Nilai | Dugaan isi |
 |---|---|---|---|---|
-| `bahaya_terpadu.tif` | 116 × 132 | sekitar 30 m | 0 (9.770 piksel), 1 (413), 2 (1.688), 3 (3.441) | kelas bahaya terpadu: 1 rendah, 2 sedang, 3 tinggi; 0 di luar area [dugaan] |
-| `potensi_wisata_kelass.tif` | 344 × 387 | 10 m | 0 (57.695), 1 (10.406), 2 (33.188), 3 (31.839) | kelas potensi wisata: 1 rendah, 2 sedang, 3 tinggi; 0 di luar area [dugaan] |
+| `bahaya_terpadu.tif` | 132 × 116 | sekitar 30 m | 0 (9.770 piksel), 1 (413), 2 (1.688), 3 (3.441) | kelas bahaya terpadu: 1 rendah, 2 sedang, 3 tinggi; 0 di luar area [dugaan] |
+| `potensi_wisata_kelass.tif` | 387 × 344 | 10 m | 0 (57.695), 1 (10.406), 2 (33.188), 3 (31.839) | kelas potensi wisata: 1 rendah, 2 sedang, 3 tinggi; 0 di luar area [dugaan] |
 
 Dugaan kelas 1–3 didukung oleh file GeoJSON di bawah (gridcode 1 = Rendah, 2 = Sedang, 3 = Tinggi). Nama file `potensi_wisata_kelass` mengandung salah ketik ("kelass"). Boleh diganti, tapi ubah juga rujukan di kode.
 
@@ -62,9 +62,15 @@ Semua GeoJSON, EPSG:4326.
 |---|---|---|---|---|
 | `zona_mitigasi.geojson` | Polygon / MultiPolygon | 4 | `gridcode`, `zona_mitigasi_bencana`, `Shape_Length`, `Shape_Area` | Bahaya Rendah (1), Sedang (2), Tinggi (3), dan Sempadan Pantai (tanpa gridcode). Area 119,39–119,41 BT, 5,155–5,133 LS |
 | `zona_wisata_FeaturesToJSON.geojson` | Polygon / MultiPolygon | 3 | `gridcode`, `kelas`, `osm_type`, `Shape_Area` | Zona wisata kelas Rendah (1), Sedang (2), Tinggi (3) |
-| `atraksi_wisata.geojson` | Point | 8 | `tourism`, `name`, `osm_id`, `addr_*` | Titik atraksi dari OSM: Gedung Mulo, Museum Kota Makassar, Tugu Sultan Hasanuddin, Patung Tedong Bonga, Patung Macan, Kanebo Art Shop, dan 2 karya seni tanpa nama |
+| `atraksi_wisata.geojson` | Point | 8 | `tourism`, `name`, `osm_id`, `addr_*` | Titik atraksi dari OSM: Gedung Mulo, Museum Kota Makassar, Tugu Sultan Hasanuddin, Patung Tedong Bonga, Patung Macan, Kanebo Art Shop, dan 2 karya seni tanpa nama (dipetakan di aplikasi berdasarkan verifikasi manual pemilik data: `osm_id 10168131146` → Koridor Jl. Metro Tanjung Bunga; `osm_id 11922187303` → Tugu Ikan Mas) |
 
 `atraksi_wisata.geojson` punya banyak kolom kosong (hasil ekspor OSM). Aman diabaikan.
+
+### 2b. Data olahan — ringkasan batimetri (`data/processed/`) — [terverifikasi]
+
+| File | Sumber | Metode & Isi |
+|---|---|---|
+| `batimetri_losari_ringkasan.json` | `data/raw/batimetri/` (Excel USV & DEM TIFF) | Dihasilkan oleh `scripts/prepare_bathymetry.mjs`. Berisi ringkasan 7.113 titik `QC = OK` (datum resmi **LLWS**), distribusi 6 kelas kedalaman, dan **389 sel grid indikator 15 m** (kedalaman rata-rata/minimum & kemiringan dasar laut) untuk analisis MCDA |
 
 ---
 
@@ -74,8 +80,8 @@ Keduanya mencakup **21 November – 20 Desember 2026**.
 
 | Nama baru | Nama asli | Baris | Kolom | Isi |
 |---|---|---|---|---|
-| `pasang_surut_terendah.csv` | `Pasang Surut Terendah.csv` | 74 | `Waktu`, `Ketinggian (m)`, `Jenis` | Daftar kejadian puncak pasang dan lembah surut (37 Pasang, 38 Surut). Ketinggian -0,83 s.d. 0,83 m |
-| `pasang_surut_tertinggi.csv` | `Pasang Surut Tertinggi.csv` | 4.319 | `Date`, `EST`, `MSL`, `LAT` | Deret waktu tiap 10 menit. `MSL` -0,83 s.d. 0,83; `LAT` 0,05 s.d. 1,72; `EST` 0,64 s.d. 2,30 |
+| `pasang_surut_terendah.csv` | `Pasang Surut Terendah.csv` | 75 | `Waktu`, `Ketinggian (m)`, `Jenis` | Daftar kejadian puncak pasang dan lembah surut (37 Pasang, 38 Surut). Ketinggian -0,83 s.d. 0,83 m |
+| `pasang_surut_tertinggi.csv` | `Pasang Surut Tertinggi.csv` | 4.320 | `Date`, `EST`, `MSL`, `LAT` | Deret waktu tiap 10 menit. `MSL` -0,83 s.d. 0,83; `LAT` 0,05 s.d. 1,72; `EST` 0,64 s.d. 2,30 |
 
 > **Perlu dicek:** nama file tampaknya tidak mencerminkan isi (file "Terendah" berisi daftar kejadian, file "Tertinggi" berisi deret waktu). Arti `EST` belum diketahui. `MSL` diduga ketinggian terhadap Mean Sea Level dan `LAT` terhadap Lowest Astronomical Tide. Konfirmasi dengan sumber data.
 
@@ -119,9 +125,20 @@ Tiap layer terdiri atas `.shp`, `.shx`, `.dbf`, `.prj`, `.cpg`. Jangan dipisahka
 
 ---
 
+## 5b. Data mentah — Batimetri (`data/raw/batimetri/`) — [terverifikasi]
+
+Data survei kedalaman perairan aktual di depan Anjungan Pantai Losari / selatan Dermaga Kayu Bangkoa, Makassar. **Hanya baca — jangan diubah atau ditimpa.**
+
+| File | Format & Ukuran | CRS & Cakupan | Detail & Hasil Audit |
+|---|---|---|---|
+| `Pengolahan_Batimetri_USV_RTK_Palem.xlsx` | Excel `.xlsx`, 1,37 MB (5 sheet: `INPUT_CONTROL`, `TIDE_STAFF`, `USV_DATA`, `FIELD_NOTES`, `PROCESSING`) | UTM Zona 50S (`EPSG:32750`), 100% di dalam kotak studi Losari | 8.909 baris pemeruman USV; **7.113 titik `QC = OK`** (dipakai di aplikasi) dan 1.796 titik `QC = CHECK` (dikecualikan). Datum vertikal resmi: **LLWS** (*Lowest Low Water Spring*). Kolom `Bottom Elevation - Tide (m)` bernilai `-4,166 m` s.d. `+0,330 m` (kedalaman positif di bawah LLWS `0,00 – 4,17 m`; 77,5% berada di kelas `2–3 m`) |
+| `DEM_Apache_Makassar.tif` | **BigTIFF** (magic=43), 21,87 MB, `3654 × 3600` piksel, `float32`, kompresi DEFLATE tiled `256 × 256`, resolusi `0,1 m × 0,1 m`, NoData `-9999` | **Tag EPSG tidak tertanam (`null`)**; koordinat sesuai UTM Zona 50S (`EPSG:32750`), area `365,4 m × 360,0 m` (~13,15 Ha; `119,401680–119,404962°E`, `-5,141743 s.d. -5,138477°S`) | Permukaan DEM hasil interpolasi survei USV Apache. **Cross-check vs Excel (`Bottom Elevation - Tide (m)`):** selisih rata-rata `+0,0003 m`, MAE `0,0065 m`, **RMSE `0,0133 m` (1,33 cm)**, 98,7% titik dalam toleransi ±5 cm |
+
+---
+
 ## 6. Data ringan untuk web (`public/data/`) — [terverifikasi]
 
-Dihasilkan otomatis oleh skrip `scripts/prepare_public_data.mjs` (Node.js murni) dari `data/processed/` dan `data/parameter/` tanpa mengubah file sumber. Semua sudah dalam **EPSG:4326** dan dipotong ke wilayah studi **Kawasan Pantai Losari** (`119,380–119,418°E`, `-5,161 s.d. -5,127°S`):
+Dihasilkan otomatis oleh skrip `scripts/prepare_public_data.mjs` (untuk raster/vektor/pasut) dan `scripts/prepare_bathymetry.mjs` (untuk batimetri USV/DEM & garis pantai Sentinel-2) tanpa mengubah file sumber. Semua sudah dalam **EPSG:4326**. Batas wilayah studi turunan dari gabungan 3 GeoJSON + buffer `0,005°` (~550 m) adalah **`119,38160–119,42102°E`, `-5,16437 s.d. -5,12349°S`** (~4,37 km × 4,52 km).
 
 | File di `public/data/` | Sumber | Metode Olah |
 |---|---|---|
@@ -137,10 +154,33 @@ Dihasilkan otomatis oleh skrip `scripts/prepare_public_data.mjs` (Node.js murni)
 | `vector/zona_mitigasi.geojson` | `data/processed/vector/zona_mitigasi.geojson` | Salin bersih + tambah luas (Ha), warna, & arahan mitigasi 4 zona |
 | `parameter/pasang_surut_ekstrem.json` | `data/parameter/pasang_surut_terendah.csv` | Konversi 75 kejadian puncak Pasang & lembah Surut ke JSON |
 | `parameter/pasang_surut_deret.json` | `data/parameter/pasang_surut_tertinggi.csv` | Konversi 4.320 baris deret waktu 10-menitan + ringkasan per jam ke JSON |
+| `batimetri/bathy_shading.png` | `data/raw/batimetri/DEM_Apache_Makassar.tif` | Downsample 1 m (`366 × 360` px, ~4,2 KB), reproyeksi UTM 50S → `EPSG:4326`, pewarnaan 6 kelas kedalaman LLWS (`<0`, `0–1`, `1–2`, `2–3`, `3–4`, `>4 m`) |
+| `batimetri/bathy_contours.geojson` | `data/raw/batimetri/DEM_Apache_Makassar.tif` | Marching-squares kontur kedalaman interval `0,5 m` (indeks tebal tiap `1,0 m`), 15 garis + 9 label (~9,4 KB) |
+| `batimetri/soundings_lod.json` | `data/raw/batimetri/Pengolahan_Batimetri_USV_RTK_Palem.xlsx` | Penipisan *shoal-biased* (nilai terdangkal tiap sel) dari 7.113 titik `QC = OK` dalam 4 level zoom: `z15` (38), `z16` (116), `z17` (283), `z18` (478) (~33,6 KB) |
+| `batimetri/losari_land.png` | `data/raw/citra_satelit/` (`B03` & `B08` Sentinel-2) | Masker daratan/laut NDWI resolusi 10 m (`440 × 450` px, ~6,7 KB) untuk latar Mode Peta Laut (`#f6e9ac` daratan, `#a5924d` garis pantai) |
+| `batimetri/bathy_summary.json` | Excel USV + DEM TIFF | Metadata datum LLWS, batas studi, distribusi kelas kedalaman, dan 389 sel grid indikator 15 m (~74,7 KB) untuk UI & `/api/mcda` |
 | `manifest.json` | Semua sumber di atas | Metadata koordinat batas (`bounds`), legenda, dan statistik ringkas untuk antarmuka publik |
+
+---
+
+## 7. Foto destinasi wisata (`public/images/destinasi/`) — [terverifikasi]
+
+Seluruh 8 file berformat JPEG, penamaan `snake_case`, berukuran di bawah 400 KB, dan dipakai untuk visualisasi kartu serta popup klik di menu **Zona Potensial Wisata** (tanpa kredit foto sesuai arahan pemilik data):
+
+| File | Dimensi (px) | Ukuran | Pemetaan ke Titik Atraksi |
+|---|---|---|---|
+| `gedung_mulo.jpg` | 1200 × 676 | 135 KB | Gedung Mulo |
+| `jalan_metro_tanjung_bunga.jpg` | 1200 × 675 | 313 KB | Koridor Jl. Metro Tanjung Bunga (`osm_id 10168131146`, verifikasi manual) |
+| `kanebo_art_shop_makassar.jpg` | 1360 × 1020 | 379 KB | Kanebo Art Shop Makassar |
+| `museum_kota_makassar.jpg` | 678 × 452 | 85 KB | Museum Kota Makassar |
+| `patung_tedong_bonga.jpg` | 600 × 450 | 63 KB | Patung Tedong Bonga |
+| `taman_patung_macan.jpg` | 1024 × 576 | 72 KB | Patung Macan |
+| `tugu_ikan_mas.jpg` | 736 × 1635 (potret) | 111 KB | Tugu Ikan Mas (`osm_id 11922187303`, verifikasi manual) |
+| `tugu_sultan_hasanuddin.jpg` | 1024 × 539 | 43 KB | Tugu Sultan Hasanuddin |
 
 ---
 
 ## Catatan untuk pengerjaan berikutnya
 - Jalankan ulang `node scripts/prepare_public_data.mjs` setiap kali ada pembaruan file di `data/processed/` atau `data/parameter/`.
+- Jalankan ulang `NODE_OPTIONS=--max-old-space-size=4096 node scripts/prepare_bathymetry.mjs` setiap kali ada pembaruan data batimetri di `data/raw/batimetri/`.
 - Catat setiap file baru yang dibuat di dokumen ini, lengkap dengan sumber, CRS, dan metode pembuatannya.
