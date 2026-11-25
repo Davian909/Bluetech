@@ -1,14 +1,19 @@
 "use client";
 
-/* Menu ZONA POTENSIAL WISATA — menampilkan poligon zona potensi wisata
-   (zona_wisata.geojson) dengan tooltip deskripsi yang muncul saat HOVER,
-   dilengkapi 8 titik objek atraksi wisata OSM (atraksi_wisata.geojson) di
-   Kawasan Pantai Losari. */
+/**
+ * Menu ZONA POTENSIAL WISATA — Kawasan Pantai Losari:
+ *  - Poligon zona potensi wisata (kelas Tinggi, Sedang, Rendah) dengan tooltip HOVER (sticky)
+ *  - Layer Batimetri bersama (shading DEM, kontur 0,5 m, soundings USV 7.113 titik QC=OK)
+ *  - Legenda terpadu: informasi Batimetri diletakkan menyatu di bawah legenda Zona Wisata
+ *  - 8 titik destinasi lengkap dengan foto (public/images/destinasi/) & info singkat:
+ *    hover menampilkan tooltip, klik menampilkan popup foto + judul + informasi singkat.
+ */
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type L from "leaflet";
 import {
   Compass,
+  ImageOff,
   Info,
   Landmark,
   Layers,
@@ -20,10 +25,17 @@ import type { MenuKey } from "@/lib/bluetech-data";
 import {
   fetchManifest,
   fetchZonaWisata,
+  LOSARI_SURVEY_BATHY_CENTER,
+  resolveDestinationVisual,
   type AtraksiItem,
   type LosariManifest,
 } from "@/lib/losari-data";
+import {
+  DEFAULT_BATHY_STATE,
+  type BathymetryControlState,
+} from "@/lib/batimetri-data";
 import { LosariMapNoSsr, type LosariPointMarker } from "./losari-map-loader";
+import { BathymetryControlBar, BathymetryLegendSection } from "./bathymetry-layers";
 import { cn } from "@/lib/utils";
 
 type FilterKelas = "Semua" | "Tinggi" | "Sedang" | "Rendah";
@@ -42,6 +54,7 @@ export function PublicPariwisata({ onNavigate }: { onNavigate: (key: MenuKey) =>
   const [liveAtraksi, setLiveAtraksi] = useState<AtraksiItem[] | null>(null);
   const [filterKelas, setFilterKelas] = useState<FilterKelas>("Semua");
   const [tampilAtraksi, setTampilAtraksi] = useState(true);
+  const [bathyState, setBathyState] = useState<BathymetryControlState>(DEFAULT_BATHY_STATE);
   const [focus, setFocus] = useState<{ lat: number; lon: number; zoom?: number; seq: number } | null>(null);
   const [sorotId, setSorotId] = useState<string | null>(null);
 
@@ -94,10 +107,19 @@ export function PublicPariwisata({ onNavigate }: { onNavigate: (key: MenuKey) =>
     };
   }, []);
 
-  const atraksiList = useMemo(
-    () => liveAtraksi ?? manifest?.vectors.ringkasan.atraksiWisata ?? [],
-    [liveAtraksi, manifest],
-  );
+  const atraksiEnriched = useMemo(() => {
+    const raw = liveAtraksi ?? manifest?.vectors.ringkasan.atraksiWisata ?? [];
+    return raw.map((a) => {
+      const vis = resolveDestinationVisual(a);
+      return {
+        ...a,
+        displayTitle: vis.title,
+        displayCategory: vis.category,
+        displayDescription: vis.description,
+        photo: vis.photo,
+      };
+    });
+  }, [liveAtraksi, manifest]);
 
   const filteredGeo = useMemo<GeoJSON.FeatureCollection | null>(() => {
     if (!zonaGeo) return null;
@@ -110,18 +132,20 @@ export function PublicPariwisata({ onNavigate }: { onNavigate: (key: MenuKey) =>
 
   const markers = useMemo<LosariPointMarker[]>(() => {
     if (!tampilAtraksi) return [];
-    return atraksiList.map((a) => ({
+    return atraksiEnriched.map((a) => ({
       id: a.id,
       lat: a.lat,
       lon: a.lon,
-      title: a.name,
-      category: a.kategori,
-      description: a.deskripsi,
+      title: a.displayTitle,
+      category: a.displayCategory,
+      description: a.displayDescription,
       color: a.tourism === "museum" ? "#0f507a" : "#7c3aed",
       glyph: a.tourism === "museum" ? "museum" : "art",
-      extra: a.operator ? `Pengelola: ${a.operator}` : "Data tersinkronisasi dengan Admin",
+      photo: a.photo,
+      photoAlt: a.displayTitle,
+      extra: a.operator ? `Pengelola: ${a.operator}` : null,
     }));
-  }, [atraksiList, tampilAtraksi]);
+  }, [atraksiEnriched, tampilAtraksi]);
 
   const geojsonStyle = useCallback((feature?: GeoJSON.Feature): L.PathOptions => {
     const warna = (feature?.properties?.warna as string) || "#0ea5e9";
@@ -130,11 +154,10 @@ export function PublicPariwisata({ onNavigate }: { onNavigate: (key: MenuKey) =>
       fillColor: warna,
       weight: 1.8,
       opacity: 0.95,
-      fillOpacity: 0.48,
+      fillOpacity: 0.45,
     };
   }, []);
 
-  // Tooltip yang langsung muncul saat kursor diarahkan (hover) di atas poligon zona
   const geojsonHoverTooltip = useCallback((feature: GeoJSON.Feature): string => {
     const p = feature.properties || {};
     const kelas = escapeHtml(String(p.kelas ?? "-"));
@@ -163,12 +186,22 @@ export function PublicPariwisata({ onNavigate }: { onNavigate: (key: MenuKey) =>
   const zonaRingkasan = manifest?.vectors.ringkasan.zonaWisata ?? [];
   const totalLuasHa = zonaRingkasan.reduce((acc, z) => acc + z.luasHa, 0);
 
-  const lihatAtraksi = (a: AtraksiItem) => {
+  const lihatAtraksi = (a: (typeof atraksiEnriched)[number]) => {
     setTampilAtraksi(true);
     setSorotId(a.id);
     setFocus({ lat: a.lat, lon: a.lon, zoom: 16, seq: Date.now() });
     requestAnimationFrame(() => {
       document.getElementById("peta-zona-wisata")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  };
+
+  const focusBathy = () => {
+    setBathyState((s) => ({ ...s, enabled: true }));
+    setFocus({
+      lat: LOSARI_SURVEY_BATHY_CENTER[0],
+      lon: LOSARI_SURVEY_BATHY_CENTER[1],
+      zoom: 16,
+      seq: Date.now(),
     });
   };
 
@@ -178,16 +211,17 @@ export function PublicPariwisata({ onNavigate }: { onNavigate: (key: MenuKey) =>
       <section className="flex flex-col gap-2">
         <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-reef-500/12 px-3 py-1 text-[11.5px] font-semibold text-reef-700 dark:text-reef-200">
           <Compass className="size-3.5" />
-          Kawasan Pantai Losari · Perencanaan Pariwisata Pesisir
+          Kawasan Pantai Losari · Perencanaan Pariwisata &amp; Batimetri
         </span>
         <h1 className="text-[23px] font-bold tracking-tight text-foreground md:text-[26px]">
           Zona Potensial Wisata
         </h1>
         <p className="max-w-3xl text-[13.5px] leading-relaxed text-muted-foreground">
           Peta zonasi tingkat potensi pengembangan wisata pesisir (kelas <b>Tinggi</b>, <b>Sedang</b>,
-          dan <b>Rendah</b>) beserta sebaran <b>{atraksiList.length} titik atraksi wisata</b> terdata di Kawasan Pantai
-          Losari. Arahkan kursor (<i>hover</i>) ke area poligon pada peta untuk membaca deskripsi dan
-          arahan aktivitas masing-masing zona.
+          dan <b>Rendah</b>), lapisan <b>batimetri kedalaman perairan (datum LLWS)</b>, serta{" "}
+          <b>{atraksiEnriched.length} destinasi wisata</b> lengkap dengan foto dan informasi singkat.
+          Arahkan kursor (<i>hover</i>) untuk tooltip cepat, atau <b>klik titik destinasi</b> untuk
+          membuka popup foto &amp; detail.
         </p>
       </section>
 
@@ -229,33 +263,33 @@ export function PublicPariwisata({ onNavigate }: { onNavigate: (key: MenuKey) =>
           <div className="flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-2 text-[12.5px] font-bold text-foreground">
               <Landmark className="size-4 text-ocean-600" />
-              Titik Atraksi OSM
+              Destinasi Terdata
             </span>
             <span className="rounded-full bg-ocean-500/12 px-2 py-0.5 text-[11px] font-semibold text-ocean-700 dark:text-ocean-200">
-              Eksisting
+              Berfoto
             </span>
           </div>
           <p className="mt-2.5 text-[24px] font-bold tracking-tight text-foreground tabular-nums">
-            {atraksiList.length}{" "}
+            {atraksiEnriched.length}{" "}
             <span className="text-[13px] font-medium text-muted-foreground">titik</span>
           </p>
           <p className="mt-1 text-[11.5px] text-muted-foreground">
-            Museum, patung/monumen, dan karya seni pesisir
+            Museum, monumen, taman patung, dan karya seni pesisir
           </p>
         </article>
       </section>
 
-      {/* Peta Zona Potensial Wisata dengan Hover Tooltip */}
+      {/* Peta Zona Potensial Wisata + Layer Batimetri + Legenda Terpadu */}
       <section id="peta-zona-wisata" className="pub-card scroll-mt-24 flex flex-col gap-3 rounded-2xl p-4 md:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="flex items-center gap-2 text-[16px] font-bold text-foreground">
               <Layers className="size-4.5 text-primary" />
-              Peta Zonasi Potensi Wisata &amp; Titik Atraksi
+              Peta Zonasi Wisata, Destinasi, &amp; Batimetri
             </h2>
             <p className="mt-0.5 flex items-center gap-1.5 text-[12px] text-muted-foreground">
               <MousePointerClick className="size-3.5 text-primary" />
-              Arahkan kursor (hover) ke poligon zona atau titik atraksi untuk menampilkan deskripsi.
+              Hover untuk tooltip zona; klik titik destinasi untuk popup foto &amp; klik angka kedalaman untuk detail koordinat.
             </p>
           </div>
 
@@ -286,42 +320,49 @@ export function PublicPariwisata({ onNavigate }: { onNavigate: (key: MenuKey) =>
                   : "border-border bg-card text-muted-foreground hover:text-foreground",
               )}
             >
-              {tampilAtraksi ? "Titik Atraksi: Aktif" : "Titik Atraksi: Sembunyi"}
+              {tampilAtraksi ? "Titik Destinasi: Aktif" : "Titik Destinasi: Sembunyi"}
             </button>
           </div>
         </div>
 
+        {/* Kontrol layer Batimetri bersama */}
+        <BathymetryControlBar state={bathyState} onChange={setBathyState} onFocusSurvey={focusBathy} />
+
         <LosariMapNoSsr
-          height="520px"
+          height="540px"
           geojson={filteredGeo}
           geojsonKey={`wisata-${filterKelas}`}
           geojsonStyle={geojsonStyle}
           geojsonHoverTooltip={geojsonHoverTooltip}
+          bathymetry={bathyState}
           markers={markers}
           focus={focus}
           bottomRightSlot={
-            <div className="rounded-xl border border-border/80 bg-white/95 p-3 shadow-md backdrop-blur-sm dark:bg-ocean-900/95">
+            <div className="max-h-[290px] overflow-y-auto rounded-xl border border-border/80 bg-white/95 p-3 shadow-md backdrop-blur-sm dark:bg-ocean-900/95">
               <p className="text-[10.5px] font-bold uppercase tracking-wide text-muted-foreground">
                 Legenda Zona Wisata
               </p>
-              <div className="mt-2 flex flex-col gap-1.5 text-[11.5px] text-foreground">
+              <div className="mt-1.5 flex flex-col gap-1 text-[11px] text-foreground">
                 {zonaRingkasan.map((z) => (
                   <span key={z.kelas} className="flex items-center gap-2">
-                    <span className="h-2.5 w-4 rounded-[3px]" style={{ backgroundColor: z.warna }} />
+                    <span className="h-2.5 w-3.5 rounded-[3px]" style={{ backgroundColor: z.warna }} />
                     Potensi {z.kelas} ({z.luasHa.toLocaleString("id-ID")} Ha)
                   </span>
                 ))}
                 {tampilAtraksi ? (
-                  <div className="mt-1.5 flex flex-col gap-1 border-t border-border/60 pt-1.5">
+                  <div className="mt-1 flex flex-col gap-1 border-t border-border/50 pt-1">
                     <span className="flex items-center gap-2">
-                      <span className="size-2.5 rounded-full bg-[#0f507a]" /> Museum ({atraksiList.filter((a) => a.tourism === "museum").length} titik)
+                      <span className="size-2.5 rounded-full bg-[#0f507a]" /> Museum ({atraksiEnriched.filter((a) => a.tourism === "museum").length} titik)
                     </span>
                     <span className="flex items-center gap-2">
-                      <span className="size-2.5 rounded-full bg-[#7c3aed]" /> Atraksi &amp; Karya Seni ({atraksiList.filter((a) => a.tourism !== "museum").length} titik)
+                      <span className="size-2.5 rounded-full bg-[#7c3aed]" /> Destinasi &amp; Karya Seni ({atraksiEnriched.filter((a) => a.tourism !== "museum").length} titik)
                     </span>
                   </div>
                 ) : null}
               </div>
+
+              {/* Legenda Batimetri menyatu di bawah legenda Zona Wisata */}
+              {bathyState.enabled ? <BathymetryLegendSection compact dividerTop /> : null}
             </div>
           }
         />
@@ -353,52 +394,67 @@ export function PublicPariwisata({ onNavigate }: { onNavigate: (key: MenuKey) =>
         </div>
       </section>
 
-      {/* Daftar 8 titik atraksi wisata (OSM) */}
+      {/* Daftar 8 destinasi wisata lengkap dengan FOTO & info singkat */}
       <section className="flex flex-col gap-3">
         <div>
           <h2 className="text-[18px] font-bold text-foreground">
-            Sebaran {atraksiList.length} Titik Atraksi Wisata Kawasan Pantai Losari
+            Sebaran {atraksiEnriched.length} Destinasi Wisata Kawasan Pantai Losari
           </h2>
           <p className="mt-0.5 text-[13px] text-muted-foreground">
-            Titik objek budaya, monumen, dan karya seni yang berada di sekitar Kawasan Pantai Losari.
-            Klik <b>Lihat di Peta</b> untuk menyorot lokasinya.
+            Setiap destinasi dilengkapi dokumentasi foto dan informasi singkat. Klik <b>Lihat di Peta</b>{" "}
+            untuk menyorot lokasinya lalu klik penanda pada peta untuk membuka popup detail.
           </p>
         </div>
 
-        <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
-          {atraksiList.map((a) => {
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {atraksiEnriched.map((a) => {
             const isMuseum = a.tourism === "museum";
             return (
               <article
                 key={a.id}
                 className={cn(
-                  "pub-card flex flex-col justify-between rounded-2xl p-4",
+                  "pub-card flex flex-col justify-between overflow-hidden rounded-2xl",
                   sorotId === a.id && "ring-2 ring-primary",
                 )}
               >
                 <div>
-                  <div className="flex items-center gap-2">
+                  {/* Foto destinasi (object-cover agar potret maupun lanskap rapi) */}
+                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-secondary">
+                    {a.photo ? (
+                      <img
+                        src={a.photo}
+                        alt={a.displayTitle}
+                        loading="lazy"
+                        className="size-full object-cover transition-transform duration-300 hover:scale-105"
+                      />
+                    ) : (
+                      <div className="flex size-full flex-col items-center justify-center gap-1 text-muted-foreground/70">
+                        <ImageOff className="size-6" />
+                        <span className="text-[11px]">Foto belum tersedia</span>
+                      </div>
+                    )}
                     <span
                       className={cn(
-                        "flex size-8 shrink-0 items-center justify-center rounded-lg text-white",
-                        isMuseum ? "bg-[#0f507a]" : "bg-[#7c3aed]",
+                        "absolute top-2.5 left-2.5 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold text-white shadow-sm",
+                        isMuseum ? "bg-[#0f507a]/92" : "bg-[#7c3aed]/92",
                       )}
                     >
-                      {isMuseum ? <Landmark className="size-4" /> : <Palette className="size-4" />}
-                    </span>
-                    <span className="text-[11px] font-semibold text-muted-foreground">
-                      {a.kategori}
+                      {isMuseum ? <Landmark className="size-3" /> : <Palette className="size-3" />}
+                      {a.displayCategory}
                     </span>
                   </div>
-                  <h3 className="mt-2.5 text-[14px] font-bold leading-snug text-foreground">
-                    {a.name}
-                  </h3>
-                  <p className="mt-1 text-[12px] leading-relaxed text-muted-foreground">
-                    {a.deskripsi}
-                  </p>
+
+                  <div className="p-4 pb-2">
+                    <h3 className="text-[14px] font-bold leading-snug text-foreground">
+                      {a.displayTitle}
+                    </h3>
+                    <p className="mt-1.5 text-[12px] leading-relaxed text-muted-foreground">
+                      {a.displayDescription}
+                    </p>
+                  </div>
                 </div>
 
-                <div className="mt-3 flex flex-col gap-2 border-t border-border/60 pt-2.5">
+                <div className="flex flex-col gap-2 border-t border-border/60 p-4 pt-2.5">
                   <span className="font-mono text-[10.5px] text-muted-foreground">
                     {Math.abs(a.lat).toFixed(5)}° LS, {a.lon.toFixed(5)}° BT
                   </span>
@@ -419,8 +475,8 @@ export function PublicPariwisata({ onNavigate }: { onNavigate: (key: MenuKey) =>
         <div className="mt-1 flex items-start gap-2 rounded-xl border border-info/25 bg-info/8 p-3.5 text-[12px] leading-relaxed text-muted-foreground">
           <Info className="mt-0.5 size-4 shrink-0 text-info" />
           <p>
-            Pengembangan kawasan wisata tetap perlu memperhatikan batas sempadan pantai dan tingkat
-            kerawanan bencana pada menu{" "}
+            Pengembangan kawasan wisata tetap perlu memperhatikan batas sempadan pantai, kondisi
+            kedalaman perairan (batimetri), dan tingkat kerawanan bencana pada menu{" "}
             <button
               type="button"
               onClick={() => onNavigate("pub-mitigasi")}

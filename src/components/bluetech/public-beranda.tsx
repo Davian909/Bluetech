@@ -37,19 +37,19 @@ const DAFTAR_MENU: {
   {
     key: "pub-peta",
     judul: "Peta Interaktif",
-    desc: "Eksplorasi seluruh 7 output raster bahaya, kelas wisata, dan fasilitas umum dalam satu peta.",
+    desc: "Satu peta lengkap: 7 raster, Batimetri nyata (Mode Peta Laut), zona & titik wisata/mitigasi, serta analisis MCDA.",
     icon: MapIcon,
   },
   {
     key: "pub-pariwisata",
     judul: "Zona Potensial Wisata",
-    desc: "Zonasi potensi wisata kelas Tinggi, Sedang, Rendah dengan deskripsi hover & 8 titik atraksi.",
+    desc: "Zonasi kelas Tinggi–Rendah, lapisan batimetri, serta 8 destinasi lengkap dengan foto & popup detail.",
     icon: Compass,
   },
   {
     key: "pub-mitigasi",
     judul: "Mitigasi Bencana",
-    desc: "Peta zona mitigasi & sempadan pantai, grafik pasang surut, serta formulir Lapor Masyarakat.",
+    desc: "Peta zona mitigasi, sempadan pantai, batimetri, grafik pasang surut, dan formulir Lapor Masyarakat.",
     icon: ShieldAlert,
   },
   {
@@ -143,10 +143,10 @@ export function PublicBeranda({ onNavigate }: { onNavigate: (key: MenuKey) => vo
 
             <div className="mt-1 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[12px] text-white/80">
               <span className="inline-flex items-center gap-1.5">
-                <Layers className="size-3.5" /> {rasters.length || 7} Output Raster Aktif
+                <Layers className="size-3.5" /> {rasters.length || 7} Output Raster + Batimetri USV/DEM (LLWS)
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Database className="size-3.5" /> 3 Layer Vektor GeoJSON &amp; 2 Data Pasang Surut
+                <Database className="size-3.5" /> 3 Layer GeoJSON · 7.113 Titik Sounding · 2 Data Pasang Surut
               </span>
             </div>
           </div>
@@ -241,9 +241,10 @@ export function PublicBeranda({ onNavigate }: { onNavigate: (key: MenuKey) => vo
             </div>
 
             <p className="mt-4 text-[12.5px] leading-relaxed text-muted-foreground">
-              Seluruh layer raster sudah diselaraskan ke sistem koordinat <b>WGS 84 (EPSG:4326)</b>{" "}
-              dan dipotong ke area studi Kawasan Pantai Losari, lengkap dengan pengatur transparansi
-              dan legenda masing-masing.
+              Seluruh layer raster, <b>batimetri nyata (0,0–4,17 m LLWS; kontur 0,5 m &amp; 7.113
+              sounding USV QC=OK)</b>, zona wisata, dan zona mitigasi telah diselaraskan ke{" "}
+              <b>WGS 84 (EPSG:4326)</b> serta dilengkapi <b>Mode Peta Laut</b> dan{" "}
+              <b>analisis indikator batimetri (MCDA + Monte Carlo)</b>.
             </p>
           </article>
 
@@ -293,8 +294,9 @@ export function PublicBeranda({ onNavigate }: { onNavigate: (key: MenuKey) => vo
             </div>
 
             <p className="mt-3.5 text-[12px] text-muted-foreground">
-              Dilengkapi titik atraksi eksisting seperti Gedung Mulo, Museum Kota Makassar, Patung
-              Tedong Bonga, Tugu Sultan Hasanuddin, Patung Macan, dan karya seni pesisir.
+              Dilengkapi lapisan batimetri dan foto 8 destinasi: Gedung Mulo, Museum Kota Makassar,
+              Patung Tedong Bonga, Tugu Sultan Hasanuddin, Patung Macan, Kanebo Art Shop, Koridor Jl.
+              Metro Tanjung Bunga, dan Tugu Ikan Mas.
             </p>
           </article>
 

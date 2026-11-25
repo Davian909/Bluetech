@@ -376,7 +376,6 @@ export function LosariMap({
               <div className="w-[245px] text-[12px] leading-snug text-ocean-900">
                 {m.photo ? (
                   <div className="mb-2 overflow-hidden rounded-lg border border-black/10 bg-ocean-50">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={m.photo}
                       alt={m.photoAlt || m.title}

@@ -1,28 +1,54 @@
 "use client";
 
-/* Menu PETA INTERAKTIF — menampilkan seluruh 7 output raster hasil pengolahan
-   pada Kawasan Pantai Losari dalam satu peta interaktif (Leaflet + OSM/Satelit Esri). */
+/**
+ * Menu PETA INTERAKTIF — mencakup SELURUH data Kawasan Pantai Losari dalam 1 peta:
+ *  - 7 output raster olahan (Kebencanaan, Pariwisata, Infrastruktur)
+ *  - Batimetri Nyata (Shading DEM + Kontur 0,5 m + Sounding USV 7.113 titik QC=OK, LLWS)
+ *  - Mode "Peta Laut" (gaya nautical chart klasik Pantai Losari) + Satelit Esri + OSM
+ *  - Zona Potensial Wisata + 8 titik atraksi berfoto
+ *  - Zona Mitigasi Bencana + titik laporan/mitigasi warga
+ *  - Panel Hasil Analisis Kesesuaian & Sensitivitas Monte Carlo (Indikator Batimetri)
+ */
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import type L from "leaflet";
 import {
   AlertCircle,
+  Compass,
+  Crosshair,
   Eye,
   EyeOff,
   Info,
   Layers,
   Map as MapIcon,
   RotateCcw,
+  ShieldAlert,
+  Waves,
 } from "lucide-react";
 import {
   fetchManifest,
+  fetchZonaMitigasi,
+  fetchZonaWisata,
+  LOKASI_LOSARI_COORDS,
+  LOSARI_SURVEY_BATHY_CENTER,
+  resolveDestinationVisual,
+  type AtraksiItem,
   type LosariManifest,
   type RasterLayerMeta,
 } from "@/lib/losari-data";
 import {
+  DEFAULT_BATHY_STATE,
+  type BathymetryControlState,
+} from "@/lib/batimetri-data";
+import {
   LosariMapNoSsr,
   type LosariBasemap,
+  type LosariGeoJsonLayer,
+  type LosariPointMarker,
   type LosariRasterOverlay,
 } from "./losari-map-loader";
+import { BathymetryLegendSection } from "./bathymetry-layers";
+import { LosariAnalysisPanel } from "./losari-analysis-panel";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Slider } from "@/components/ui/slider";
 import { cn } from "@/lib/utils";
@@ -32,6 +58,14 @@ const KATEGORI_URUT: RasterLayerMeta["category"][] = [
   "Pariwisata",
   "Infrastruktur",
 ];
+
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
 
 function RasterLegendBlock({ layer }: { layer: RasterLayerMeta }) {
   if (layer.legend.type === "gradient") {
@@ -73,27 +107,56 @@ function RasterLegendBlock({ layer }: { layer: RasterLayerMeta }) {
   );
 }
 
+interface ReportPointRow {
+  id: string;
+  code: string;
+  category: string;
+  location: string;
+  description: string;
+  status: string;
+}
+
 export function PublicPeta() {
   const [manifest, setManifest] = useState<LosariManifest | null>(null);
   const [syncedRasters, setSyncedRasters] = useState<RasterLayerMeta[]>([]);
+  const [zonaWisataGeo, setZonaWisataGeo] = useState<GeoJSON.FeatureCollection | null>(null);
+  const [zonaMitigasiGeo, setZonaMitigasiGeo] = useState<GeoJSON.FeatureCollection | null>(null);
+  const [atraksiList, setAtraksiList] = useState<AtraksiItem[]>([]);
+  const [reportRows, setReportRows] = useState<ReportPointRow[]>([]);
   const [error, setError] = useState<string | null>(null);
-  const [basemap, setBasemap] = useState<LosariBasemap>("standard");
+
+  const [basemap, setBasemap] = useState<LosariBasemap>("satelit");
   const [visibleMap, setVisibleMap] = useState<Record<string, boolean>>({});
   const [opacityMap, setOpacityMap] = useState<Record<string, number>>({});
+  const [bathyState, setBathyState] = useState<BathymetryControlState>(DEFAULT_BATHY_STATE);
+  const [showZonaWisata, setShowZonaWisata] = useState(false);
+  const [showTitikWisata, setShowTitikWisata] = useState(true);
+  const [showZonaMitigasi, setShowZonaMitigasi] = useState(false);
+  const [showTitikMitigasi, setShowTitikMitigasi] = useState(true);
+  const [focus, setFocus] = useState<{ lat: number; lon: number; zoom?: number; seq: number } | null>(null);
 
   useEffect(() => {
     let mounted = true;
     Promise.all([
       fetchManifest(),
+      fetchZonaWisata(),
+      fetchZonaMitigasi(),
       fetch("/api/datasets?public=1", { cache: "no-store" })
         .then((r) => (r.ok ? r.json() : null))
         .catch(() => null),
+      fetch("/api/attractions", { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null),
+      fetch("/api/reports", { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null),
     ])
-      .then(([m, dsResp]) => {
+      .then(([m, zw, zm, dsResp, attrResp, repResp]) => {
         if (!mounted) return;
         setManifest(m);
+        setZonaWisataGeo(zw);
+        setZonaMitigasiGeo(zm);
 
-        // Sinkronisasi metadata & status tampil publik dari SQLite (Admin Manajemen Data)
         const dbItems: {
           slug: string;
           name: string;
@@ -133,14 +196,49 @@ export function PublicPeta() {
         const op: Record<string, number> = {};
         for (const r of merged) {
           vis[r.id] = r.defaultVisible;
-          op[r.id] = 0.78;
+          op[r.id] = 0.72;
         }
-        // Jika tidak ada default aktif, aktifkan layer pertama agar peta tidak kosong
         if (merged.length > 0 && !Object.values(vis).some(Boolean)) {
           vis[merged[0].id] = true;
         }
         setVisibleMap(vis);
         setOpacityMap(op);
+
+        if (Array.isArray(attrResp?.items)) {
+          setAtraksiList(
+            attrResp.items.map(
+              (it: {
+                id: string;
+                code?: string | null;
+                name: string;
+                category: string;
+                tourismType: string;
+                description: string;
+                operator?: string | null;
+                lat: number;
+                lon: number;
+              }) => ({
+                id: it.id,
+                osm_id: it.code ?? it.id,
+                name: it.name,
+                original_name: it.name,
+                tourism: it.tourismType,
+                kategori: it.category,
+                artwork_type: null,
+                operator: it.operator ?? null,
+                deskripsi: it.description,
+                lat: it.lat,
+                lon: it.lon,
+              }),
+            ),
+          );
+        } else {
+          setAtraksiList(m.vectors.ringkasan.atraksiWisata ?? []);
+        }
+
+        if (Array.isArray(repResp?.items)) {
+          setReportRows(repResp.items as ReportPointRow[]);
+        }
       })
       .catch((e) => {
         if (mounted) setError(e instanceof Error ? e.message : "Gagal memuat katalog peta");
@@ -150,21 +248,115 @@ export function PublicPeta() {
     };
   }, []);
 
-  const activeLayers = useMemo(() => {
-    return syncedRasters.filter((r) => visibleMap[r.id]);
-  }, [syncedRasters, visibleMap]);
+  const activeRasters = useMemo(
+    () => syncedRasters.filter((r) => visibleMap[r.id]),
+    [syncedRasters, visibleMap],
+  );
 
   const mapRasters: LosariRasterOverlay[] = useMemo(
     () =>
-      activeLayers.map((r, idx) => ({
+      activeRasters.map((r, idx) => ({
         id: r.id,
         url: r.url,
         bounds: r.bounds,
-        opacity: opacityMap[r.id] ?? 0.78,
+        opacity: opacityMap[r.id] ?? 0.72,
         zIndex: 200 + idx,
       })),
-    [activeLayers, opacityMap],
+    [activeRasters, opacityMap],
   );
+
+  const extraGeojsons = useMemo<LosariGeoJsonLayer[]>(() => {
+    const out: LosariGeoJsonLayer[] = [];
+    if (showZonaWisata && zonaWisataGeo) {
+      out.push({
+        id: "peta-zona-wisata",
+        data: zonaWisataGeo,
+        style: (f?: GeoJSON.Feature): L.PathOptions => {
+          const warna = (f?.properties?.warna as string) || "#0ea5e9";
+          return { color: warna, fillColor: warna, weight: 1.6, opacity: 0.9, fillOpacity: 0.35 };
+        },
+        hoverTooltip: (f: GeoJSON.Feature) => {
+          const p = f.properties || {};
+          return `<div style="font-family:var(--font-sans),sans-serif;line-height:1.4;">
+            <strong style="font-size:12.5px;color:#072c47;">Zona Wisata: ${escapeHtml(String(p.kelas ?? "-"))}</strong>
+            <div style="font-size:11px;color:#146795;">Luas: ${Number(p.luas_ha ?? 0).toLocaleString("id-ID")} Ha</div>
+            <p style="margin:3px 0 0;font-size:11px;color:#0b3d5f;">${escapeHtml(String(p.ringkas ?? ""))}</p>
+          </div>`;
+        },
+      });
+    }
+    if (showZonaMitigasi && zonaMitigasiGeo) {
+      out.push({
+        id: "peta-zona-mitigasi",
+        data: zonaMitigasiGeo,
+        style: (f?: GeoJSON.Feature): L.PathOptions => {
+          const warna = (f?.properties?.warna as string) || "#ef4444";
+          const isSemp = f?.properties?.zona_mitigasi_bencana === "Sempadan Pantai";
+          return {
+            color: warna,
+            fillColor: warna,
+            weight: isSemp ? 2 : 1.6,
+            dashArray: isSemp ? "5 4" : undefined,
+            opacity: 0.92,
+            fillOpacity: isSemp ? 0.28 : 0.38,
+          };
+        },
+        hoverTooltip: (f: GeoJSON.Feature) => {
+          const p = f.properties || {};
+          return `<div style="font-family:var(--font-sans),sans-serif;line-height:1.4;">
+            <strong style="font-size:12.5px;color:#072c47;">${escapeHtml(String(p.zona_mitigasi_bencana ?? "-"))}</strong>
+            <div style="font-size:11px;color:#146795;">Luas: ${Number(p.luas_ha ?? 0).toLocaleString("id-ID")} Ha</div>
+            <p style="margin:3px 0 0;font-size:11px;color:#0b3d5f;">${escapeHtml(String(p.arahan ?? p.ringkas ?? ""))}</p>
+          </div>`;
+        },
+      });
+    }
+    return out;
+  }, [showZonaWisata, zonaWisataGeo, showZonaMitigasi, zonaMitigasiGeo]);
+
+  const markers = useMemo<LosariPointMarker[]>(() => {
+    const out: LosariPointMarker[] = [];
+    if (showTitikWisata) {
+      for (const a of atraksiList) {
+        const vis = resolveDestinationVisual(a);
+        out.push({
+          id: `attr-${a.id}`,
+          lat: a.lat,
+          lon: a.lon,
+          title: vis.title,
+          category: vis.category,
+          description: vis.description,
+          color: a.tourism === "museum" ? "#0f507a" : "#7c3aed",
+          glyph: a.tourism === "museum" ? "museum" : "art",
+          photo: vis.photo,
+          photoAlt: vis.title,
+          extra: a.operator ? `Pengelola: ${a.operator}` : null,
+        });
+      }
+    }
+    if (showTitikMitigasi) {
+      // Kelompokkan titik laporan/mitigasi pada sub-lokasi Losari (sedikit offset bila lokasi sama)
+      const seenLoc = new Map<string, number>();
+      for (const r of reportRows) {
+        const base = LOKASI_LOSARI_COORDS[r.location];
+        if (!base) continue;
+        const cnt = seenLoc.get(r.location) ?? 0;
+        seenLoc.set(r.location, cnt + 1);
+        out.push({
+          id: `rep-${r.id}`,
+          lat: base[0] + cnt * 0.0005,
+          lon: base[1] + cnt * 0.0005,
+          title: `${r.category} (${r.code})`,
+          category: `Titik Mitigasi · ${r.status.toUpperCase()}`,
+          description: r.description,
+          color: r.status === "selesai" ? "#1e9c80" : r.status === "diproses" ? "#d97706" : "#dc2626",
+          glyph: "shield",
+          extra: `Lokasi: ${r.location}`,
+        });
+      }
+    }
+    return out;
+  }, [showTitikWisata, atraksiList, showTitikMitigasi, reportRows]);
 
   const toggleLayer = (id: string, checked: boolean) => {
     setVisibleMap((prev) => ({ ...prev, [id]: checked }));
@@ -186,42 +378,82 @@ export function PublicPeta() {
     const op: Record<string, number> = {};
     for (const r of syncedRasters) {
       vis[r.id] = r.defaultVisible;
-      op[r.id] = 0.78;
+      op[r.id] = 0.72;
     }
     if (syncedRasters.length > 0 && !Object.values(vis).some(Boolean)) {
       vis[syncedRasters[0].id] = true;
     }
     setVisibleMap(vis);
     setOpacityMap(op);
+    setBathyState(DEFAULT_BATHY_STATE);
+    setShowZonaWisata(false);
+    setShowTitikWisata(true);
+    setShowZonaMitigasi(false);
+    setShowTitikMitigasi(true);
   };
 
-  const hideAll = () => {
+  const hideAllRasters = () => {
     const vis: Record<string, boolean> = {};
     for (const r of syncedRasters) vis[r.id] = false;
     setVisibleMap(vis);
   };
 
+  const activateNauticalMode = () => {
+    setBasemap("nautical");
+    setBathyState({ enabled: true, showShading: true, showContours: true, showSoundings: true, opacity: 0.9 });
+    // Matikan raster opaque agar nuansa Peta Laut jernih, tetapi pengguna tetap bisa menyalakannya kapan saja
+    hideAllRasters();
+    setFocus({
+      lat: LOSARI_SURVEY_BATHY_CENTER[0],
+      lon: LOSARI_SURVEY_BATHY_CENTER[1],
+      zoom: 16,
+      seq: Date.now(),
+    });
+  };
+
+  const focusPoint = useCallback((lat: number, lon: number, zoom = 17) => {
+    setFocus({ lat, lon, zoom, seq: Date.now() });
+    requestAnimationFrame(() => {
+      document.getElementById("kanvas-peta-raster")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }, []);
+
+  const hasAnyLegend =
+    activeRasters.length > 0 || showZonaWisata || showZonaMitigasi || bathyState.enabled;
+
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-7 md:px-6 md:py-9">
-      {/* Kepala halaman */}
+      {/* Kepala halaman & pemilih mode peta */}
       <section className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-ocean-500/12 px-3 py-1 text-[11.5px] font-semibold text-ocean-700 dark:text-ocean-200">
               <MapIcon className="size-3.5" />
-              Kawasan Pantai Losari · Kota Makassar
+              Kawasan Pantai Losari · WebGIS Terpadu &amp; Peta Laut
             </span>
             <h1 className="mt-2 text-[23px] font-bold tracking-tight text-foreground md:text-[26px]">
-              Peta Interaktif Output Raster
+              Peta Interaktif Kawasan Pantai Losari
             </h1>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setBasemap("satelit")}
+              className={cn(
+                "rounded-xl border px-3 py-1.5 text-[12px] font-semibold transition-colors",
+                basemap === "satelit"
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : "border-border bg-card text-muted-foreground hover:text-foreground",
+              )}
+            >
+              Satelit (Esri)
+            </button>
             <button
               type="button"
               onClick={() => setBasemap("standard")}
               className={cn(
-                "rounded-xl border px-3 py-1.5 text-[12.5px] font-semibold transition-colors",
+                "rounded-xl border px-3 py-1.5 text-[12px] font-semibold transition-colors",
                 basemap === "standard"
                   ? "border-primary bg-primary text-primary-foreground"
                   : "border-border bg-card text-muted-foreground hover:text-foreground",
@@ -231,22 +463,32 @@ export function PublicPeta() {
             </button>
             <button
               type="button"
-              onClick={() => setBasemap("satelit")}
+              onClick={activateNauticalMode}
               className={cn(
-                "rounded-xl border px-3 py-1.5 text-[12.5px] font-semibold transition-colors",
-                basemap === "satelit"
-                  ? "border-primary bg-primary text-primary-foreground"
+                "inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-[12px] font-semibold transition-colors",
+                basemap === "nautical"
+                  ? "border-[#8a7c4e] bg-[#f7f6ee] text-[#173c58] shadow-xs"
                   : "border-border bg-card text-muted-foreground hover:text-foreground",
               )}
             >
-              Satelit (Esri)
+              <Waves className="size-3.5" />
+              Mode Peta Laut
+            </button>
+            <button
+              type="button"
+              onClick={() => focusPoint(LOSARI_SURVEY_BATHY_CENTER[0], LOSARI_SURVEY_BATHY_CENTER[1], 16)}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-primary/35 bg-primary/8 px-3 py-1.5 text-[12px] font-semibold text-primary hover:bg-primary/15"
+            >
+              <Crosshair className="size-3.5" />
+              Zoom Batimetri
             </button>
           </div>
         </div>
         <p className="max-w-3xl text-[13.5px] leading-relaxed text-muted-foreground">
-          Menampilkan seluruh <b>7 layer raster hasil pengolahan</b> (kebencanaan, kelas potensi wisata,
-          dan fasilitas umum) dalam satu peta. Nyalakan satu atau beberapa layer sekaligus dan atur
-          transparansinya untuk membandingkan sebaran spasial di Kawasan Pantai Losari.
+          Satu peta interaktif yang menggabungkan <b>7 layer raster olahan</b>, <b>Batimetri nyata
+          (7.113 titik USV QC=OK &amp; DEM 0,1 m, datum LLWS)</b>, <b>Zona &amp; Titik Wisata</b>, serta{" "}
+          <b>Zona &amp; Titik Mitigasi</b>. Aktifkan <b>Mode Peta Laut</b> untuk tampilan gaya peta
+          hidrografi Pantai Losari lengkap dengan kontur 0,5 m dan angka kedalaman.
         </p>
       </section>
 
@@ -257,27 +499,24 @@ export function PublicPeta() {
         </div>
       ) : null}
 
-      {/* Workbench Peta: Panel Layer Kiri + Peta Kanan */}
-      <section className="grid gap-5 lg:grid-cols-[330px_1fr]">
-        {/* Panel kontrol 7 layer raster */}
+      {/* Workbench Peta: Panel Kontrol Layer Berkelompok Kiri + Peta Kanan */}
+      <section className="grid gap-5 lg:grid-cols-[345px_1fr]">
         <aside className="pub-card flex flex-col gap-4 rounded-2xl p-4">
           <div className="flex items-center justify-between gap-2 border-b border-border/70 pb-3">
             <div className="flex items-center gap-2">
               <Layers className="size-4.5 text-primary" />
               <div>
-                <h2 className="text-[14.5px] font-bold text-foreground">
-                  Layer Raster ({syncedRasters.length})
-                </h2>
+                <h2 className="text-[14.5px] font-bold text-foreground">Kontrol Layer Terpadu</h2>
                 <p className="text-[11px] text-muted-foreground">
-                  {activeLayers.length} layer aktif ditampilkan
+                  Batimetri, {syncedRasters.length} raster, zona &amp; titik
                 </p>
               </div>
             </div>
             <div className="flex items-center gap-1">
               <button
                 type="button"
-                onClick={hideAll}
-                title="Matikan semua layer"
+                onClick={hideAllRasters}
+                title="Matikan semua layer raster"
                 className="rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
               >
                 <EyeOff className="size-4" />
@@ -293,23 +532,133 @@ export function PublicPeta() {
             </div>
           </div>
 
-          {!manifest ? (
-            <p className="py-6 text-center text-[12.5px] text-muted-foreground">
-              Memuat daftar layer raster...
-            </p>
-          ) : (
-            <div className="flex max-h-[520px] flex-col gap-4 overflow-y-auto pr-1">
-              {KATEGORI_URUT.map((kat) => {
+          <div className="flex max-h-[560px] flex-col gap-4 overflow-y-auto pr-1">
+            {/* Grup 1: Batimetri Nyata */}
+            <div className="rounded-xl border border-ocean-500/35 bg-ocean-500/[0.04] p-3">
+              <div className="flex items-center justify-between gap-2">
+                <p className="flex items-center gap-1.5 text-[11.5px] font-bold uppercase tracking-wider text-ocean-700 dark:text-ocean-200">
+                  <Waves className="size-3.5" />
+                  Batimetri (Datum LLWS)
+                </p>
+                <button
+                  type="button"
+                  onClick={() => focusPoint(LOSARI_SURVEY_BATHY_CENTER[0], LOSARI_SURVEY_BATHY_CENTER[1], 16)}
+                  className="rounded-md bg-primary/12 px-1.5 py-0.5 text-[10px] font-semibold text-primary hover:bg-primary/20"
+                >
+                  Zoom
+                </button>
+              </div>
+
+              <div className="mt-2 flex flex-col gap-1.5 text-[12px]">
+                <label className="flex cursor-pointer items-center gap-2 font-medium text-foreground">
+                  <Checkbox
+                    checked={bathyState.enabled && bathyState.showShading}
+                    onCheckedChange={(v) =>
+                      setBathyState((s) => ({
+                        ...s,
+                        enabled: !!v || s.showContours || s.showSoundings,
+                        showShading: !!v,
+                      }))
+                    }
+                  />
+                  Shading Kedalaman (DEM TIFF)
+                </label>
+                <label className="flex cursor-pointer items-center gap-2 font-medium text-foreground">
+                  <Checkbox
+                    checked={bathyState.enabled && bathyState.showContours}
+                    onCheckedChange={(v) =>
+                      setBathyState((s) => ({
+                        ...s,
+                        enabled: s.showShading || !!v || s.showSoundings,
+                        showContours: !!v,
+                      }))
+                    }
+                  />
+                  Kontur Isobath 0,5 m (DEM)
+                </label>
+                <label className="flex cursor-pointer items-center gap-2 font-medium text-foreground">
+                  <Checkbox
+                    checked={bathyState.enabled && bathyState.showSoundings}
+                    onCheckedChange={(v) =>
+                      setBathyState((s) => ({
+                        ...s,
+                        enabled: s.showShading || s.showContours || !!v,
+                        showSoundings: !!v,
+                      }))
+                    }
+                  />
+                  Angka Sounding (7.113 titik USV)
+                </label>
+              </div>
+
+              {bathyState.enabled ? (
+                <div className="mt-2.5 border-t border-border/60 pt-2">
+                  <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+                    <span>Opasitas Batimetri</span>
+                    <span className="font-mono font-semibold text-foreground">
+                      {Math.round(bathyState.opacity * 100)}%
+                    </span>
+                  </div>
+                  <Slider
+                    value={[Math.round(bathyState.opacity * 100)]}
+                    min={25}
+                    max={100}
+                    step={5}
+                    onValueChange={(vals) =>
+                      setBathyState((s) => ({ ...s, opacity: (vals[0] ?? 85) / 100 }))
+                    }
+                    className="mt-1.5"
+                  />
+                </div>
+              ) : null}
+            </div>
+
+            {/* Grup 2: Zona & Titik Wisata + Mitigasi */}
+            <div className="rounded-xl border border-border/75 bg-card/60 p-3">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                Vektor Zona &amp; Titik Fitur
+              </p>
+              <div className="mt-2 flex flex-col gap-2 text-[12px]">
+                <label className="flex cursor-pointer items-center gap-2 font-medium text-foreground">
+                  <Checkbox checked={showZonaWisata} onCheckedChange={(v) => setShowZonaWisata(!!v)} />
+                  <Compass className="size-3.5 text-reef-600" />
+                  Poligon Zona Potensial Wisata
+                </label>
+                <label className="flex cursor-pointer items-center gap-2 font-medium text-foreground">
+                  <Checkbox checked={showTitikWisata} onCheckedChange={(v) => setShowTitikWisata(!!v)} />
+                  <span className="size-2.5 rounded-full bg-[#0f507a]" />
+                  Titik Atraksi Wisata ({atraksiList.length} titik berfoto)
+                </label>
+                <label className="flex cursor-pointer items-center gap-2 font-medium text-foreground">
+                  <Checkbox checked={showZonaMitigasi} onCheckedChange={(v) => setShowZonaMitigasi(!!v)} />
+                  <ShieldAlert className="size-3.5 text-destructive" />
+                  Poligon Zona Mitigasi &amp; Sempadan
+                </label>
+                <label className="flex cursor-pointer items-center gap-2 font-medium text-foreground">
+                  <Checkbox checked={showTitikMitigasi} onCheckedChange={(v) => setShowTitikMitigasi(!!v)} />
+                  <span className="size-2.5 rounded-full bg-[#dc2626]" />
+                  Titik Laporan / Mitigasi ({reportRows.length} titik)
+                </label>
+              </div>
+            </div>
+
+            {/* Grup 3: 7 Layer Raster Olahan */}
+            {!manifest ? (
+              <p className="py-4 text-center text-[12.5px] text-muted-foreground">
+                Memuat daftar layer raster...
+              </p>
+            ) : (
+              KATEGORI_URUT.map((kat) => {
                 const items = syncedRasters.filter((r) => r.category === kat);
                 if (items.length === 0) return null;
                 return (
                   <div key={kat} className="flex flex-col gap-2">
                     <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                      {kat}
+                      Raster · {kat}
                     </p>
                     {items.map((layer) => {
                       const isOn = !!visibleMap[layer.id];
-                      const op = opacityMap[layer.id] ?? 0.78;
+                      const op = opacityMap[layer.id] ?? 0.72;
                       return (
                         <div
                           key={layer.id}
@@ -331,14 +680,14 @@ export function PublicPeta() {
                               <div className="flex items-start justify-between gap-1.5">
                                 <label
                                   htmlFor={`layer-${layer.id}`}
-                                  className="cursor-pointer text-[13px] font-semibold leading-snug text-foreground"
+                                  className="cursor-pointer text-[12.5px] font-semibold leading-snug text-foreground"
                                 >
                                   {layer.name}
                                 </label>
                                 <button
                                   type="button"
                                   onClick={() => soloLayer(layer.id)}
-                                  title="Tampilkan hanya layer ini"
+                                  title="Tampilkan hanya layer raster ini"
                                   className="shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-semibold text-primary hover:bg-primary/10"
                                 >
                                   Fokus
@@ -366,7 +715,7 @@ export function PublicPeta() {
                                 onValueChange={(vals) =>
                                   setOpacityMap((prev) => ({
                                     ...prev,
-                                    [layer.id]: (vals[0] ?? 78) / 100,
+                                    [layer.id]: (vals[0] ?? 72) / 100,
                                   }))
                                 }
                                 className="mt-1.5"
@@ -385,33 +734,73 @@ export function PublicPeta() {
                     })}
                   </div>
                 );
-              })}
-            </div>
-          )}
+              })
+            )}
+          </div>
         </aside>
 
         {/* Kanvas peta utama */}
         <div id="kanvas-peta-raster" className="scroll-mt-24 flex flex-col gap-3">
           <div className="pub-card overflow-hidden rounded-2xl p-3">
             <LosariMapNoSsr
-              height="560px"
+              height="600px"
               basemap={basemap}
               onBasemapChange={setBasemap}
               rasters={mapRasters}
+              bathymetry={bathyState}
+              extraGeojsons={extraGeojsons}
+              markers={markers}
+              focus={focus}
               bottomRightSlot={
-                activeLayers.length > 0 ? (
+                hasAnyLegend ? (
                   <div className="rounded-xl border border-border/80 bg-white/95 p-3 shadow-md backdrop-blur-sm dark:bg-ocean-900/95">
                     <p className="flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-wide text-muted-foreground">
                       <Eye className="size-3.5 text-primary" />
-                      Legenda Aktif ({activeLayers.length})
+                      Legenda Aktif
                     </p>
-                    <div className="mt-2 flex max-h-[210px] flex-col gap-2.5 overflow-y-auto pr-1">
-                      {activeLayers.map((layer) => (
-                        <div key={layer.id} className="border-t border-border/50 pt-2 first:border-0 first:pt-0">
-                          <p className="text-[11.5px] font-bold text-foreground">{layer.name}</p>
+                    <div className="mt-2 flex max-h-[250px] flex-col gap-2 overflow-y-auto pr-1">
+                      {activeRasters.map((layer) => (
+                        <div key={layer.id} className="border-t border-border/50 pt-1.5 first:border-0 first:pt-0">
+                          <p className="text-[11px] font-bold text-foreground">{layer.name}</p>
                           <RasterLegendBlock layer={layer} />
                         </div>
                       ))}
+
+                      {showZonaWisata && manifest ? (
+                        <div className="border-t border-border/50 pt-1.5 first:border-0 first:pt-0">
+                          <p className="text-[10.5px] font-bold uppercase text-muted-foreground">Zona Wisata</p>
+                          <div className="mt-1 flex flex-col gap-1 text-[10.5px]">
+                            {manifest.vectors.ringkasan.zonaWisata.map((z) => (
+                              <span key={z.kelas} className="flex items-center gap-1.5 text-foreground">
+                                <span className="h-2 w-3 rounded-[2px]" style={{ backgroundColor: z.warna }} />
+                                Potensi {z.kelas}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      ) : null}
+
+                      {showZonaMitigasi && manifest ? (
+                        <div className="border-t border-border/50 pt-1.5 first:border-0 first:pt-0">
+                          <p className="text-[10.5px] font-bold uppercase text-muted-foreground">Zona Mitigasi</p>
+                          <div className="mt-1 flex flex-col gap-1 text-[10.5px]">
+                            {manifest.vectors.ringkasan.zonaMitigasi.map((z) => (
+                              <span key={z.zona} className="flex items-center gap-1.5 text-foreground">
+                                <span className="h-2 w-3 rounded-[2px]" style={{ backgroundColor: z.warna }} />
+                                {z.zona}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      ) : null}
+
+                      {/* Legenda Batimetri menyatu tepat di bawah legenda lainnya */}
+                      {bathyState.enabled ? (
+                        <BathymetryLegendSection
+                          compact
+                          dividerTop={activeRasters.length > 0 || showZonaWisata || showZonaMitigasi}
+                        />
+                      ) : null}
                     </div>
                   </div>
                 ) : null
@@ -422,14 +811,17 @@ export function PublicPeta() {
           <div className="flex items-start gap-2.5 rounded-xl border border-info/25 bg-info/8 p-3.5 text-[12px] leading-relaxed text-muted-foreground">
             <Info className="mt-0.5 size-4 shrink-0 text-info" />
             <p>
-              Seluruh raster telah diselaraskan ke sistem koordinat <b>WGS 84 (EPSG:4326)</b> dan
-              dipotong pada cakupan studi <b>Kawasan Pantai Losari</b> (119,38°–119,42° BT,
-              5,16°–5,13° LS) agar ringan dimuat di browser. Klik tombol <b>Fokus</b> pada panel
-              kiri untuk memeriksa satu layer secara terpisah.
+              Seluruh layer diselaraskan ke <b>WGS 84 (EPSG:4326)</b> pada cakupan studi{" "}
+              <b>Kawasan Pantai Losari</b> (119,38°–119,42° BT, 5,16°–5,12° LS). Klik angka kedalaman di
+              laut untuk melihat detail koordinat desimal/DMS (datum <b>LLWS</b>), atau klik titik
+              destinasi untuk melihat foto &amp; info singkat.
             </p>
           </div>
         </div>
       </section>
+
+      {/* Panel Output Analisis Kesesuaian & Sensitivitas (Indikator Batimetri Nyata) */}
+      <LosariAnalysisPanel onFocusPoint={focusPoint} />
 
       {/* Tabel metadata ringkas seluruh raster */}
       {manifest ? (

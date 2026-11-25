@@ -36,11 +36,17 @@ import {
   fetchZonaMitigasi,
   formatTanggalSingkat,
   formatTanggalWaktuId,
+  LOSARI_SURVEY_BATHY_CENTER,
   type LosariManifest,
   type PasangSurutDeretData,
   type PasangSurutEkstremData,
 } from "@/lib/losari-data";
+import {
+  DEFAULT_BATHY_STATE,
+  type BathymetryControlState,
+} from "@/lib/batimetri-data";
 import { LosariMapNoSsr } from "./losari-map-loader";
+import { BathymetryControlBar, BathymetryLegendSection } from "./bathymetry-layers";
 import { PublicLapor } from "./public-lapor";
 import { cn } from "@/lib/utils";
 
@@ -93,6 +99,8 @@ export function PublicMitigasi() {
     "Bahaya Rendah": true,
     "Sempadan Pantai": true,
   });
+  const [bathyState, setBathyState] = useState<BathymetryControlState>(DEFAULT_BATHY_STATE);
+  const [focus, setFocus] = useState<{ lat: number; lon: number; zoom?: number; seq: number } | null>(null);
 
   // Kontrol grafik pasang surut
   const [modeGrafik, setModeGrafik] = useState<"30hari" | "harian">("30hari");
@@ -268,25 +276,43 @@ export function PublicMitigasi() {
             </div>
           </div>
 
+          <BathymetryControlBar
+            state={bathyState}
+            onChange={setBathyState}
+            onFocusSurvey={() => {
+              setBathyState((s) => ({ ...s, enabled: true }));
+              setFocus({
+                lat: LOSARI_SURVEY_BATHY_CENTER[0],
+                lon: LOSARI_SURVEY_BATHY_CENTER[1],
+                zoom: 16,
+                seq: Date.now(),
+              });
+            }}
+          />
+
           <LosariMapNoSsr
-            height="500px"
+            height="520px"
             geojson={filteredGeo}
             geojsonKey={`mitigasi-${geoKey}`}
             geojsonStyle={geojsonStyle}
             geojsonHoverTooltip={geojsonHoverTooltip}
+            bathymetry={bathyState}
+            focus={focus}
             bottomRightSlot={
-              <div className="rounded-xl border border-border/80 bg-white/95 p-3 shadow-md backdrop-blur-sm dark:bg-ocean-900/95">
+              <div className="max-h-[290px] overflow-y-auto rounded-xl border border-border/80 bg-white/95 p-3 shadow-md backdrop-blur-sm dark:bg-ocean-900/95">
                 <p className="text-[10.5px] font-bold uppercase tracking-wide text-muted-foreground">
                   Legenda Zona Mitigasi
                 </p>
-                <div className="mt-2 flex flex-col gap-1.5 text-[11.5px] text-foreground">
+                <div className="mt-1.5 flex flex-col gap-1 text-[11px] text-foreground">
                   {zonaRingkasan.map((z) => (
                     <span key={z.zona} className="flex items-center gap-2">
-                      <span className="h-2.5 w-4 rounded-[3px]" style={{ backgroundColor: z.warna }} />
+                      <span className="h-2.5 w-3.5 rounded-[3px]" style={{ backgroundColor: z.warna }} />
                       {z.zona} ({z.luasHa.toLocaleString("id-ID")} Ha)
                     </span>
                   ))}
                 </div>
+                {/* Legenda Batimetri menyatu di bawah legenda Zona Mitigasi */}
+                {bathyState.enabled ? <BathymetryLegendSection compact dividerTop /> : null}
               </div>
             }
           />
