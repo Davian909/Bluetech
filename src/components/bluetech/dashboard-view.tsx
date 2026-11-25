@@ -19,6 +19,7 @@ import {
 import type { MenuKey } from "@/lib/bluetech-data";
 import { fetchManifest, type LosariManifest } from "@/lib/losari-data";
 import { LosariMapNoSsr, type LosariPointMarker, type LosariRasterOverlay } from "./losari-map-loader";
+import { NauticalChartCardNoSsr } from "./nautical-chart-loader";
 import { Card, PageHeader, StatusBadge } from "./page-ui";
 import { Button } from "@/components/ui/button";
 
@@ -262,6 +263,9 @@ export function DashboardView({
           </button>
         </div>
       </Card>
+
+      {/* Peta Laut Pantai Losari (Data Batimetri Nyata USV + DEM, menggantikan demo Selat Sunda) */}
+      <NauticalChartCardNoSsr />
 
       {/* Tabel Laporan Warga Terbaru + Akses Cepat CRUD */}
       <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">

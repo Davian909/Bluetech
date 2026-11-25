@@ -3,11 +3,11 @@
 /**
  * Komponen Peta WebGIS Kawasan Pantai Losari (Leaflet + react-leaflet).
  * Mendukung:
- *   - Basemap OpenStreetMap & Satelit Esri World Imagery
+ *   - 3 Mode Basemap: Peta Jalan (OSM), Satelit Esri World Imagery, & Mode Peta Laut (Nautical Chart)
  *   - Banyak layer overlay raster PNG secara bersamaan (dengan kontrol opacity)
- *   - Layer poligon GeoJSON dengan tooltip yang langsung muncul saat HOVER (sticky)
- *   - Marker titik atraksi dengan hover tooltip dan popup detail
- *   - Kontrol zoom, reset area studi, koordinat kursor langsung, dan skala grafis
+ *   - Layer Batimetri bersama (Shading DEM + Kontur 0,5 m + Single-Canvas Soundings USV multi-LOD)
+ *   - Banyak layer poligon GeoJSON sekaligus dengan tooltip yang langsung muncul saat HOVER (sticky)
+ *   - Marker titik atraksi/mitigasi dengan hover tooltip & popup klik kaya (foto, judul, info, koordinat)
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -24,10 +24,16 @@ import {
 } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { Crosshair, Globe, Minus, Plus } from "lucide-react";
+import { Compass, Crosshair, Globe, Minus, Plus } from "lucide-react";
 import { LOSARI_BOUNDS, LOSARI_CENTER, LOSARI_DEFAULT_ZOOM } from "@/lib/losari-data";
+import type { BathymetryControlState } from "@/lib/batimetri-data";
+import {
+  BathymetryMapLayers,
+  NauticalChartBackdropLayers,
+  NauticalChartChromeOverlays,
+} from "./bathymetry-layers";
 
-export type LosariBasemap = "standard" | "satelit";
+export type LosariBasemap = "standard" | "satelit" | "nautical";
 
 export interface LosariRasterOverlay {
   id: string;
@@ -35,6 +41,14 @@ export interface LosariRasterOverlay {
   bounds: [[number, number], [number, number]];
   opacity: number;
   zIndex?: number;
+}
+
+export interface LosariGeoJsonLayer {
+  id: string;
+  data: GeoJSON.FeatureCollection;
+  style?: (feature?: GeoJSON.Feature) => L.PathOptions;
+  hoverTooltip?: (feature: GeoJSON.Feature) => string;
+  onClick?: (feature: GeoJSON.Feature) => void;
 }
 
 export interface LosariPointMarker {
@@ -45,8 +59,10 @@ export interface LosariPointMarker {
   category: string;
   description: string;
   color: string;
-  glyph?: "museum" | "art" | "pin";
+  glyph?: "museum" | "art" | "pin" | "shield";
   extra?: string | null;
+  photo?: string | null;
+  photoAlt?: string | null;
 }
 
 export interface LosariMapProps {
@@ -54,11 +70,13 @@ export interface LosariMapProps {
   basemap?: LosariBasemap;
   onBasemapChange?: (b: LosariBasemap) => void;
   rasters?: LosariRasterOverlay[];
+  bathymetry?: BathymetryControlState | null;
   geojson?: GeoJSON.FeatureCollection | null;
   geojsonKey?: string;
   geojsonStyle?: (feature?: GeoJSON.Feature) => L.PathOptions;
   geojsonHoverTooltip?: (feature: GeoJSON.Feature) => string;
   geojsonClickHandler?: (feature: GeoJSON.Feature) => void;
+  extraGeojsons?: LosariGeoJsonLayer[];
   markers?: LosariPointMarker[];
   focus?: { lat: number; lon: number; zoom?: number; seq: number } | null;
   fitBounds?: [[number, number], [number, number]];
@@ -76,11 +94,15 @@ const MARKER_GLYPHS = {
     "M3 21h18M4 18h16M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 3L3 8v2h18V8l-9-5z",
   art: "M12 2l2.4 7.2H22l-6 4.4 2.3 7.2L12 16.5l-6.3 4.3 2.3-7.2-6-4.4h7.6L12 2z",
   pin: "M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7zm0 9.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",
+  shield: "M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z",
 };
 
 const ICON_CACHE = new Map<string, L.DivIcon>();
 
-function createMarkerIcon(color: string, glyph: "museum" | "art" | "pin" = "pin"): L.DivIcon {
+function createMarkerIcon(
+  color: string,
+  glyph: "museum" | "art" | "pin" | "shield" = "pin",
+): L.DivIcon {
   const key = `${color}:${glyph}`;
   const cached = ICON_CACHE.get(key);
   if (cached) return cached;
@@ -105,6 +127,45 @@ function fmtCoord(lat: number, lon: number): string {
   const ns = lat < 0 ? "LS" : "LU";
   const ew = lon < 0 ? "BB" : "BT";
   return `${Math.abs(lat).toFixed(5)}° ${ns}, ${Math.abs(lon).toFixed(5)}° ${ew}`;
+}
+
+function makeOnEachFeature(
+  hoverTooltip?: (f: GeoJSON.Feature) => string,
+  clickHandler?: (f: GeoJSON.Feature) => void,
+  styleFn?: (f?: GeoJSON.Feature) => L.PathOptions,
+) {
+  if (!hoverTooltip && !clickHandler) return undefined;
+  return (feature: GeoJSON.Feature, layer: L.Layer) => {
+    if (hoverTooltip) {
+      layer.bindTooltip(hoverTooltip(feature), {
+        sticky: true,
+        direction: "top",
+        offset: [0, -10],
+        opacity: 0.98,
+        className: "losari-hover-tooltip",
+      });
+    }
+    if (layer instanceof L.Path) {
+      const baseStyle = styleFn ? styleFn(feature) : {};
+      layer.on({
+        mouseover(e) {
+          const target = e.target as L.Path;
+          target.setStyle({
+            weight: (baseStyle.weight ?? 1.5) + 1.5,
+            fillOpacity: Math.min(0.82, (baseStyle.fillOpacity ?? 0.45) + 0.18),
+          });
+          target.bringToFront();
+        },
+        mouseout(e) {
+          const target = e.target as L.Path;
+          target.setStyle(baseStyle);
+        },
+        click() {
+          clickHandler?.(feature);
+        },
+      });
+    }
+  };
 }
 
 /* ---------------- Bridge event & fokus peta ---------------- */
@@ -135,7 +196,6 @@ function MapController({
   }, [focus, map]);
 
   useEffect(() => {
-    // Sesuaikan pandangan awal ke batas Kawasan Pantai Losari
     map.fitBounds(fitBounds, { padding: [20, 20], maxZoom: 15 });
   }, [map, fitBounds]);
 
@@ -161,11 +221,13 @@ export function LosariMap({
   basemap: controlledBasemap,
   onBasemapChange,
   rasters = [],
+  bathymetry = null,
   geojson = null,
   geojsonKey = "gj",
   geojsonStyle,
   geojsonHoverTooltip,
   geojsonClickHandler,
+  extraGeojsons = [],
   markers = [],
   focus = null,
   fitBounds = LOSARI_BOUNDS,
@@ -175,7 +237,7 @@ export function LosariMap({
   topRightSlot,
   bottomRightSlot,
 }: LosariMapProps) {
-  const [internalBasemap, setInternalBasemap] = useState<LosariBasemap>("standard");
+  const [internalBasemap, setInternalBasemap] = useState<LosariBasemap>("satelit");
   const basemap = controlledBasemap ?? internalBasemap;
   const mapRef = useRef<L.Map | null>(null);
   const coordRef = useRef<HTMLDivElement | null>(null);
@@ -187,8 +249,9 @@ export function LosariMap({
       : "Kawasan Pantai Losari · WGS 84";
   }, []);
 
-  const toggleBasemap = () => {
-    const next: LosariBasemap = basemap === "standard" ? "satelit" : "standard";
+  const cycleBasemap = () => {
+    const order: LosariBasemap[] = ["satelit", "standard", "nautical"];
+    const next = order[(order.indexOf(basemap) + 1) % order.length];
     if (onBasemapChange) onBasemapChange(next);
     else setInternalBasemap(next);
   };
@@ -207,55 +270,32 @@ export function LosariMap({
       ? "Citra &copy; Esri, Maxar, Earthstar Geographics"
       : '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
 
-  const onEachFeature = useMemo(() => {
-    if (!geojsonHoverTooltip && !geojsonClickHandler) return undefined;
-    return (feature: GeoJSON.Feature, layer: L.Layer) => {
-      if (geojsonHoverTooltip) {
-        const html = geojsonHoverTooltip(feature);
-        layer.bindTooltip(html, {
-          sticky: true,
-          direction: "top",
-          offset: [0, -10],
-          opacity: 0.98,
-          className: "losari-hover-tooltip",
-        });
-      }
+  const onEachFeature = useMemo(
+    () => makeOnEachFeature(geojsonHoverTooltip, geojsonClickHandler, geojsonStyle),
+    [geojsonHoverTooltip, geojsonClickHandler, geojsonStyle],
+  );
 
-      if (layer instanceof L.Path) {
-        const baseStyle = geojsonStyle ? geojsonStyle(feature) : {};
-        layer.on({
-          mouseover(e) {
-            const target = e.target as L.Path;
-            target.setStyle({
-              weight: (baseStyle.weight ?? 1.5) + 1.5,
-              fillOpacity: Math.min(0.82, (baseStyle.fillOpacity ?? 0.45) + 0.2),
-            });
-            target.bringToFront();
-          },
-          mouseout(e) {
-            const target = e.target as L.Path;
-            target.setStyle(baseStyle);
-          },
-          click() {
-            geojsonClickHandler?.(feature);
-          },
-        });
-      }
-    };
-  }, [geojsonHoverTooltip, geojsonClickHandler, geojsonStyle]);
+  const isNautical = basemap === "nautical";
 
   return (
-    <div className="relative w-full overflow-hidden rounded-2xl border border-border bg-secondary/40" style={{ height }}>
+    <div
+      className="relative w-full overflow-hidden rounded-2xl border border-border bg-secondary/40"
+      style={{ height }}
+    >
       <MapContainer
         center={LOSARI_CENTER}
         zoom={LOSARI_DEFAULT_ZOOM}
-        minZoom={11}
-        maxZoom={18}
+        minZoom={12}
+        maxZoom={19}
         zoomControl={false}
-        attributionControl
-        className="h-full w-full"
+        attributionControl={!isNautical}
+        className={isNautical ? "chart-sea h-full w-full" : "h-full w-full"}
       >
-        <TileLayer key={basemap} url={basemapUrl} attribution={basemapAttrib} maxZoom={19} />
+        {isNautical ? (
+          <NauticalChartBackdropLayers />
+        ) : (
+          <TileLayer key={basemap} url={basemapUrl} attribution={basemapAttrib} maxZoom={19} />
+        )}
 
         <MapController
           focus={focus}
@@ -292,23 +332,36 @@ export function LosariMap({
           />
         ))}
 
-        {/* Layer poligon GeoJSON dengan tooltip hover */}
-        {geojson && (
+        {/* Layer Batimetri bersama (Shading DEM + Kontur 0,5 m + Single-Canvas Soundings USV) */}
+        {bathymetry ? <BathymetryMapLayers state={bathymetry} /> : null}
+
+        {/* Layer poligon GeoJSON utama dengan tooltip hover */}
+        {geojson ? (
           <LeafletGeoJSON
             key={geojsonKey}
             data={geojson}
             style={geojsonStyle}
             onEachFeature={onEachFeature}
           />
-        )}
+        ) : null}
 
-        {/* Marker titik atraksi / lokasi */}
+        {/* Layer poligon GeoJSON tambahan (untuk Peta Interaktif gabungan semua zona) */}
+        {extraGeojsons.map((layer) => (
+          <LeafletGeoJSON
+            key={layer.id}
+            data={layer.data}
+            style={layer.style}
+            onEachFeature={makeOnEachFeature(layer.hoverTooltip, layer.onClick, layer.style)}
+          />
+        ))}
+
+        {/* Marker titik atraksi / mitigasi dengan hover tooltip & popup klik berfoto */}
         {markers.map((m) => (
           <Marker
             key={m.id}
             position={[m.lat, m.lon]}
             icon={createMarkerIcon(m.color, m.glyph)}
-            zIndexOffset={500}
+            zIndexOffset={520}
           >
             <Tooltip direction="top" offset={[0, -14]} opacity={0.97} className="losari-hover-tooltip">
               <div className="min-w-[170px] max-w-[230px]">
@@ -319,8 +372,19 @@ export function LosariMap({
                 <p className="mt-0.5 text-[11px] leading-snug text-ocean-700">{m.description}</p>
               </div>
             </Tooltip>
-            <Popup maxWidth={250}>
-              <div className="text-[12px] leading-snug text-ocean-900">
+            <Popup maxWidth={280}>
+              <div className="w-[245px] text-[12px] leading-snug text-ocean-900">
+                {m.photo ? (
+                  <div className="mb-2 overflow-hidden rounded-lg border border-black/10 bg-ocean-50">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={m.photo}
+                      alt={m.photoAlt || m.title}
+                      loading="lazy"
+                      className="h-[132px] w-full object-cover"
+                    />
+                  </div>
+                ) : null}
                 <span
                   className="inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold text-white"
                   style={{ backgroundColor: m.color }}
@@ -339,8 +403,11 @@ export function LosariMap({
         ))}
       </MapContainer>
 
+      {/* Chrome Peta Laut (judul lokal, kompas, skala grafis, catatan bawah) saat Mode Peta Laut aktif */}
+      {isNautical ? <NauticalChartChromeOverlays titleOffsetLeft /> : null}
+
       {/* Kontrol peta kiri atas */}
-      <div className="absolute top-3 left-3 z-[500] flex flex-col gap-1.5">
+      <div className="absolute top-3 left-3 z-[700] flex flex-col gap-1.5">
         <div className="flex flex-col overflow-hidden rounded-xl border border-border/80 bg-white/95 shadow-sm backdrop-blur-sm dark:bg-ocean-900/95">
           <button
             type="button"
@@ -373,38 +440,46 @@ export function LosariMap({
           <Crosshair className="size-4" />
         </button>
 
-        {showBasemapToggle && (
+        {showBasemapToggle ? (
           <button
             type="button"
-            onClick={toggleBasemap}
-            aria-label={basemap === "satelit" ? "Ganti ke Peta Jalan OSM" : "Ganti ke Citra Satelit Esri"}
-            title={basemap === "satelit" ? "Basemap: Satelit Esri (klik untuk Peta Jalan)" : "Basemap: Peta Jalan OSM (klik untuk Satelit)"}
+            onClick={cycleBasemap}
+            aria-label="Ganti mode peta dasar"
+            title="Klik untuk berganti antara Satelit Esri, Peta Jalan OSM, dan Peta Laut"
             className={`flex h-9 items-center gap-1.5 rounded-xl border px-2.5 text-[11.5px] font-semibold shadow-sm backdrop-blur-sm transition-colors ${
-              basemap === "satelit"
-                ? "border-primary bg-primary text-primary-foreground"
-                : "border-border/80 bg-white/95 text-foreground hover:bg-secondary dark:bg-ocean-900/95"
+              isNautical
+                ? "border-[#8a7c4e] bg-[#f7f6ee] text-[#173c58]"
+                : basemap === "satelit"
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : "border-border/80 bg-white/95 text-foreground hover:bg-secondary dark:bg-ocean-900/95"
             }`}
           >
-            <Globe className="size-3.5 shrink-0" />
-            <span className="hidden sm:inline">{basemap === "satelit" ? "Satelit" : "Peta"}</span>
+            {isNautical ? (
+              <Compass className="size-3.5 shrink-0" />
+            ) : (
+              <Globe className="size-3.5 shrink-0" />
+            )}
+            <span className="hidden sm:inline">
+              {isNautical ? "Peta Laut" : basemap === "satelit" ? "Satelit" : "OSM"}
+            </span>
           </button>
-        )}
+        ) : null}
       </div>
 
-      {/* Slot kanan atas (panel layer jika ada) */}
-      {topRightSlot ? <div className="absolute top-3 right-3 z-[500]">{topRightSlot}</div> : null}
+      {/* Slot kanan atas */}
+      {topRightSlot ? <div className="absolute top-3 right-3 z-[700]">{topRightSlot}</div> : null}
 
-      {/* Koordinat kursor kiri bawah (diperbarui langsung via ref tanpa re-render) */}
+      {/* Koordinat kursor kiri bawah */}
       <div
         ref={coordRef}
-        className="pointer-events-none absolute bottom-3 left-3 z-[500] hidden rounded-lg border border-border/70 bg-white/90 px-2.5 py-1 font-mono text-[10.5px] text-foreground/85 shadow-sm backdrop-blur-sm sm:block dark:bg-ocean-900/90"
+        className="pointer-events-none absolute bottom-3 left-3 z-[700] hidden rounded-lg border border-border/70 bg-white/90 px-2.5 py-1 font-mono text-[10.5px] text-foreground/85 shadow-sm backdrop-blur-sm sm:block dark:bg-ocean-900/90"
       >
         Kawasan Pantai Losari · WGS 84
       </div>
 
-      {/* Slot kanan bawah (legenda) */}
+      {/* Slot kanan bawah (legenda terpadu) */}
       {bottomRightSlot ? (
-        <div className="absolute right-3 bottom-7 z-[500] max-w-[260px]">{bottomRightSlot}</div>
+        <div className="absolute right-3 bottom-7 z-[700] max-w-[270px]">{bottomRightSlot}</div>
       ) : null}
     </div>
   );
