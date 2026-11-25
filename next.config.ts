@@ -7,7 +7,10 @@ const nextConfig: NextConfig = {
   reactStrictMode: false,
   productionBrowserSourceMaps: false,
   outputFileTracingIncludes: {
-    "/api/**/*": ["./public/data/manifest.json"],
+    "/api/**/*": [
+      "./public/data/manifest.json",
+      "./public/data/batimetri/bathy_summary.json",
+    ],
   },
   experimental: {
     webpackMemoryOptimizations: true,

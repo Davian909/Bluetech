@@ -1,0 +1,3823 @@
+{
+  "generatedAt": "2026-11-25T03:48:12.858Z",
+  "title": "Peta Laut Pantai Losari – Kedalaman Perairan",
+  "datum": "LLWS",
+  "datumFull": "Lowest Low Water Spring (LLWS)",
+  "disclaimer": "Bukan untuk navigasi pelayaran",
+  "studyAreaBounds": [
+    [
+      -5.16437,
+      119.3816
+    ],
+    [
+      -5.12349,
+      119.42102
+    ]
+  ],
+  "surveyBounds": [
+    [
+      -5.141743,
+      119.40168
+    ],
+    [
+      -5.138477,
+      119.404962
+    ]
+  ],
+  "surveyCenter": [
+    -5.14011,
+    119.403321
+  ],
+  "surveySpanMeters": [
+    365.4,
+    360
+  ],
+  "surveyAreaHa": 13.15,
+  "sources": {
+    "excel": {
+      "file": "data/raw/batimetri/Pengolahan_Batimetri_USV_RTK_Palem.xlsx",
+      "sheet": "USV_DATA",
+      "column": "Bottom Elevation - Tide (m)",
+      "totalRows": 8909,
+      "usedQcOk": 7113,
+      "excludedQcCheck": 1796,
+      "crsSource": "EPSG:32750",
+      "depthMinM": -0.33,
+      "depthMedianM": 2.53,
+      "depthMeanM": 2.55,
+      "depthMaxM": 4.17
+    },
+    "tiff": {
+      "file": "data/raw/batimetri/DEM_Apache_Makassar.tif",
+      "format": "BigTIFF float32 (0,1 m -> 1 m web)",
+      "crsSource": "EPSG:32750 (tanpa tag CRS tertanam)",
+      "validPixels1m": 81568,
+      "depthMinM": -0.9,
+      "depthMeanM": 1.97,
+      "depthMaxM": 4.16
+    },
+    "crossCheck": {
+      "sampledPoints": 709,
+      "maeM": 0.0052,
+      "rmseM": 0.0098
+    }
+  },
+  "assets": {
+    "shadingUrl": "/data/batimetri/bathy_shading.png",
+    "contoursUrl": "/data/batimetri/bathy_contours.geojson",
+    "soundingsUrl": "/data/batimetri/soundings_lod.json",
+    "landMask": {
+      "url": "/data/batimetri/losari_land.png",
+      "bounds": [
+        [
+          -5.1628413671566005,
+          119.3816
+        ],
+        [
+          -5.12349,
+          119.42102
+        ]
+      ],
+      "bytes": 6839,
+      "px": [
+        440,
+        450
+      ]
+    }
+  },
+  "contourIntervalM": 0.5,
+  "indexContourIntervalM": 1,
+  "contourLevels": [
+    0.5,
+    1,
+    1.5,
+    2,
+    2.5,
+    3,
+    3.5,
+    4
+  ],
+  "contourLabels": [
+    {
+      "lat": -5.141013,
+      "lon": 119.402071,
+      "depth": 0.5,
+      "text": "0.5",
+      "isIndex": false
+    },
+    {
+      "lat": -5.140886,
+      "lon": 119.402127,
+      "depth": 1,
+      "text": "1",
+      "isIndex": true
+    },
+    {
+      "lat": -5.140695,
+      "lon": 119.402105,
+      "depth": 1.5,
+      "text": "1.5",
+      "isIndex": false
+    },
+    {
+      "lat": -5.141103,
+      "lon": 119.402227,
+      "depth": 2,
+      "text": "2",
+      "isIndex": true
+    },
+    {
+      "lat": -5.140454,
+      "lon": 119.402402,
+      "depth": 2,
+      "text": "2",
+      "isIndex": true
+    },
+    {
+      "lat": -5.14036,
+      "lon": 119.403657,
+      "depth": 2.5,
+      "text": "2.5",
+      "isIndex": false
+    },
+    {
+      "lat": -5.139198,
+      "lon": 119.403151,
+      "depth": 3,
+      "text": "3",
+      "isIndex": true
+    },
+    {
+      "lat": -5.139516,
+      "lon": 119.402962,
+      "depth": 3.5,
+      "text": "3.5",
+      "isIndex": false
+    },
+    {
+      "lat": -5.139498,
+      "lon": 119.402615,
+      "depth": 4,
+      "text": "4",
+      "isIndex": true
+    }
+  ],
+  "depthClasses": [
+    {
+      "id": "above",
+      "label": "< 0 m (Di atas LLWS)",
+      "color": "#e8dfb8",
+      "scoreWisata": 20,
+      "scoreMitigasi": 90,
+      "excelPoints": 4,
+      "excelPct": 0.1,
+      "demPixels1m": 10407,
+      "demPct": 12.8
+    },
+    {
+      "id": "c0_1",
+      "label": "0,0 – 1,0 m (Sangat Dangkal)",
+      "color": "#d7f0eb",
+      "scoreWisata": 60,
+      "scoreMitigasi": 95,
+      "excelPoints": 51,
+      "excelPct": 0.7,
+      "demPixels1m": 5040,
+      "demPct": 6.2
+    },
+    {
+      "id": "c1_2",
+      "label": "1,0 – 2,0 m (Dangkal)",
+      "color": "#b4e2dc",
+      "scoreWisata": 95,
+      "scoreMitigasi": 85,
+      "excelPoints": 513,
+      "excelPct": 7.2,
+      "demPixels1m": 8463,
+      "demPct": 10.4
+    },
+    {
+      "id": "c2_3",
+      "label": "2,0 – 3,0 m (Dangkal Menengah)",
+      "color": "#86cde0",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70,
+      "excelPoints": 5565,
+      "excelPct": 78.2,
+      "demPixels1m": 48541,
+      "demPct": 59.5
+    },
+    {
+      "id": "c3_4",
+      "label": "3,0 – 4,0 m (Menengah)",
+      "color": "#58b0d4",
+      "scoreWisata": 85,
+      "scoreMitigasi": 55,
+      "excelPoints": 938,
+      "excelPct": 13.2,
+      "demPixels1m": 8923,
+      "demPct": 10.9
+    },
+    {
+      "id": "c4p",
+      "label": "> 4,0 m (Relatif Dalam)",
+      "color": "#358ab8",
+      "scoreWisata": 75,
+      "scoreMitigasi": 40,
+      "excelPoints": 42,
+      "excelPct": 0.6,
+      "demPixels1m": 194,
+      "demPct": 0.2
+    }
+  ],
+  "indicatorSummary": {
+    "validGridCells": 389,
+    "meanDepthM": 2.55,
+    "meanSlopeDeg": 2.61,
+    "maxSlopeDeg": 11.9,
+    "avgScoreWisata": 82.5,
+    "avgScoreMitigasi": 74.9
+  },
+  "chartPlaces": [
+    {
+      "name": "Selat Makassar",
+      "lat": -5.1455,
+      "lon": 119.3875,
+      "size": "lg",
+      "source": "Geografi setempat"
+    },
+    {
+      "name": "Pulau Lae-Lae",
+      "lat": -5.1373,
+      "lon": 119.392,
+      "size": "md",
+      "source": "OSM (Lae-Lae)"
+    },
+    {
+      "name": "Makassar",
+      "lat": -5.1343,
+      "lon": 119.4124,
+      "size": "md",
+      "source": "OSM"
+    },
+    {
+      "name": "Losari",
+      "lat": -5.1461,
+      "lon": 119.4109,
+      "size": "md",
+      "source": "OSM"
+    },
+    {
+      "name": "Anjungan Pantai Losari",
+      "lat": -5.1422,
+      "lon": 119.4076,
+      "size": "sm",
+      "source": "Kawasan studi"
+    },
+    {
+      "name": "Dermaga Kayu Bangkoa",
+      "lat": -5.1376,
+      "lon": 119.4044,
+      "size": "sm",
+      "source": "OSM"
+    },
+    {
+      "name": "Dermaga Pannyua",
+      "lat": -5.1338,
+      "lon": 119.403,
+      "size": "sm",
+      "source": "OSM"
+    },
+    {
+      "name": "Bulogading",
+      "lat": -5.1357,
+      "lon": 119.4057,
+      "size": "sm",
+      "source": "OSM"
+    },
+    {
+      "name": "Maloku",
+      "lat": -5.1412,
+      "lon": 119.4089,
+      "size": "sm",
+      "source": "OSM"
+    },
+    {
+      "name": "Mariso",
+      "lat": -5.1599,
+      "lon": 119.4105,
+      "size": "sm",
+      "source": "OSM"
+    },
+    {
+      "name": "Lego-Lego",
+      "lat": -5.146,
+      "lon": 119.4032,
+      "size": "sm",
+      "source": "OSM"
+    }
+  ],
+  "indicatorCells": [
+    {
+      "lat": -5.138545,
+      "lon": 119.403116,
+      "depth": 3.09,
+      "slope": 2.14,
+      "classId": "c3_4",
+      "scoreWisata": 85,
+      "scoreMitigasi": 55
+    },
+    {
+      "lat": -5.138545,
+      "lon": 119.403253,
+      "depth": 3.18,
+      "slope": 0.52,
+      "classId": "c3_4",
+      "scoreWisata": 85,
+      "scoreMitigasi": 55
+    },
+    {
+      "lat": -5.138545,
+      "lon": 119.403389,
+      "depth": 3.13,
+      "slope": 0.61,
+      "classId": "c3_4",
+      "scoreWisata": 85,
+      "scoreMitigasi": 55
+    },
+    {
+      "lat": -5.138681,
+      "lon": 119.402979,
+      "depth": 2.77,
+      "slope": 4.53,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.138681,
+      "lon": 119.403116,
+      "depth": 3.16,
+      "slope": 2.85,
+      "classId": "c3_4",
+      "scoreWisata": 85,
+      "scoreMitigasi": 55
+    },
+    {
+      "lat": -5.138681,
+      "lon": 119.403253,
+      "depth": 3.13,
+      "slope": 0.56,
+      "classId": "c3_4",
+      "scoreWisata": 85,
+      "scoreMitigasi": 55
+    },
+    {
+      "lat": -5.138681,
+      "lon": 119.403389,
+      "depth": 3.1,
+      "slope": 0.41,
+      "classId": "c3_4",
+      "scoreWisata": 85,
+      "scoreMitigasi": 55
+    },
+    {
+      "lat": -5.138681,
+      "lon": 119.403526,
+      "depth": 3.04,
+      "slope": 0.69,
+      "classId": "c3_4",
+      "scoreWisata": 85,
+      "scoreMitigasi": 55
+    },
+    {
+      "lat": -5.138681,
+      "lon": 119.403663,
+      "depth": 2.95,
+      "slope": 0.82,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.138817,
+      "lon": 119.402706,
+      "depth": 1.82,
+      "slope": 1.23,
+      "classId": "c1_2",
+      "scoreWisata": 95,
+      "scoreMitigasi": 85
+    },
+    {
+      "lat": -5.138817,
+      "lon": 119.402842,
+      "depth": 2.42,
+      "slope": 5.51,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.138817,
+      "lon": 119.402979,
+      "depth": 3.15,
+      "slope": 4.73,
+      "classId": "c3_4",
+      "scoreWisata": 85,
+      "scoreMitigasi": 55
+    },
+    {
+      "lat": -5.138817,
+      "lon": 119.403116,
+      "depth": 3.1,
+      "slope": 0.76,
+      "classId": "c3_4",
+      "scoreWisata": 85,
+      "scoreMitigasi": 55
+    },
+    {
+      "lat": -5.138817,
+      "lon": 119.403253,
+      "depth": 3.06,
+      "slope": 0.74,
+      "classId": "c3_4",
+      "scoreWisata": 85,
+      "scoreMitigasi": 55
+    },
+    {
+      "lat": -5.138817,
+      "lon": 119.403389,
+      "depth": 3.01,
+      "slope": 0.75,
+      "classId": "c3_4",
+      "scoreWisata": 85,
+      "scoreMitigasi": 55
+    },
+    {
+      "lat": -5.138817,
+      "lon": 119.403526,
+      "depth": 2.96,
+      "slope": 0.87,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.138817,
+      "lon": 119.403663,
+      "depth": 2.86,
+      "slope": 1.08,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.138817,
+      "lon": 119.4038,
+      "depth": 2.79,
+      "slope": 0.4,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.138817,
+      "lon": 119.403936,
+      "depth": 2.73,
+      "slope": 0.42,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.138953,
+      "lon": 119.402569,
+      "depth": 1.39,
+      "slope": 2.17,
+      "classId": "c1_2",
+      "scoreWisata": 95,
+      "scoreMitigasi": 85
+    },
+    {
+      "lat": -5.138953,
+      "lon": 119.402706,
+      "depth": 2.09,
+      "slope": 6.43,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.138953,
+      "lon": 119.402842,
+      "depth": 3.19,
+      "slope": 6.05,
+      "classId": "c3_4",
+      "scoreWisata": 85,
+      "scoreMitigasi": 55
+    },
+    {
+      "lat": -5.138953,
+      "lon": 119.402979,
+      "depth": 3.23,
+      "slope": 2.14,
+      "classId": "c3_4",
+      "scoreWisata": 85,
+      "scoreMitigasi": 55
+    },
+    {
+      "lat": -5.138953,
+      "lon": 119.403116,
+      "depth": 3.1,
+      "slope": 0.5,
+      "classId": "c3_4",
+      "scoreWisata": 85,
+      "scoreMitigasi": 55
+    },
+    {
+      "lat": -5.138953,
+      "lon": 119.403253,
+      "depth": 3.06,
+      "slope": 0.68,
+      "classId": "c3_4",
+      "scoreWisata": 85,
+      "scoreMitigasi": 55
+    },
+    {
+      "lat": -5.138953,
+      "lon": 119.403389,
+      "depth": 2.97,
+      "slope": 0.71,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.138953,
+      "lon": 119.403526,
+      "depth": 2.87,
+      "slope": 0.93,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.138953,
+      "lon": 119.403663,
+      "depth": 2.78,
+      "slope": 0.51,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.138953,
+      "lon": 119.4038,
+      "depth": 2.8,
+      "slope": 0.46,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.138953,
+      "lon": 119.403936,
+      "depth": 2.74,
+      "slope": 0.41,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.138953,
+      "lon": 119.404073,
+      "depth": 2.69,
+      "slope": 0.42,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.138953,
+      "lon": 119.40421,
+      "depth": 2.66,
+      "slope": 0.26,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139089,
+      "lon": 119.402432,
+      "depth": 0.99,
+      "slope": 3.44,
+      "classId": "c0_1",
+      "scoreWisata": 60,
+      "scoreMitigasi": 95
+    },
+    {
+      "lat": -5.139089,
+      "lon": 119.402569,
+      "depth": 1.77,
+      "slope": 6.63,
+      "classId": "c1_2",
+      "scoreWisata": 95,
+      "scoreMitigasi": 85
+    },
+    {
+      "lat": -5.139089,
+      "lon": 119.402706,
+      "depth": 2.99,
+      "slope": 7.16,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139089,
+      "lon": 119.402842,
+      "depth": 3.68,
+      "slope": 2.29,
+      "classId": "c3_4",
+      "scoreWisata": 85,
+      "scoreMitigasi": 55
+    },
+    {
+      "lat": -5.139089,
+      "lon": 119.402979,
+      "depth": 3.35,
+      "slope": 2.15,
+      "classId": "c3_4",
+      "scoreWisata": 85,
+      "scoreMitigasi": 55
+    },
+    {
+      "lat": -5.139089,
+      "lon": 119.403116,
+      "depth": 3.04,
+      "slope": 0.52,
+      "classId": "c3_4",
+      "scoreWisata": 85,
+      "scoreMitigasi": 55
+    },
+    {
+      "lat": -5.139089,
+      "lon": 119.403253,
+      "depth": 3.01,
+      "slope": 0.73,
+      "classId": "c3_4",
+      "scoreWisata": 85,
+      "scoreMitigasi": 55
+    },
+    {
+      "lat": -5.139089,
+      "lon": 119.403389,
+      "depth": 2.87,
+      "slope": 0.96,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139089,
+      "lon": 119.403526,
+      "depth": 2.88,
+      "slope": 0.73,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139089,
+      "lon": 119.403663,
+      "depth": 2.8,
+      "slope": 0.39,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139089,
+      "lon": 119.4038,
+      "depth": 2.78,
+      "slope": 0.8,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139089,
+      "lon": 119.403936,
+      "depth": 2.76,
+      "slope": 0.7,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139089,
+      "lon": 119.404073,
+      "depth": 2.72,
+      "slope": 0.53,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139089,
+      "lon": 119.40421,
+      "depth": 2.66,
+      "slope": 0.44,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139089,
+      "lon": 119.404347,
+      "depth": 2.61,
+      "slope": 0.38,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139225,
+      "lon": 119.402295,
+      "depth": 0.62,
+      "slope": 4.54,
+      "classId": "c0_1",
+      "scoreWisata": 60,
+      "scoreMitigasi": 95
+    },
+    {
+      "lat": -5.139225,
+      "lon": 119.402432,
+      "depth": 1.47,
+      "slope": 6.35,
+      "classId": "c1_2",
+      "scoreWisata": 95,
+      "scoreMitigasi": 85
+    },
+    {
+      "lat": -5.139225,
+      "lon": 119.402569,
+      "depth": 2.58,
+      "slope": 6.92,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139225,
+      "lon": 119.402706,
+      "depth": 3.64,
+      "slope": 4.57,
+      "classId": "c3_4",
+      "scoreWisata": 85,
+      "scoreMitigasi": 55
+    },
+    {
+      "lat": -5.139225,
+      "lon": 119.402842,
+      "depth": 3.6,
+      "slope": 1.23,
+      "classId": "c3_4",
+      "scoreWisata": 85,
+      "scoreMitigasi": 55
+    },
+    {
+      "lat": -5.139225,
+      "lon": 119.402979,
+      "depth": 3.28,
+      "slope": 2.13,
+      "classId": "c3_4",
+      "scoreWisata": 85,
+      "scoreMitigasi": 55
+    },
+    {
+      "lat": -5.139225,
+      "lon": 119.403116,
+      "depth": 3.02,
+      "slope": 1.25,
+      "classId": "c3_4",
+      "scoreWisata": 85,
+      "scoreMitigasi": 55
+    },
+    {
+      "lat": -5.139225,
+      "lon": 119.403253,
+      "depth": 2.93,
+      "slope": 0.78,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139225,
+      "lon": 119.403389,
+      "depth": 2.8,
+      "slope": 0.6,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139225,
+      "lon": 119.403526,
+      "depth": 2.78,
+      "slope": 0.71,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139225,
+      "lon": 119.403663,
+      "depth": 2.75,
+      "slope": 0.75,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139225,
+      "lon": 119.4038,
+      "depth": 2.73,
+      "slope": 0.52,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139225,
+      "lon": 119.403936,
+      "depth": 2.7,
+      "slope": 0.54,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139225,
+      "lon": 119.404073,
+      "depth": 2.68,
+      "slope": 0.42,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139225,
+      "lon": 119.40421,
+      "depth": 2.65,
+      "slope": 0.36,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139225,
+      "lon": 119.404347,
+      "depth": 2.61,
+      "slope": 0.48,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139225,
+      "lon": 119.404483,
+      "depth": 2.53,
+      "slope": 0.72,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139362,
+      "lon": 119.402022,
+      "depth": -0.3,
+      "slope": 0.89,
+      "classId": "above",
+      "scoreWisata": 20,
+      "scoreMitigasi": 90
+    },
+    {
+      "lat": -5.139362,
+      "lon": 119.402159,
+      "depth": 0.19,
+      "slope": 3.82,
+      "classId": "c0_1",
+      "scoreWisata": 60,
+      "scoreMitigasi": 95
+    },
+    {
+      "lat": -5.139362,
+      "lon": 119.402295,
+      "depth": 1.03,
+      "slope": 6.2,
+      "classId": "c1_2",
+      "scoreWisata": 95,
+      "scoreMitigasi": 85
+    },
+    {
+      "lat": -5.139362,
+      "lon": 119.402432,
+      "depth": 2.14,
+      "slope": 7.22,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139362,
+      "lon": 119.402569,
+      "depth": 3.48,
+      "slope": 6.72,
+      "classId": "c3_4",
+      "scoreWisata": 85,
+      "scoreMitigasi": 55
+    },
+    {
+      "lat": -5.139362,
+      "lon": 119.402706,
+      "depth": 3.91,
+      "slope": 1.47,
+      "classId": "c3_4",
+      "scoreWisata": 85,
+      "scoreMitigasi": 55
+    },
+    {
+      "lat": -5.139362,
+      "lon": 119.402842,
+      "depth": 3.58,
+      "slope": 1.87,
+      "classId": "c3_4",
+      "scoreWisata": 85,
+      "scoreMitigasi": 55
+    },
+    {
+      "lat": -5.139362,
+      "lon": 119.402979,
+      "depth": 3.1,
+      "slope": 2.72,
+      "classId": "c3_4",
+      "scoreWisata": 85,
+      "scoreMitigasi": 55
+    },
+    {
+      "lat": -5.139362,
+      "lon": 119.403116,
+      "depth": 2.8,
+      "slope": 1.64,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139362,
+      "lon": 119.403253,
+      "depth": 2.78,
+      "slope": 0.96,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139362,
+      "lon": 119.403389,
+      "depth": 2.74,
+      "slope": 1.11,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139362,
+      "lon": 119.403526,
+      "depth": 2.72,
+      "slope": 0.46,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139362,
+      "lon": 119.403663,
+      "depth": 2.67,
+      "slope": 0.47,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139362,
+      "lon": 119.4038,
+      "depth": 2.67,
+      "slope": 0.46,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139362,
+      "lon": 119.403936,
+      "depth": 2.66,
+      "slope": 0.6,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139362,
+      "lon": 119.404073,
+      "depth": 2.61,
+      "slope": 0.83,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139362,
+      "lon": 119.40421,
+      "depth": 2.66,
+      "slope": 0.39,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139362,
+      "lon": 119.404347,
+      "depth": 2.62,
+      "slope": 0.45,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139362,
+      "lon": 119.404483,
+      "depth": 2.52,
+      "slope": 0.87,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139362,
+      "lon": 119.40462,
+      "depth": 2.39,
+      "slope": 0.62,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139498,
+      "lon": 119.401885,
+      "depth": -0.78,
+      "slope": 1.06,
+      "classId": "above",
+      "scoreWisata": 20,
+      "scoreMitigasi": 90
+    },
+    {
+      "lat": -5.139498,
+      "lon": 119.402022,
+      "depth": -0.53,
+      "slope": 3.26,
+      "classId": "above",
+      "scoreWisata": 20,
+      "scoreMitigasi": 90
+    },
+    {
+      "lat": -5.139498,
+      "lon": 119.402159,
+      "depth": 0.23,
+      "slope": 5.86,
+      "classId": "c0_1",
+      "scoreWisata": 60,
+      "scoreMitigasi": 95
+    },
+    {
+      "lat": -5.139498,
+      "lon": 119.402295,
+      "depth": 1.51,
+      "slope": 6.67,
+      "classId": "c1_2",
+      "scoreWisata": 95,
+      "scoreMitigasi": 85
+    },
+    {
+      "lat": -5.139498,
+      "lon": 119.402432,
+      "depth": 2.95,
+      "slope": 7.2,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139498,
+      "lon": 119.402569,
+      "depth": 3.91,
+      "slope": 2.56,
+      "classId": "c3_4",
+      "scoreWisata": 85,
+      "scoreMitigasi": 55
+    },
+    {
+      "lat": -5.139498,
+      "lon": 119.402706,
+      "depth": 3.91,
+      "slope": 1.16,
+      "classId": "c3_4",
+      "scoreWisata": 85,
+      "scoreMitigasi": 55
+    },
+    {
+      "lat": -5.139498,
+      "lon": 119.402842,
+      "depth": 3.66,
+      "slope": 1.29,
+      "classId": "c3_4",
+      "scoreWisata": 85,
+      "scoreMitigasi": 55
+    },
+    {
+      "lat": -5.139498,
+      "lon": 119.402979,
+      "depth": 3.35,
+      "slope": 2.23,
+      "classId": "c3_4",
+      "scoreWisata": 85,
+      "scoreMitigasi": 55
+    },
+    {
+      "lat": -5.139498,
+      "lon": 119.403116,
+      "depth": 2.79,
+      "slope": 2.25,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139498,
+      "lon": 119.403253,
+      "depth": 2.7,
+      "slope": 0.83,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139498,
+      "lon": 119.403389,
+      "depth": 2.67,
+      "slope": 0.55,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139498,
+      "lon": 119.403526,
+      "depth": 2.65,
+      "slope": 0.54,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139498,
+      "lon": 119.403663,
+      "depth": 2.65,
+      "slope": 0.58,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139498,
+      "lon": 119.4038,
+      "depth": 2.63,
+      "slope": 0.32,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139498,
+      "lon": 119.403936,
+      "depth": 2.65,
+      "slope": 0.58,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139498,
+      "lon": 119.404073,
+      "depth": 2.59,
+      "slope": 0.7,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139498,
+      "lon": 119.40421,
+      "depth": 2.56,
+      "slope": 0.82,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139498,
+      "lon": 119.404347,
+      "depth": 2.6,
+      "slope": 0.63,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139498,
+      "lon": 119.404483,
+      "depth": 2.5,
+      "slope": 0.71,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139498,
+      "lon": 119.40462,
+      "depth": 2.38,
+      "slope": 0.6,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139498,
+      "lon": 119.404757,
+      "depth": 2.3,
+      "slope": 0.4,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139634,
+      "lon": 119.401748,
+      "depth": -0.62,
+      "slope": 2.87,
+      "classId": "above",
+      "scoreWisata": 20,
+      "scoreMitigasi": 90
+    },
+    {
+      "lat": -5.139634,
+      "lon": 119.401885,
+      "depth": -0.14,
+      "slope": 6.39,
+      "classId": "above",
+      "scoreWisata": 20,
+      "scoreMitigasi": 90
+    },
+    {
+      "lat": -5.139634,
+      "lon": 119.402022,
+      "depth": 0.17,
+      "slope": 6.73,
+      "classId": "c0_1",
+      "scoreWisata": 60,
+      "scoreMitigasi": 95
+    },
+    {
+      "lat": -5.139634,
+      "lon": 119.402159,
+      "depth": 0.86,
+      "slope": 9.43,
+      "classId": "c0_1",
+      "scoreWisata": 60,
+      "scoreMitigasi": 95
+    },
+    {
+      "lat": -5.139634,
+      "lon": 119.402295,
+      "depth": 2.06,
+      "slope": 5.52,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139634,
+      "lon": 119.402432,
+      "depth": 3.06,
+      "slope": 4.44,
+      "classId": "c3_4",
+      "scoreWisata": 85,
+      "scoreMitigasi": 55
+    },
+    {
+      "lat": -5.139634,
+      "lon": 119.402569,
+      "depth": 3.65,
+      "slope": 1.81,
+      "classId": "c3_4",
+      "scoreWisata": 85,
+      "scoreMitigasi": 55
+    },
+    {
+      "lat": -5.139634,
+      "lon": 119.402706,
+      "depth": 3.71,
+      "slope": 1.41,
+      "classId": "c3_4",
+      "scoreWisata": 85,
+      "scoreMitigasi": 55
+    },
+    {
+      "lat": -5.139634,
+      "lon": 119.402842,
+      "depth": 3.57,
+      "slope": 1.64,
+      "classId": "c3_4",
+      "scoreWisata": 85,
+      "scoreMitigasi": 55
+    },
+    {
+      "lat": -5.139634,
+      "lon": 119.402979,
+      "depth": 3.16,
+      "slope": 3.02,
+      "classId": "c3_4",
+      "scoreWisata": 85,
+      "scoreMitigasi": 55
+    },
+    {
+      "lat": -5.139634,
+      "lon": 119.403116,
+      "depth": 2.73,
+      "slope": 1.23,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139634,
+      "lon": 119.403253,
+      "depth": 2.63,
+      "slope": 1.1,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139634,
+      "lon": 119.403389,
+      "depth": 2.6,
+      "slope": 0.64,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139634,
+      "lon": 119.403526,
+      "depth": 2.61,
+      "slope": 0.48,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139634,
+      "lon": 119.403663,
+      "depth": 2.62,
+      "slope": 0.34,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139634,
+      "lon": 119.4038,
+      "depth": 2.59,
+      "slope": 0.49,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139634,
+      "lon": 119.403936,
+      "depth": 2.58,
+      "slope": 0.44,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139634,
+      "lon": 119.404073,
+      "depth": 2.56,
+      "slope": 0.51,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139634,
+      "lon": 119.40421,
+      "depth": 2.55,
+      "slope": 0.83,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139634,
+      "lon": 119.404347,
+      "depth": 2.54,
+      "slope": 0.59,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139634,
+      "lon": 119.404483,
+      "depth": 2.47,
+      "slope": 0.55,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139634,
+      "lon": 119.40462,
+      "depth": 2.39,
+      "slope": 0.66,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139634,
+      "lon": 119.404757,
+      "depth": 2.27,
+      "slope": 1.16,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.13977,
+      "lon": 119.401748,
+      "depth": -0.32,
+      "slope": 4.82,
+      "classId": "above",
+      "scoreWisata": 20,
+      "scoreMitigasi": 90
+    },
+    {
+      "lat": -5.13977,
+      "lon": 119.401885,
+      "depth": 0.91,
+      "slope": 7.19,
+      "classId": "c0_1",
+      "scoreWisata": 60,
+      "scoreMitigasi": 95
+    },
+    {
+      "lat": -5.13977,
+      "lon": 119.402022,
+      "depth": 1.72,
+      "slope": 5.13,
+      "classId": "c1_2",
+      "scoreWisata": 95,
+      "scoreMitigasi": 85
+    },
+    {
+      "lat": -5.13977,
+      "lon": 119.402159,
+      "depth": 2.02,
+      "slope": 4.45,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.13977,
+      "lon": 119.402295,
+      "depth": 2.3,
+      "slope": 2.46,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.13977,
+      "lon": 119.402432,
+      "depth": 3,
+      "slope": 3.35,
+      "classId": "c3_4",
+      "scoreWisata": 85,
+      "scoreMitigasi": 55
+    },
+    {
+      "lat": -5.13977,
+      "lon": 119.402569,
+      "depth": 3.46,
+      "slope": 1.05,
+      "classId": "c3_4",
+      "scoreWisata": 85,
+      "scoreMitigasi": 55
+    },
+    {
+      "lat": -5.13977,
+      "lon": 119.402706,
+      "depth": 3.42,
+      "slope": 1.35,
+      "classId": "c3_4",
+      "scoreWisata": 85,
+      "scoreMitigasi": 55
+    },
+    {
+      "lat": -5.13977,
+      "lon": 119.402842,
+      "depth": 3.4,
+      "slope": 1.1,
+      "classId": "c3_4",
+      "scoreWisata": 85,
+      "scoreMitigasi": 55
+    },
+    {
+      "lat": -5.13977,
+      "lon": 119.402979,
+      "depth": 2.94,
+      "slope": 2.83,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.13977,
+      "lon": 119.403116,
+      "depth": 2.63,
+      "slope": 0.67,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.13977,
+      "lon": 119.403253,
+      "depth": 2.57,
+      "slope": 0.61,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.13977,
+      "lon": 119.403389,
+      "depth": 2.52,
+      "slope": 0.5,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.13977,
+      "lon": 119.403526,
+      "depth": 2.55,
+      "slope": 0.38,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.13977,
+      "lon": 119.403663,
+      "depth": 2.56,
+      "slope": 0.49,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.13977,
+      "lon": 119.4038,
+      "depth": 2.57,
+      "slope": 0.6,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.13977,
+      "lon": 119.403936,
+      "depth": 2.55,
+      "slope": 0.5,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.13977,
+      "lon": 119.404073,
+      "depth": 2.55,
+      "slope": 0.41,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.13977,
+      "lon": 119.40421,
+      "depth": 2.52,
+      "slope": 0.9,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.13977,
+      "lon": 119.404347,
+      "depth": 2.48,
+      "slope": 0.72,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.13977,
+      "lon": 119.404483,
+      "depth": 2.44,
+      "slope": 0.41,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.13977,
+      "lon": 119.40462,
+      "depth": 2.1,
+      "slope": 4.32,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.13977,
+      "lon": 119.404757,
+      "depth": 1.47,
+      "slope": 6.37,
+      "classId": "c1_2",
+      "scoreWisata": 95,
+      "scoreMitigasi": 85
+    },
+    {
+      "lat": -5.13977,
+      "lon": 119.404894,
+      "depth": 1.91,
+      "slope": 5.05,
+      "classId": "c1_2",
+      "scoreWisata": 95,
+      "scoreMitigasi": 85
+    },
+    {
+      "lat": -5.139906,
+      "lon": 119.401748,
+      "depth": -0.48,
+      "slope": 4.69,
+      "classId": "above",
+      "scoreWisata": 20,
+      "scoreMitigasi": 90
+    },
+    {
+      "lat": -5.139906,
+      "lon": 119.401885,
+      "depth": 0.89,
+      "slope": 7.73,
+      "classId": "c0_1",
+      "scoreWisata": 60,
+      "scoreMitigasi": 95
+    },
+    {
+      "lat": -5.139906,
+      "lon": 119.402022,
+      "depth": 1.93,
+      "slope": 4.94,
+      "classId": "c1_2",
+      "scoreWisata": 95,
+      "scoreMitigasi": 85
+    },
+    {
+      "lat": -5.139906,
+      "lon": 119.402159,
+      "depth": 2.07,
+      "slope": 0.84,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139906,
+      "lon": 119.402295,
+      "depth": 2.24,
+      "slope": 2.78,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139906,
+      "lon": 119.402432,
+      "depth": 2.98,
+      "slope": 3.86,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139906,
+      "lon": 119.402569,
+      "depth": 3.31,
+      "slope": 1.34,
+      "classId": "c3_4",
+      "scoreWisata": 85,
+      "scoreMitigasi": 55
+    },
+    {
+      "lat": -5.139906,
+      "lon": 119.402706,
+      "depth": 3.02,
+      "slope": 4.29,
+      "classId": "c3_4",
+      "scoreWisata": 85,
+      "scoreMitigasi": 55
+    },
+    {
+      "lat": -5.139906,
+      "lon": 119.402842,
+      "depth": 2.8,
+      "slope": 4.09,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139906,
+      "lon": 119.402979,
+      "depth": 2.62,
+      "slope": 2.57,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139906,
+      "lon": 119.403116,
+      "depth": 2.53,
+      "slope": 0.71,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139906,
+      "lon": 119.403253,
+      "depth": 2.51,
+      "slope": 0.6,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139906,
+      "lon": 119.403389,
+      "depth": 2.48,
+      "slope": 0.36,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139906,
+      "lon": 119.403526,
+      "depth": 2.5,
+      "slope": 0.68,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139906,
+      "lon": 119.403663,
+      "depth": 2.51,
+      "slope": 0.48,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139906,
+      "lon": 119.4038,
+      "depth": 2.5,
+      "slope": 0.46,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139906,
+      "lon": 119.403936,
+      "depth": 2.49,
+      "slope": 0.48,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139906,
+      "lon": 119.404073,
+      "depth": 2.45,
+      "slope": 0.72,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139906,
+      "lon": 119.40421,
+      "depth": 2.4,
+      "slope": 0.78,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139906,
+      "lon": 119.404347,
+      "depth": 2.36,
+      "slope": 0.82,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139906,
+      "lon": 119.404483,
+      "depth": 2.37,
+      "slope": 0.58,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139906,
+      "lon": 119.40462,
+      "depth": 2.22,
+      "slope": 4.96,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.139906,
+      "lon": 119.404757,
+      "depth": 1.33,
+      "slope": 6.44,
+      "classId": "c1_2",
+      "scoreWisata": 95,
+      "scoreMitigasi": 85
+    },
+    {
+      "lat": -5.139906,
+      "lon": 119.404894,
+      "depth": 1.89,
+      "slope": 2.85,
+      "classId": "c1_2",
+      "scoreWisata": 95,
+      "scoreMitigasi": 85
+    },
+    {
+      "lat": -5.140042,
+      "lon": 119.401748,
+      "depth": -0.86,
+      "slope": 2.33,
+      "classId": "above",
+      "scoreWisata": 20,
+      "scoreMitigasi": 90
+    },
+    {
+      "lat": -5.140042,
+      "lon": 119.401885,
+      "depth": -0.35,
+      "slope": 6.5,
+      "classId": "above",
+      "scoreWisata": 20,
+      "scoreMitigasi": 90
+    },
+    {
+      "lat": -5.140042,
+      "lon": 119.402022,
+      "depth": 0.27,
+      "slope": 10.03,
+      "classId": "c0_1",
+      "scoreWisata": 60,
+      "scoreMitigasi": 95
+    },
+    {
+      "lat": -5.140042,
+      "lon": 119.402159,
+      "depth": 1.87,
+      "slope": 5.74,
+      "classId": "c1_2",
+      "scoreWisata": 95,
+      "scoreMitigasi": 85
+    },
+    {
+      "lat": -5.140042,
+      "lon": 119.402295,
+      "depth": 2.36,
+      "slope": 1.65,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140042,
+      "lon": 119.402432,
+      "depth": 2.33,
+      "slope": 4.97,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140042,
+      "lon": 119.402569,
+      "depth": 2.86,
+      "slope": 5.14,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140042,
+      "lon": 119.402706,
+      "depth": 2.42,
+      "slope": 3.19,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140042,
+      "lon": 119.402842,
+      "depth": 2.44,
+      "slope": 1.14,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140042,
+      "lon": 119.402979,
+      "depth": 2.47,
+      "slope": 0.58,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140042,
+      "lon": 119.403116,
+      "depth": 2.46,
+      "slope": 0.49,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140042,
+      "lon": 119.403253,
+      "depth": 2.49,
+      "slope": 0.96,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140042,
+      "lon": 119.403389,
+      "depth": 2.57,
+      "slope": 0.79,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140042,
+      "lon": 119.403526,
+      "depth": 2.45,
+      "slope": 0.87,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140042,
+      "lon": 119.403663,
+      "depth": 2.46,
+      "slope": 0.5,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140042,
+      "lon": 119.4038,
+      "depth": 2.43,
+      "slope": 0.63,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140042,
+      "lon": 119.403936,
+      "depth": 2.41,
+      "slope": 1.12,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140042,
+      "lon": 119.404073,
+      "depth": 2.22,
+      "slope": 2.56,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140042,
+      "lon": 119.40421,
+      "depth": 2.12,
+      "slope": 2.44,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140042,
+      "lon": 119.404347,
+      "depth": 2.21,
+      "slope": 1.33,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140042,
+      "lon": 119.404483,
+      "depth": 2.23,
+      "slope": 0.59,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140042,
+      "lon": 119.40462,
+      "depth": 2.23,
+      "slope": 0.68,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140042,
+      "lon": 119.404757,
+      "depth": 2.18,
+      "slope": 2.31,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140042,
+      "lon": 119.404894,
+      "depth": 2.08,
+      "slope": 1.36,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140178,
+      "lon": 119.401748,
+      "depth": -0.9,
+      "slope": 0,
+      "classId": "above",
+      "scoreWisata": 20,
+      "scoreMitigasi": 90
+    },
+    {
+      "lat": -5.140178,
+      "lon": 119.401885,
+      "depth": -0.88,
+      "slope": 1.85,
+      "classId": "above",
+      "scoreWisata": 20,
+      "scoreMitigasi": 90
+    },
+    {
+      "lat": -5.140178,
+      "lon": 119.402022,
+      "depth": -0.19,
+      "slope": 7.77,
+      "classId": "above",
+      "scoreWisata": 20,
+      "scoreMitigasi": 90
+    },
+    {
+      "lat": -5.140178,
+      "lon": 119.402159,
+      "depth": 1.98,
+      "slope": 7.07,
+      "classId": "c1_2",
+      "scoreWisata": 95,
+      "scoreMitigasi": 85
+    },
+    {
+      "lat": -5.140178,
+      "lon": 119.402295,
+      "depth": 2.33,
+      "slope": 2.71,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140178,
+      "lon": 119.402432,
+      "depth": 1.82,
+      "slope": 3.02,
+      "classId": "c1_2",
+      "scoreWisata": 95,
+      "scoreMitigasi": 85
+    },
+    {
+      "lat": -5.140178,
+      "lon": 119.402569,
+      "depth": 2.03,
+      "slope": 3.46,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140178,
+      "lon": 119.402706,
+      "depth": 2.25,
+      "slope": 1.39,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140178,
+      "lon": 119.402842,
+      "depth": 2.36,
+      "slope": 1.14,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140178,
+      "lon": 119.402979,
+      "depth": 2.38,
+      "slope": 0.58,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140178,
+      "lon": 119.403116,
+      "depth": 2.48,
+      "slope": 0.8,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140178,
+      "lon": 119.403253,
+      "depth": 2.6,
+      "slope": 1.12,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140178,
+      "lon": 119.403389,
+      "depth": 2.72,
+      "slope": 0.58,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140178,
+      "lon": 119.403526,
+      "depth": 2.62,
+      "slope": 2.04,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140178,
+      "lon": 119.403663,
+      "depth": 2.36,
+      "slope": 1.48,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140178,
+      "lon": 119.4038,
+      "depth": 2.33,
+      "slope": 1.78,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140178,
+      "lon": 119.403936,
+      "depth": 2.19,
+      "slope": 2.85,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140178,
+      "lon": 119.404073,
+      "depth": 1.95,
+      "slope": 2.74,
+      "classId": "c1_2",
+      "scoreWisata": 95,
+      "scoreMitigasi": 85
+    },
+    {
+      "lat": -5.140178,
+      "lon": 119.40421,
+      "depth": 1.81,
+      "slope": 2.85,
+      "classId": "c1_2",
+      "scoreWisata": 95,
+      "scoreMitigasi": 85
+    },
+    {
+      "lat": -5.140178,
+      "lon": 119.404347,
+      "depth": 1.96,
+      "slope": 1.54,
+      "classId": "c1_2",
+      "scoreWisata": 95,
+      "scoreMitigasi": 85
+    },
+    {
+      "lat": -5.140178,
+      "lon": 119.404483,
+      "depth": 2.07,
+      "slope": 0.88,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140178,
+      "lon": 119.40462,
+      "depth": 2.09,
+      "slope": 0.76,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140178,
+      "lon": 119.404757,
+      "depth": 2.05,
+      "slope": 0.63,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140314,
+      "lon": 119.401748,
+      "depth": -0.75,
+      "slope": 3.95,
+      "classId": "above",
+      "scoreWisata": 20,
+      "scoreMitigasi": 90
+    },
+    {
+      "lat": -5.140314,
+      "lon": 119.401885,
+      "depth": 0.24,
+      "slope": 9.57,
+      "classId": "c0_1",
+      "scoreWisata": 60,
+      "scoreMitigasi": 95
+    },
+    {
+      "lat": -5.140314,
+      "lon": 119.402022,
+      "depth": 1.41,
+      "slope": 10.12,
+      "classId": "c1_2",
+      "scoreWisata": 95,
+      "scoreMitigasi": 85
+    },
+    {
+      "lat": -5.140314,
+      "lon": 119.402159,
+      "depth": 2.33,
+      "slope": 4.21,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140314,
+      "lon": 119.402295,
+      "depth": 2.28,
+      "slope": 1.96,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140314,
+      "lon": 119.402432,
+      "depth": 1.96,
+      "slope": 2.49,
+      "classId": "c1_2",
+      "scoreWisata": 95,
+      "scoreMitigasi": 85
+    },
+    {
+      "lat": -5.140314,
+      "lon": 119.402569,
+      "depth": 1.87,
+      "slope": 1.72,
+      "classId": "c1_2",
+      "scoreWisata": 95,
+      "scoreMitigasi": 85
+    },
+    {
+      "lat": -5.140314,
+      "lon": 119.402706,
+      "depth": 2.09,
+      "slope": 1,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140314,
+      "lon": 119.402842,
+      "depth": 2.3,
+      "slope": 1.35,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140314,
+      "lon": 119.402979,
+      "depth": 2.5,
+      "slope": 0.88,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140314,
+      "lon": 119.403116,
+      "depth": 2.58,
+      "slope": 1.14,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140314,
+      "lon": 119.403253,
+      "depth": 2.75,
+      "slope": 0.74,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140314,
+      "lon": 119.403389,
+      "depth": 2.74,
+      "slope": 0.35,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140314,
+      "lon": 119.403526,
+      "depth": 2.69,
+      "slope": 2.15,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140314,
+      "lon": 119.403663,
+      "depth": 2.42,
+      "slope": 2.42,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140314,
+      "lon": 119.4038,
+      "depth": 2.63,
+      "slope": 1.96,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140314,
+      "lon": 119.403936,
+      "depth": 2.74,
+      "slope": 1.3,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140314,
+      "lon": 119.404073,
+      "depth": 2.6,
+      "slope": 2.23,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140314,
+      "lon": 119.40421,
+      "depth": 2.46,
+      "slope": 3.37,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140314,
+      "lon": 119.404347,
+      "depth": 1.91,
+      "slope": 3.32,
+      "classId": "c1_2",
+      "scoreWisata": 95,
+      "scoreMitigasi": 85
+    },
+    {
+      "lat": -5.140314,
+      "lon": 119.404483,
+      "depth": 1.87,
+      "slope": 1.65,
+      "classId": "c1_2",
+      "scoreWisata": 95,
+      "scoreMitigasi": 85
+    },
+    {
+      "lat": -5.140314,
+      "lon": 119.40462,
+      "depth": 1.97,
+      "slope": 0.74,
+      "classId": "c1_2",
+      "scoreWisata": 95,
+      "scoreMitigasi": 85
+    },
+    {
+      "lat": -5.14045,
+      "lon": 119.401748,
+      "depth": -0.25,
+      "slope": 5.79,
+      "classId": "above",
+      "scoreWisata": 20,
+      "scoreMitigasi": 90
+    },
+    {
+      "lat": -5.14045,
+      "lon": 119.401885,
+      "depth": 1.3,
+      "slope": 7.44,
+      "classId": "c1_2",
+      "scoreWisata": 95,
+      "scoreMitigasi": 85
+    },
+    {
+      "lat": -5.14045,
+      "lon": 119.402022,
+      "depth": 2.31,
+      "slope": 2.33,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.14045,
+      "lon": 119.402159,
+      "depth": 2.32,
+      "slope": 0.73,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.14045,
+      "lon": 119.402295,
+      "depth": 2.27,
+      "slope": 1.58,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.14045,
+      "lon": 119.402432,
+      "depth": 2.03,
+      "slope": 1.26,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.14045,
+      "lon": 119.402569,
+      "depth": 1.94,
+      "slope": 1.54,
+      "classId": "c1_2",
+      "scoreWisata": 95,
+      "scoreMitigasi": 85
+    },
+    {
+      "lat": -5.14045,
+      "lon": 119.402706,
+      "depth": 2.06,
+      "slope": 2.75,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.14045,
+      "lon": 119.402842,
+      "depth": 2.48,
+      "slope": 1.46,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.14045,
+      "lon": 119.402979,
+      "depth": 2.6,
+      "slope": 0.7,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.14045,
+      "lon": 119.403116,
+      "depth": 2.68,
+      "slope": 0.7,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.14045,
+      "lon": 119.403253,
+      "depth": 2.7,
+      "slope": 0.52,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.14045,
+      "lon": 119.403389,
+      "depth": 2.67,
+      "slope": 0.78,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.14045,
+      "lon": 119.403526,
+      "depth": 2.58,
+      "slope": 1.17,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.14045,
+      "lon": 119.403663,
+      "depth": 2.38,
+      "slope": 1.65,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.14045,
+      "lon": 119.4038,
+      "depth": 2.18,
+      "slope": 5.82,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.14045,
+      "lon": 119.403936,
+      "depth": 2.07,
+      "slope": 6.9,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.14045,
+      "lon": 119.404073,
+      "depth": 2.47,
+      "slope": 5.41,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.14045,
+      "lon": 119.40421,
+      "depth": 2.63,
+      "slope": 1.3,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.14045,
+      "lon": 119.404347,
+      "depth": 2.3,
+      "slope": 3.54,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.14045,
+      "lon": 119.404483,
+      "depth": 1.74,
+      "slope": 2.43,
+      "classId": "c1_2",
+      "scoreWisata": 95,
+      "scoreMitigasi": 85
+    },
+    {
+      "lat": -5.14045,
+      "lon": 119.40462,
+      "depth": 1.92,
+      "slope": 0.51,
+      "classId": "c1_2",
+      "scoreWisata": 95,
+      "scoreMitigasi": 85
+    },
+    {
+      "lat": -5.140586,
+      "lon": 119.401748,
+      "depth": -0.21,
+      "slope": 5.89,
+      "classId": "above",
+      "scoreWisata": 20,
+      "scoreMitigasi": 90
+    },
+    {
+      "lat": -5.140586,
+      "lon": 119.401885,
+      "depth": 1.2,
+      "slope": 7.6,
+      "classId": "c1_2",
+      "scoreWisata": 95,
+      "scoreMitigasi": 85
+    },
+    {
+      "lat": -5.140586,
+      "lon": 119.402022,
+      "depth": 2.01,
+      "slope": 4.41,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140586,
+      "lon": 119.402159,
+      "depth": 2.21,
+      "slope": 0.68,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140586,
+      "lon": 119.402295,
+      "depth": 2.27,
+      "slope": 0.64,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140586,
+      "lon": 119.402432,
+      "depth": 2.27,
+      "slope": 1.9,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140586,
+      "lon": 119.402569,
+      "depth": 1.98,
+      "slope": 2.84,
+      "classId": "c1_2",
+      "scoreWisata": 95,
+      "scoreMitigasi": 85
+    },
+    {
+      "lat": -5.140586,
+      "lon": 119.402706,
+      "depth": 2.32,
+      "slope": 3.23,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140586,
+      "lon": 119.402842,
+      "depth": 2.62,
+      "slope": 0.74,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140586,
+      "lon": 119.402979,
+      "depth": 2.69,
+      "slope": 0.43,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140586,
+      "lon": 119.403116,
+      "depth": 2.61,
+      "slope": 1.26,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140586,
+      "lon": 119.403253,
+      "depth": 2.56,
+      "slope": 0.78,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140586,
+      "lon": 119.403389,
+      "depth": 2.52,
+      "slope": 0.85,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140586,
+      "lon": 119.403526,
+      "depth": 2.39,
+      "slope": 1.81,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140586,
+      "lon": 119.403663,
+      "depth": 1.93,
+      "slope": 7.41,
+      "classId": "c1_2",
+      "scoreWisata": 95,
+      "scoreMitigasi": 85
+    },
+    {
+      "lat": -5.140586,
+      "lon": 119.4038,
+      "depth": 0.6,
+      "slope": 11.8,
+      "classId": "c0_1",
+      "scoreWisata": 60,
+      "scoreMitigasi": 95
+    },
+    {
+      "lat": -5.140586,
+      "lon": 119.403936,
+      "depth": 0.02,
+      "slope": 8.13,
+      "classId": "c0_1",
+      "scoreWisata": 60,
+      "scoreMitigasi": 95
+    },
+    {
+      "lat": -5.140586,
+      "lon": 119.404073,
+      "depth": 0.76,
+      "slope": 10.51,
+      "classId": "c0_1",
+      "scoreWisata": 60,
+      "scoreMitigasi": 95
+    },
+    {
+      "lat": -5.140586,
+      "lon": 119.40421,
+      "depth": 2.06,
+      "slope": 6.82,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140586,
+      "lon": 119.404347,
+      "depth": 2.05,
+      "slope": 5.18,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140586,
+      "lon": 119.404483,
+      "depth": 1.96,
+      "slope": 1.37,
+      "classId": "c1_2",
+      "scoreWisata": 95,
+      "scoreMitigasi": 85
+    },
+    {
+      "lat": -5.140722,
+      "lon": 119.401748,
+      "depth": -0.76,
+      "slope": 3.69,
+      "classId": "above",
+      "scoreWisata": 20,
+      "scoreMitigasi": 90
+    },
+    {
+      "lat": -5.140722,
+      "lon": 119.401885,
+      "depth": -0.12,
+      "slope": 7.07,
+      "classId": "above",
+      "scoreWisata": 20,
+      "scoreMitigasi": 90
+    },
+    {
+      "lat": -5.140722,
+      "lon": 119.402022,
+      "depth": 0.61,
+      "slope": 9.66,
+      "classId": "c0_1",
+      "scoreWisata": 60,
+      "scoreMitigasi": 95
+    },
+    {
+      "lat": -5.140722,
+      "lon": 119.402159,
+      "depth": 1.9,
+      "slope": 5.18,
+      "classId": "c1_2",
+      "scoreWisata": 95,
+      "scoreMitigasi": 85
+    },
+    {
+      "lat": -5.140722,
+      "lon": 119.402295,
+      "depth": 2.35,
+      "slope": 0.7,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140722,
+      "lon": 119.402432,
+      "depth": 2.45,
+      "slope": 0.51,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140722,
+      "lon": 119.402569,
+      "depth": 2.37,
+      "slope": 2.7,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140722,
+      "lon": 119.402706,
+      "depth": 2.57,
+      "slope": 1.27,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140722,
+      "lon": 119.402842,
+      "depth": 2.62,
+      "slope": 0.62,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140722,
+      "lon": 119.402979,
+      "depth": 2.59,
+      "slope": 1.15,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140722,
+      "lon": 119.403116,
+      "depth": 2.42,
+      "slope": 1.5,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140722,
+      "lon": 119.403253,
+      "depth": 2.34,
+      "slope": 1.24,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140722,
+      "lon": 119.403389,
+      "depth": 2.29,
+      "slope": 3.82,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140722,
+      "lon": 119.403526,
+      "depth": 1.57,
+      "slope": 10.68,
+      "classId": "c1_2",
+      "scoreWisata": 95,
+      "scoreMitigasi": 85
+    },
+    {
+      "lat": -5.140722,
+      "lon": 119.403663,
+      "depth": -0.01,
+      "slope": 10.93,
+      "classId": "above",
+      "scoreWisata": 20,
+      "scoreMitigasi": 90
+    },
+    {
+      "lat": -5.140722,
+      "lon": 119.4038,
+      "depth": -0.87,
+      "slope": 3.53,
+      "classId": "above",
+      "scoreWisata": 20,
+      "scoreMitigasi": 90
+    },
+    {
+      "lat": -5.140722,
+      "lon": 119.403936,
+      "depth": -0.89,
+      "slope": 0.62,
+      "classId": "above",
+      "scoreWisata": 20,
+      "scoreMitigasi": 90
+    },
+    {
+      "lat": -5.140722,
+      "lon": 119.404073,
+      "depth": -0.45,
+      "slope": 6.14,
+      "classId": "above",
+      "scoreWisata": 20,
+      "scoreMitigasi": 90
+    },
+    {
+      "lat": -5.140722,
+      "lon": 119.40421,
+      "depth": 0.72,
+      "slope": 6.73,
+      "classId": "c0_1",
+      "scoreWisata": 60,
+      "scoreMitigasi": 95
+    },
+    {
+      "lat": -5.140858,
+      "lon": 119.401748,
+      "depth": -0.9,
+      "slope": 0,
+      "classId": "above",
+      "scoreWisata": 20,
+      "scoreMitigasi": 90
+    },
+    {
+      "lat": -5.140858,
+      "lon": 119.401885,
+      "depth": -0.89,
+      "slope": 0.9,
+      "classId": "above",
+      "scoreWisata": 20,
+      "scoreMitigasi": 90
+    },
+    {
+      "lat": -5.140858,
+      "lon": 119.402022,
+      "depth": -0.33,
+      "slope": 6.32,
+      "classId": "above",
+      "scoreWisata": 20,
+      "scoreMitigasi": 90
+    },
+    {
+      "lat": -5.140858,
+      "lon": 119.402159,
+      "depth": 1.51,
+      "slope": 6.98,
+      "classId": "c1_2",
+      "scoreWisata": 95,
+      "scoreMitigasi": 85
+    },
+    {
+      "lat": -5.140858,
+      "lon": 119.402295,
+      "depth": 2.32,
+      "slope": 0.67,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140858,
+      "lon": 119.402432,
+      "depth": 2.39,
+      "slope": 0.63,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140858,
+      "lon": 119.402569,
+      "depth": 2.45,
+      "slope": 0.63,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140858,
+      "lon": 119.402706,
+      "depth": 2.45,
+      "slope": 0.96,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140858,
+      "lon": 119.402842,
+      "depth": 2.49,
+      "slope": 0.97,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140858,
+      "lon": 119.402979,
+      "depth": 2.38,
+      "slope": 2.57,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140858,
+      "lon": 119.403116,
+      "depth": 2.1,
+      "slope": 3.69,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140858,
+      "lon": 119.403253,
+      "depth": 1.91,
+      "slope": 7.14,
+      "classId": "c1_2",
+      "scoreWisata": 95,
+      "scoreMitigasi": 85
+    },
+    {
+      "lat": -5.140858,
+      "lon": 119.403389,
+      "depth": 0.66,
+      "slope": 11.9,
+      "classId": "c0_1",
+      "scoreWisata": 60,
+      "scoreMitigasi": 95
+    },
+    {
+      "lat": -5.140858,
+      "lon": 119.403526,
+      "depth": -0.58,
+      "slope": 7.79,
+      "classId": "above",
+      "scoreWisata": 20,
+      "scoreMitigasi": 90
+    },
+    {
+      "lat": -5.140858,
+      "lon": 119.403663,
+      "depth": -0.9,
+      "slope": 0.38,
+      "classId": "above",
+      "scoreWisata": 20,
+      "scoreMitigasi": 90
+    },
+    {
+      "lat": -5.140858,
+      "lon": 119.4038,
+      "depth": -0.9,
+      "slope": 0,
+      "classId": "above",
+      "scoreWisata": 20,
+      "scoreMitigasi": 90
+    },
+    {
+      "lat": -5.140858,
+      "lon": 119.403936,
+      "depth": -0.9,
+      "slope": 0,
+      "classId": "above",
+      "scoreWisata": 20,
+      "scoreMitigasi": 90
+    },
+    {
+      "lat": -5.140858,
+      "lon": 119.404073,
+      "depth": -0.9,
+      "slope": 0,
+      "classId": "above",
+      "scoreWisata": 20,
+      "scoreMitigasi": 90
+    },
+    {
+      "lat": -5.140995,
+      "lon": 119.401748,
+      "depth": -0.89,
+      "slope": 0.86,
+      "classId": "above",
+      "scoreWisata": 20,
+      "scoreMitigasi": 90
+    },
+    {
+      "lat": -5.140995,
+      "lon": 119.401885,
+      "depth": -0.57,
+      "slope": 4.3,
+      "classId": "above",
+      "scoreWisata": 20,
+      "scoreMitigasi": 90
+    },
+    {
+      "lat": -5.140995,
+      "lon": 119.402022,
+      "depth": 0.1,
+      "slope": 6.39,
+      "classId": "c0_1",
+      "scoreWisata": 60,
+      "scoreMitigasi": 95
+    },
+    {
+      "lat": -5.140995,
+      "lon": 119.402159,
+      "depth": 1.44,
+      "slope": 6.36,
+      "classId": "c1_2",
+      "scoreWisata": 95,
+      "scoreMitigasi": 85
+    },
+    {
+      "lat": -5.140995,
+      "lon": 119.402295,
+      "depth": 2.27,
+      "slope": 0.87,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140995,
+      "lon": 119.402432,
+      "depth": 2.32,
+      "slope": 0.45,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140995,
+      "lon": 119.402569,
+      "depth": 2.36,
+      "slope": 0.58,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140995,
+      "lon": 119.402706,
+      "depth": 2.32,
+      "slope": 1.06,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140995,
+      "lon": 119.402842,
+      "depth": 2.26,
+      "slope": 1.77,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.140995,
+      "lon": 119.402979,
+      "depth": 1.78,
+      "slope": 6.98,
+      "classId": "c1_2",
+      "scoreWisata": 95,
+      "scoreMitigasi": 85
+    },
+    {
+      "lat": -5.140995,
+      "lon": 119.403116,
+      "depth": 0.55,
+      "slope": 9.32,
+      "classId": "c0_1",
+      "scoreWisata": 60,
+      "scoreMitigasi": 95
+    },
+    {
+      "lat": -5.140995,
+      "lon": 119.403253,
+      "depth": -0.21,
+      "slope": 8.21,
+      "classId": "above",
+      "scoreWisata": 20,
+      "scoreMitigasi": 90
+    },
+    {
+      "lat": -5.140995,
+      "lon": 119.403389,
+      "depth": -0.86,
+      "slope": 3.59,
+      "classId": "above",
+      "scoreWisata": 20,
+      "scoreMitigasi": 90
+    },
+    {
+      "lat": -5.140995,
+      "lon": 119.403526,
+      "depth": -0.9,
+      "slope": 0,
+      "classId": "above",
+      "scoreWisata": 20,
+      "scoreMitigasi": 90
+    },
+    {
+      "lat": -5.140995,
+      "lon": 119.403663,
+      "depth": -0.9,
+      "slope": 0,
+      "classId": "above",
+      "scoreWisata": 20,
+      "scoreMitigasi": 90
+    },
+    {
+      "lat": -5.140995,
+      "lon": 119.4038,
+      "depth": -0.9,
+      "slope": 0,
+      "classId": "above",
+      "scoreWisata": 20,
+      "scoreMitigasi": 90
+    },
+    {
+      "lat": -5.141131,
+      "lon": 119.401748,
+      "depth": -0.67,
+      "slope": 2.91,
+      "classId": "above",
+      "scoreWisata": 20,
+      "scoreMitigasi": 90
+    },
+    {
+      "lat": -5.141131,
+      "lon": 119.401885,
+      "depth": 0.25,
+      "slope": 6.32,
+      "classId": "c0_1",
+      "scoreWisata": 60,
+      "scoreMitigasi": 95
+    },
+    {
+      "lat": -5.141131,
+      "lon": 119.402022,
+      "depth": 1.13,
+      "slope": 6.13,
+      "classId": "c1_2",
+      "scoreWisata": 95,
+      "scoreMitigasi": 85
+    },
+    {
+      "lat": -5.141131,
+      "lon": 119.402159,
+      "depth": 1.8,
+      "slope": 4.24,
+      "classId": "c1_2",
+      "scoreWisata": 95,
+      "scoreMitigasi": 85
+    },
+    {
+      "lat": -5.141131,
+      "lon": 119.402295,
+      "depth": 2.21,
+      "slope": 1.05,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.141131,
+      "lon": 119.402432,
+      "depth": 2.25,
+      "slope": 0.55,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.141131,
+      "lon": 119.402569,
+      "depth": 2.25,
+      "slope": 0.61,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.141131,
+      "lon": 119.402706,
+      "depth": 2.16,
+      "slope": 3.55,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.141131,
+      "lon": 119.402842,
+      "depth": 1.58,
+      "slope": 7.25,
+      "classId": "c1_2",
+      "scoreWisata": 95,
+      "scoreMitigasi": 85
+    },
+    {
+      "lat": -5.141131,
+      "lon": 119.402979,
+      "depth": 0.39,
+      "slope": 10.48,
+      "classId": "c0_1",
+      "scoreWisata": 60,
+      "scoreMitigasi": 95
+    },
+    {
+      "lat": -5.141131,
+      "lon": 119.403116,
+      "depth": -0.73,
+      "slope": 4.59,
+      "classId": "above",
+      "scoreWisata": 20,
+      "scoreMitigasi": 90
+    },
+    {
+      "lat": -5.141131,
+      "lon": 119.403253,
+      "depth": -0.9,
+      "slope": 0.01,
+      "classId": "above",
+      "scoreWisata": 20,
+      "scoreMitigasi": 90
+    },
+    {
+      "lat": -5.141131,
+      "lon": 119.403389,
+      "depth": -0.9,
+      "slope": 0,
+      "classId": "above",
+      "scoreWisata": 20,
+      "scoreMitigasi": 90
+    },
+    {
+      "lat": -5.141131,
+      "lon": 119.403526,
+      "depth": -0.9,
+      "slope": 0,
+      "classId": "above",
+      "scoreWisata": 20,
+      "scoreMitigasi": 90
+    },
+    {
+      "lat": -5.141267,
+      "lon": 119.401748,
+      "depth": -0.54,
+      "slope": 2.91,
+      "classId": "above",
+      "scoreWisata": 20,
+      "scoreMitigasi": 90
+    },
+    {
+      "lat": -5.141267,
+      "lon": 119.401885,
+      "depth": 0.49,
+      "slope": 6.35,
+      "classId": "c0_1",
+      "scoreWisata": 60,
+      "scoreMitigasi": 95
+    },
+    {
+      "lat": -5.141267,
+      "lon": 119.402022,
+      "depth": 1.66,
+      "slope": 4.69,
+      "classId": "c1_2",
+      "scoreWisata": 95,
+      "scoreMitigasi": 85
+    },
+    {
+      "lat": -5.141267,
+      "lon": 119.402159,
+      "depth": 1.97,
+      "slope": 3.83,
+      "classId": "c1_2",
+      "scoreWisata": 95,
+      "scoreMitigasi": 85
+    },
+    {
+      "lat": -5.141267,
+      "lon": 119.402295,
+      "depth": 2.12,
+      "slope": 2.11,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.141267,
+      "lon": 119.402432,
+      "depth": 2.14,
+      "slope": 2.02,
+      "classId": "c2_3",
+      "scoreWisata": 100,
+      "scoreMitigasi": 70
+    },
+    {
+      "lat": -5.141267,
+      "lon": 119.402569,
+      "depth": 1.72,
+      "slope": 6.47,
+      "classId": "c1_2",
+      "scoreWisata": 95,
+      "scoreMitigasi": 85
+    },
+    {
+      "lat": -5.141267,
+      "lon": 119.402706,
+      "depth": 0.83,
+      "slope": 10.98,
+      "classId": "c0_1",
+      "scoreWisata": 60,
+      "scoreMitigasi": 95
+    },
+    {
+      "lat": -5.141267,
+      "lon": 119.402842,
+      "depth": -0.3,
+      "slope": 7.97,
+      "classId": "above",
+      "scoreWisata": 20,
+      "scoreMitigasi": 90
+    },
+    {
+      "lat": -5.141267,
+      "lon": 119.402979,
+      "depth": -0.85,
+      "slope": 3.41,
+      "classId": "above",
+      "scoreWisata": 20,
+      "scoreMitigasi": 90
+    },
+    {
+      "lat": -5.141267,
+      "lon": 119.403116,
+      "depth": -0.9,
+      "slope": 0,
+      "classId": "above",
+      "scoreWisata": 20,
+      "scoreMitigasi": 90
+    },
+    {
+      "lat": -5.141267,
+      "lon": 119.403253,
+      "depth": -0.9,
+      "slope": 0,
+      "classId": "above",
+      "scoreWisata": 20,
+      "scoreMitigasi": 90
+    },
+    {
+      "lat": -5.141403,
+      "lon": 119.401748,
+      "depth": -0.75,
+      "slope": 1.25,
+      "classId": "above",
+      "scoreWisata": 20,
+      "scoreMitigasi": 90
+    },
+    {
+      "lat": -5.141403,
+      "lon": 119.401885,
+      "depth": -0.31,
+      "slope": 6.14,
+      "classId": "above",
+      "scoreWisata": 20,
+      "scoreMitigasi": 90
+    },
+    {
+      "lat": -5.141403,
+      "lon": 119.402022,
+      "depth": 0.18,
+      "slope": 7.57,
+      "classId": "c0_1",
+      "scoreWisata": 60,
+      "scoreMitigasi": 95
+    },
+    {
+      "lat": -5.141403,
+      "lon": 119.402159,
+      "depth": 0.39,
+      "slope": 8.67,
+      "classId": "c0_1",
+      "scoreWisata": 60,
+      "scoreMitigasi": 95
+    },
+    {
+      "lat": -5.141403,
+      "lon": 119.402295,
+      "depth": 1.2,
+      "slope": 7.65,
+      "classId": "c1_2",
+      "scoreWisata": 95,
+      "scoreMitigasi": 85
+    },
+    {
+      "lat": -5.141403,
+      "lon": 119.402432,
+      "depth": 1.38,
+      "slope": 7.39,
+      "classId": "c1_2",
+      "scoreWisata": 95,
+      "scoreMitigasi": 85
+    },
+    {
+      "lat": -5.141403,
+      "lon": 119.402569,
+      "depth": 0.19,
+      "slope": 9.13,
+      "classId": "c0_1",
+      "scoreWisata": 60,
+      "scoreMitigasi": 95
+    },
+    {
+      "lat": -5.141403,
+      "lon": 119.402706,
+      "depth": -0.72,
+      "slope": 4.57,
+      "classId": "above",
+      "scoreWisata": 20,
+      "scoreMitigasi": 90
+    },
+    {
+      "lat": -5.141403,
+      "lon": 119.402842,
+      "depth": -0.9,
+      "slope": 0,
+      "classId": "above",
+      "scoreWisata": 20,
+      "scoreMitigasi": 90
+    },
+    {
+      "lat": -5.141403,
+      "lon": 119.402979,
+      "depth": -0.9,
+      "slope": 0,
+      "classId": "above",
+      "scoreWisata": 20,
+      "scoreMitigasi": 90
+    },
+    {
+      "lat": -5.141539,
+      "lon": 119.401885,
+      "depth": -0.9,
+      "slope": 0,
+      "classId": "above",
+      "scoreWisata": 20,
+      "scoreMitigasi": 90
+    },
+    {
+      "lat": -5.141539,
+      "lon": 119.402022,
+      "depth": -0.89,
+      "slope": 0.25,
+      "classId": "above",
+      "scoreWisata": 20,
+      "scoreMitigasi": 90
+    },
+    {
+      "lat": -5.141539,
+      "lon": 119.402159,
+      "depth": -0.82,
+      "slope": 2.97,
+      "classId": "above",
+      "scoreWisata": 20,
+      "scoreMitigasi": 90
+    },
+    {
+      "lat": -5.141539,
+      "lon": 119.402295,
+      "depth": -0.37,
+      "slope": 6.01,
+      "classId": "above",
+      "scoreWisata": 20,
+      "scoreMitigasi": 90
+    },
+    {
+      "lat": -5.141539,
+      "lon": 119.402432,
+      "depth": -0.3,
+      "slope": 6.4,
+      "classId": "above",
+      "scoreWisata": 20,
+      "scoreMitigasi": 90
+    },
+    {
+      "lat": -5.141539,
+      "lon": 119.402569,
+      "depth": -0.81,
+      "slope": 2.96,
+      "classId": "above",
+      "scoreWisata": 20,
+      "scoreMitigasi": 90
+    },
+    {
+      "lat": -5.141539,
+      "lon": 119.402706,
+      "depth": -0.9,
+      "slope": 0,
+      "classId": "above",
+      "scoreWisata": 20,
+      "scoreMitigasi": 90
+    },
+    {
+      "lat": -5.141675,
+      "lon": 119.402022,
+      "depth": -0.9,
+      "slope": 0,
+      "classId": "above",
+      "scoreWisata": 20,
+      "scoreMitigasi": 90
+    },
+    {
+      "lat": -5.141675,
+      "lon": 119.402159,
+      "depth": -0.9,
+      "slope": 0,
+      "classId": "above",
+      "scoreWisata": 20,
+      "scoreMitigasi": 90
+    },
+    {
+      "lat": -5.141675,
+      "lon": 119.402295,
+      "depth": -0.9,
+      "slope": 0,
+      "classId": "above",
+      "scoreWisata": 20,
+      "scoreMitigasi": 90
+    },
+    {
+      "lat": -5.141675,
+      "lon": 119.402432,
+      "depth": -0.9,
+      "slope": 0,
+      "classId": "above",
+      "scoreWisata": 20,
+      "scoreMitigasi": 90
+    }
+  ]
+}

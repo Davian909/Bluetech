@@ -24,7 +24,12 @@ def main() -> None:
 
     crit_ids = payload["critIds"]                     # ["kedalaman", ...]
     crit_labels = payload["critLabels"]               # {"kedalaman": "Kedalaman", ...}
-    weights = np.asarray(payload["weights"], dtype=np.float64)   # bobot ternormalisasi
+    raw_weights = np.asarray(payload["weights"], dtype=np.float64)
+    w_sum = float(raw_weights.sum())
+    weights = raw_weights / w_sum if w_sum > 0 else np.full(len(crit_ids), 1.0 / max(1, len(crit_ids)))
+    real_indicators = payload.get("realIndicators", [])
+    simulated_indicators = payload.get("simulatedIndicators", [])
+    datum = payload.get("datum", "LLWS")
     X = np.asarray(payload["X"], dtype=np.float32)    # (nCells, nCrit) skor kriteria 0-100
     js_scores = np.asarray(payload["jsScores"], dtype=np.float32)  # skor mesin JS (referensi)
     thr = payload["threshold"]                        # {"s1":78,"s2":62,"s3":47}
@@ -148,7 +153,14 @@ def main() -> None:
         "stabilityMin": float(stability.min()),
         "sensitivity": sens_rank,
         "unstableCells": unstable,
-        "demo": True,
+        "weightsNormalized": {crit_ids[i]: round(float(weights[i]), 6) for i in range(len(crit_ids))},
+        "weightSum": round(float(weights.sum()), 6),
+        "datum": datum,
+        "dataProvenance": {
+            "real": real_indicators,
+            "simulated": simulated_indicators,
+        },
+        "demo": len(real_indicators) == 0,
     }
     json.dump(out, sys.stdout)
 

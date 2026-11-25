@@ -565,6 +565,297 @@ export const PEMANFAATAN: PemanfaatanConfig[] = [
 
 export const PEMANFAATAN_LABEL = (id: string) => PEMANFAATAN.find((p) => p.id === id)?.label ?? id;
 
+/* --------------------------- Kelas & Skor Batimetri Nyata (Pantai Losari, LLWS) --------------------------- */
+
+export interface LosariDepthClassDef {
+  id: string;
+  label: string;
+  min: number;
+  max: number;
+  color: string;
+  scoreWisata: number;
+  scoreMitigasi: number;
+}
+
+/** Kelas kedalaman disetujui untuk Kawasan Pantai Losari (datum LLWS, 0–4,17 m). */
+export const LOSARI_DEPTH_CLASSES: LosariDepthClassDef[] = [
+  { id: "above", label: "< 0 m (Di atas LLWS)", min: -Infinity, max: 0, color: "#e8dfb8", scoreWisata: 20, scoreMitigasi: 90 },
+  { id: "c0_1", label: "0,0 – 1,0 m (Sangat Dangkal)", min: 0, max: 1, color: "#d7f0eb", scoreWisata: 60, scoreMitigasi: 95 },
+  { id: "c1_2", label: "1,0 – 2,0 m (Dangkal)", min: 1, max: 2, color: "#b4e2dc", scoreWisata: 95, scoreMitigasi: 85 },
+  { id: "c2_3", label: "2,0 – 3,0 m (Dangkal Menengah)", min: 2, max: 3, color: "#86cde0", scoreWisata: 100, scoreMitigasi: 70 },
+  { id: "c3_4", label: "3,0 – 4,0 m (Menengah)", min: 3, max: 4, color: "#58b0d4", scoreWisata: 85, scoreMitigasi: 55 },
+  { id: "c4p", label: "> 4,0 m (Relatif Dalam)", min: 4, max: Infinity, color: "#358ab8", scoreWisata: 75, scoreMitigasi: 40 },
+];
+
+export function scoreDepthByApprovedClass(depthPosM: number, mode: "pariwisata" | "mitigasi-bencana"): number {
+  const cls =
+    LOSARI_DEPTH_CLASSES.find((c) => depthPosM >= c.min && depthPosM < c.max) ??
+    LOSARI_DEPTH_CLASSES[LOSARI_DEPTH_CLASSES.length - 1];
+  return mode === "mitigasi-bencana" ? cls.scoreMitigasi : cls.scoreWisata;
+}
+
+/** Bobot kelompok indikator ternormalisasi (total tepat 1,00 / 100%) dengan Batimetri sebagai indikator utama. */
+export const NORMALIZED_GROUP_WEIGHTS: Record<string, Record<string, number>> = {
+  pariwisata: {
+    batimetri: 0.28,
+    oseanografi: 0.16,
+    ekosistem: 0.18,
+    aksesibilitas: 0.14,
+    kebencanaan: 0.12,
+    tataruang: 0.12,
+  },
+  "mitigasi-bencana": {
+    batimetri: 0.22,
+    oseanografi: 0.20,
+    ekosistem: 0.08,
+    aksesibilitas: 0.10,
+    kebencanaan: 0.30,
+    tataruang: 0.10,
+  },
+};
+
+export interface RealBathyCell {
+  lat: number;
+  lon: number;
+  depth: number;
+  slope: number;
+  classId: string;
+  scoreWisata: number;
+  scoreMitigasi: number;
+}
+
+export interface LosariAnalysisResult {
+  configId: string;
+  configLabel: string;
+  wilayah: string;
+  datum: string;
+  totalCells: number;
+  validCells: number;
+  kedalamanMin: number;
+  groupWeights: Record<string, number>;
+  critWeights: Record<string, number>;
+  stats: ClassStats[];
+  candidates: Candidate[];
+  meanScore: number;
+  meanBathyScore: number;
+  realIndicators: CriterionId[];
+  simulatedIndicators: CriterionId[];
+}
+
+export function getRenormalizedCritWeights(cfg: PemanfaatanConfig): {
+  groupWeights: Record<string, number>;
+  critWeights: Record<CriterionId, number>;
+  cr: number;
+} {
+  const ahp = ahpWeights(cfg.ahpMatrix);
+  const preset = NORMALIZED_GROUP_WEIGHTS[cfg.id];
+  const gw: Record<string, number> = {};
+  if (preset) {
+    const rawSum = Object.values(preset).reduce((a, b) => a + b, 0) || 1;
+    CRITERIA_GROUPS.forEach((g) => {
+      gw[g.id] = (preset[g.id] ?? 0) / rawSum;
+    });
+  } else {
+    CRITERIA_GROUPS.forEach((g, i) => (gw[g.id] = ahp.weights[i]));
+  }
+
+  const groupOf: Record<CriterionId, string> = {
+    kedalaman: "batimetri",
+    kemiringan: "batimetri",
+    gelombang: "oseanografi",
+    arus: "oseanografi",
+    angin: "oseanografi",
+    ekosistem: "ekosistem",
+    jarakPantai: "aksesibilitas",
+    jarakPelabuhan: "aksesibilitas",
+    aksesJalan: "aksesibilitas",
+    risikoBencana: "kebencanaan",
+    perubahanGarisPantai: "kebencanaan",
+    kesesuaianZona: "tataruang",
+  };
+  const critWeights = {} as Record<CriterionId, number>;
+  const ids = Object.keys(groupOf) as CriterionId[];
+  for (const g of CRITERIA_GROUPS) {
+    const subs = ids.filter((c) => groupOf[c] === g.id);
+    const subW = subs.map((c) => cfg.subWeights[c] ?? 1 / subs.length);
+    const sum = subW.reduce((a, v) => a + v, 0) || 1;
+    subs.forEach((c, i) => {
+      critWeights[c] = gw[g.id] * (subW[i] / sum);
+    });
+  }
+  // Renormalisasi akhir agar total tepat 1.0
+  const totalW = ids.reduce((a, c) => a + (critWeights[c] ?? 0), 0) || 1;
+  ids.forEach((c) => {
+    critWeights[c] = (critWeights[c] ?? 0) / totalW;
+  });
+  return { groupWeights: gw, critWeights, cr: ahp.cr };
+}
+
+/**
+ * Menjalankan analisis kesesuaian MCDA pada 389 sel batimetri NYATA Kawasan Pantai Losari
+ * (USV 7.113 titik QC=OK + DEM Apache Makassar 0,1 m, datum LLWS).
+ * Indikator kedalaman & kemiringan dasar berasal dari data nyata; indikator oseanografi,
+ * ekosistem, aksesibilitas, kebencanaan, dan tata ruang menggunakan model pendekatan lokal.
+ */
+export function runLosariBathymetryAnalysis(
+  configId: string,
+  cells: RealBathyCell[],
+  kedalamanMin?: number,
+): LosariAnalysisResult {
+  const cfg = PEMANFAATAN.find((p) => p.id === configId) ?? PEMANFAATAN[0];
+  const mode: "pariwisata" | "mitigasi-bencana" =
+    cfg.id === "mitigasi-bencana" ? "mitigasi-bencana" : "pariwisata";
+  const depthMin = kedalamanMin ?? (mode === "pariwisata" ? 1.5 : 0.5);
+  const thr = cfg.threshold ?? { s1: 78, s2: 62, s3: 47 };
+  const { groupWeights, critWeights } = getRenormalizedCritWeights(cfg);
+
+  const cellAreaKm2 = 0.000225; // ~15m x 15m per sel survei
+  const scored: { cell: RealBathyCell; score: number; kelas: number; bathyScore: number; idx: number }[] = [];
+  const counts = [0, 0, 0, 0];
+  let sumScore = 0;
+  let sumBathy = 0;
+
+  for (let i = 0; i < cells.length; i++) {
+    const c = cells[i];
+    // 1. Batimetri NYATA (kedalaman kelas disetujui + penyesuaian kedalaman minimum + kemiringan DEM nyata)
+    const baseDepthScore = scoreDepthByApprovedClass(c.depth, mode);
+    const minFactor =
+      c.depth < depthMin * 0.6
+        ? 25
+        : c.depth < depthMin
+          ? 65
+          : 100;
+    const sKedalaman = Math.round(0.75 * baseDepthScore + 0.25 * minFactor);
+    const sKemiringan =
+      mode === "pariwisata"
+        ? rampDown(c.slope, 3, 12)
+        : rampDown(c.slope, 2, 10);
+
+    // 2. Indikator pelengkap (pendekatan/simulasi spasial terkalibrasi area Pantai Losari)
+    // Jarak relatif ke daratan timur (lon ~119.4060) & Dermaga Kayu Bangkoa (-5.1376, 119.4044)
+    const distCoastKm = Math.max(0.02, (119.406 - c.lon) * 110.9);
+    const distPierKm = Math.hypot((c.lat - -5.1376) * 110.57, (c.lon - 119.4044) * 110.9);
+    const exposure = Math.max(0.2, Math.min(0.9, distCoastKm / 0.45));
+
+    const sGelombang = mode === "pariwisata" ? Math.max(40, 92 - exposure * 32) : Math.min(95, 50 + exposure * 45);
+    const sArus = mode === "pariwisata" ? 78 : 68;
+    const sAngin = mode === "pariwisata" ? Math.max(50, 88 - exposure * 22) : Math.min(92, 55 + exposure * 35);
+    const sEkosistem = mode === "pariwisata" ? (c.depth >= 1 && c.depth <= 3.5 ? 76 : 58) : 65;
+    const sJarakPantai = bell(distCoastKm, 0.05, 0.35, 0.4);
+    const sJarakPelabuhan = bell(distPierKm, 0.05, 0.5, 0.6);
+    const sAkses = rampDown(distPierKm, 0.3, 1.5);
+    const sRisiko = mode === "pariwisata" ? Math.max(45, 86 - (c.depth < 1 ? 26 : exposure * 18)) : Math.min(96, (c.depth < 1.5 ? 88 : 66) + exposure * 12);
+    const sGarisPantai = mode === "pariwisata" ? (c.depth < 1 ? 52 : 78) : (c.depth < 1.5 ? 90 : 62);
+    const sZona = 85;
+
+    const total =
+      sKedalaman * critWeights.kedalaman +
+      sKemiringan * critWeights.kemiringan +
+      sGelombang * critWeights.gelombang +
+      sArus * critWeights.arus +
+      sAngin * critWeights.angin +
+      sEkosistem * critWeights.ekosistem +
+      sJarakPantai * critWeights.jarakPantai +
+      sJarakPelabuhan * critWeights.jarakPelabuhan +
+      sAkses * critWeights.aksesJalan +
+      sRisiko * critWeights.risikoBencana +
+      sGarisPantai * critWeights.perubahanGarisPantai +
+      sZona * critWeights.kesesuaianZona;
+
+    const clamped = Math.max(0, Math.min(100, total));
+    const clsIdx = classify(clamped, thr);
+    counts[clsIdx]++;
+    sumScore += clamped;
+    const bathyCombined = 0.7 * sKedalaman + 0.3 * sKemiringan;
+    sumBathy += bathyCombined;
+    scored.push({ cell: c, score: clamped, kelas: clsIdx, bathyScore: bathyCombined, idx: i });
+  }
+
+  const valid = Math.max(1, scored.length);
+  const stats: ClassStats[] = CLASS_META.map((m, k) => ({
+    kelas: m.kelas,
+    label: m.label,
+    pct: (counts[k] / valid) * 100,
+    luasKm2: counts[k] * cellAreaKm2,
+    color: m.color,
+  }));
+
+  // Pilih 5 kandidat terbaik tersebar minimal 55 m antar titik
+  scored.sort((a, b) => b.score - a.score);
+  const chosen: typeof scored = [];
+  for (const s of scored) {
+    const tooClose = chosen.some(
+      (c) => Math.hypot((c.cell.lat - s.cell.lat) * 110574, (c.cell.lon - s.cell.lon) * 110900) < 55,
+    );
+    if (!tooClose) chosen.push(s);
+    if (chosen.length >= 5) break;
+  }
+
+  const candidates: Candidate[] = chosen.map((item, rankIdx) => {
+    const clsLabel: Candidate["kelas"] =
+      item.kelas === 0 ? "S1" : item.kelas === 1 ? "S2" : "S3";
+    const pos: string[] = [];
+    const neg: string[] = [];
+    if (item.cell.depth >= 1.5 && item.cell.depth <= 3.5) pos.push(`Kedalaman optimal (${item.cell.depth.toFixed(2)} m LLWS)`);
+    else if (item.cell.depth < 1.0) neg.push(`Perairan sangat dangkal (${item.cell.depth.toFixed(2)} m LLWS)`);
+    else pos.push(`Kedalaman memadai (${item.cell.depth.toFixed(2)} m LLWS)`);
+    if (item.cell.slope <= 3) pos.push(`Dasar landai (${item.cell.slope.toFixed(1)}°)`);
+    else neg.push(`Kemiringan dasar curam (${item.cell.slope.toFixed(1)}°)`);
+    pos.push("Dekat akses Dermaga Kayu Bangkoa & Anjungan Losari");
+
+    return {
+      rank: rankIdx + 1,
+      lat: item.cell.lat,
+      lon: item.cell.lon,
+      score: Math.round(item.score * 10) / 10,
+      kelas: clsLabel,
+      depth: item.cell.depth,
+      luasHa: 0.02,
+      factorsPos: pos.slice(0, 3),
+      factorsNeg: neg.slice(0, 2),
+      riskLevel: item.cell.depth < 1.2 ? "Tinggi" : item.cell.depth < 2.2 ? "Sedang" : "Rendah",
+      rekomendasi:
+        mode === "pariwisata"
+          ? clsLabel === "S1"
+            ? "Sangat sesuai untuk wisata bahari/perahu wisata; kedalaman dan lereng dasar mendukung."
+            : "Cukup sesuai dengan pengaturan zona dangkal dan pembatas area renang/perahu."
+          : clsLabel === "S1"
+            ? "Prioritas tinggi penempatan struktur pelindung pantai / pemantauan abrasi & pasang."
+            : "Perlu pemantauan berkala terhadap perubahan kedalaman dan energi gelombang.",
+      cellIdx: item.idx,
+    };
+  });
+
+  return {
+    configId: cfg.id,
+    configLabel: cfg.label,
+    wilayah: "Perairan Pantai Losari (Survei USV & DEM 365×360 m)",
+    datum: "LLWS",
+    totalCells: cells.length,
+    validCells: scored.length,
+    kedalamanMin: depthMin,
+    groupWeights,
+    critWeights,
+    stats,
+    candidates,
+    meanScore: +(sumScore / valid).toFixed(1),
+    meanBathyScore: +(sumBathy / valid).toFixed(1),
+    realIndicators: ["kedalaman", "kemiringan"],
+    simulatedIndicators: [
+      "gelombang",
+      "arus",
+      "angin",
+      "ekosistem",
+      "jarakPantai",
+      "jarakPelabuhan",
+      "aksesJalan",
+      "risikoBencana",
+      "perubahanGarisPantai",
+      "kesesuaianZona",
+    ],
+  };
+}
+
 /* --------------------------- Mesin Weighted Overlay --------------------------- */
 
 export interface ClassStats {
@@ -707,28 +998,8 @@ export function runSuitability(configId: string, params: RunParams = {}): Suitab
   const n = GRID_W * GRID_H;
   const thr = cfg.threshold ?? { s1: 78, s2: 62, s3: 47 };
 
-  // AHP kelompok
-  const ahp = ahpWeights(cfg.ahpMatrix);
-  const gw: Record<string, number> = {};
-  CRITERIA_GROUPS.forEach((g, i) => (gw[g.id] = ahp.weights[i]));
-
-  // gabung sub-bobot → bobot kriteria akhir (ternormalisasi)
-  const groupOf: Record<CriterionId, string> = {
-    kedalaman: "batimetri", kemiringan: "batimetri",
-    gelombang: "oseanografi", arus: "oseanografi", angin: "oseanografi",
-    ekosistem: "ekosistem",
-    jarakPantai: "aksesibilitas", jarakPelabuhan: "aksesibilitas", aksesJalan: "aksesibilitas",
-    risikoBencana: "kebencanaan", perubahanGarisPantai: "kebencanaan",
-    kesesuaianZona: "tataruang",
-  };
-  const critWeights: Record<string, number> = {};
-  const ids = Object.keys(groupOf) as CriterionId[];
-  for (const g of CRITERIA_GROUPS) {
-    const subs = ids.filter((c) => groupOf[c] === g.id);
-    const subW = subs.map((c) => cfg.subWeights[c] ?? 1 / subs.length);
-    const sum = subW.reduce((a, v) => a + v, 0);
-    subs.forEach((c, i) => (critWeights[c] = gw[g.id] * (subW[i] / sum)));
-  }
+  // Bobot kelompok & sub-bobot ternormalisasi (total tepat 1,00)
+  const { groupWeights: gw, critWeights, cr } = getRenormalizedCritWeights(cfg);
 
   const depthMin = params.kedalamanMin ?? cfg.defaultDepth;
   const scores = new Float32Array(n);
@@ -783,7 +1054,7 @@ export function runSuitability(configId: string, params: RunParams = {}): Suitab
     candidates: pickCandidates(scores, classes),
     groupWeights: gw,
     critWeights,
-    cr: ahp.cr,
+    cr,
     threshold: thr,
     kedalamanMin: depthMin,
     countS1,
