@@ -2,7 +2,7 @@
 
 /**
  * Panel Analisis Kesesuaian & Indikator Batimetri — Kawasan Pantai Losari.
- * Menggunakan 389 sel batimetri NYATA (USV 7.113 titik QC=OK + DEM Apache Makassar, datum LLWS)
+ * Menggunakan 389 sel batimetri NYATA (seluruh 8.909 titik USV + DEM Apache Makassar, datum LLWS)
  * dengan bobot ternormalisasi (total 100%) dan analisis sensitivitas Monte Carlo (/api/mcda).
  */
 
@@ -42,7 +42,7 @@ interface BathySummaryPayload {
   datumFull: string;
   surveyAreaHa: number;
   sources: {
-    excel: { usedQcOk: number; totalRows: number; depthMinM: number; depthMeanM: number; depthMaxM: number };
+    excel: { usedPoints?: number; usedQcOk: number; totalRows: number; depthMinM: number; depthMeanM: number; depthMaxM: number };
     crossCheck: { maeM: number | null; rmseM: number | null };
   };
   depthClasses: {
@@ -151,8 +151,8 @@ export function LosariAnalysisPanel({
             Analisis Kesesuaian &amp; Sensitivitas Berbasis Indikator Batimetri
           </h2>
           <p className="mt-0.5 max-w-3xl text-[12.5px] leading-relaxed text-muted-foreground">
-            Menggabungkan kedalaman &amp; kemiringan dasar laut <b>nyata</b> ({summary.sources.excel.usedQcOk.toLocaleString("id-ID")} titik
-            USV QC=OK &amp; DEM 0,1 m, area survei {summary.surveyAreaHa} Ha) ke dalam bobot MCDA ternormalisasi (total 100%).
+            Menggabungkan kedalaman &amp; kemiringan dasar laut <b>nyata</b> ({(summary.sources.excel.usedPoints ?? summary.sources.excel.totalRows).toLocaleString("id-ID")} titik
+            USV &amp; DEM 0,1 m, area survei {summary.surveyAreaHa} Ha) ke dalam bobot MCDA ternormalisasi (total 100%).
           </p>
         </div>
 

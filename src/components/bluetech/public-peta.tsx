@@ -3,7 +3,7 @@
 /**
  * Menu PETA INTERAKTIF — mencakup SELURUH data Kawasan Pantai Losari dalam 1 peta:
  *  - 7 output raster olahan (Kebencanaan, Pariwisata, Infrastruktur)
- *  - Batimetri Nyata (Shading DEM + Kontur 0,5 m + Sounding USV 7.113 titik QC=OK, LLWS)
+ *  - Batimetri Nyata (Shading DEM + Kontur 0,5 m + seluruh 8.909 titik Sounding USV, LLWS)
  *  - Mode "Peta Laut" (gaya nautical chart klasik Pantai Losari) + Satelit Esri + OSM
  *  - Zona Potensial Wisata + 8 titik atraksi berfoto
  *  - Zona Mitigasi Bencana + titik laporan/mitigasi warga
@@ -486,7 +486,7 @@ export function PublicPeta() {
         </div>
         <p className="max-w-3xl text-[13.5px] leading-relaxed text-muted-foreground">
           Satu peta interaktif yang menggabungkan <b>7 layer raster olahan</b>, <b>Batimetri nyata
-          (7.113 titik USV QC=OK &amp; DEM 0,1 m, datum LLWS)</b>, <b>Zona &amp; Titik Wisata</b>, serta{" "}
+          (seluruh 8.909 titik USV &amp; DEM 0,1 m, datum LLWS)</b>, <b>Zona &amp; Titik Wisata</b>, serta{" "}
           <b>Zona &amp; Titik Mitigasi</b>. Aktifkan <b>Mode Peta Laut</b> untuk tampilan gaya peta
           hidrografi Pantai Losari lengkap dengan kontur 0,5 m dan angka kedalaman.
         </p>
@@ -587,7 +587,7 @@ export function PublicPeta() {
                       }))
                     }
                   />
-                  Angka Sounding (7.113 titik USV)
+                  Titik &amp; Angka Sounding (8.909 titik USV)
                 </label>
               </div>
 

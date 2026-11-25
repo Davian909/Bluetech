@@ -441,13 +441,13 @@
         {
           "id": "atr-3",
           "osm_id": "10168131146",
-          "name": "Karya Seni — Grafiti Pesisir Losari",
+          "name": "Koridor Jl. Metro Tanjung Bunga",
           "original_name": null,
           "tourism": "artwork",
-          "kategori": "Karya Seni (Grafiti)",
+          "kategori": "Karya Seni & Koridor Pesisir",
           "artwork_type": "graffiti",
           "operator": null,
-          "deskripsi": "Titik karya seni (grafiti) terdata di OpenStreetMap pada Kawasan Pantai Losari.",
+          "deskripsi": "Titik karya seni publik (OSM artwork: graffiti) di sepanjang koridor Jl. Metro Tanjung Bunga menuju kawasan wisata pesisir selatan Pantai Losari.",
           "lat": -5.158328,
           "lon": 119.396936
         },
@@ -467,13 +467,13 @@
         {
           "id": "atr-5",
           "osm_id": "11922187303",
-          "name": "Karya Seni — Patung/Instalasi Pesisir",
+          "name": "Tugu Ikan Mas",
           "original_name": null,
           "tourism": "artwork",
-          "kategori": "Karya Seni (Patung)",
+          "kategori": "Monumen & Karya Seni",
           "artwork_type": "sculpture",
           "operator": null,
-          "deskripsi": "Titik karya seni (patung) terdata di OpenStreetMap pada Kawasan Pantai Losari.",
+          "deskripsi": "Monumen ikonik berbentuk sepasang ikan berwarna emas di atas kolam pantul pada kawasan ruang publik pesisir Centre Point of Indonesia (CPI), Pantai Losari.",
           "lat": -5.148678,
           "lon": 119.400472
         },

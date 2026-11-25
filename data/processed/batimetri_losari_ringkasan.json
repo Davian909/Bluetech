@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-25T03:48:12.858Z",
+  "generatedAt": "2026-11-25T04:38:08.177Z",
   "title": "Peta Laut Pantai Losari – Kedalaman Perairan",
   "datum": "LLWS",
   "datumFull": "Lowest Low Water Spring (LLWS)",
@@ -39,12 +39,14 @@
       "sheet": "USV_DATA",
       "column": "Bottom Elevation - Tide (m)",
       "totalRows": 8909,
+      "usedPoints": 8909,
       "usedQcOk": 7113,
-      "excludedQcCheck": 1796,
+      "includedQcCheck": 1796,
+      "excludedQcCheck": 0,
       "crsSource": "EPSG:32750",
       "depthMinM": -0.33,
-      "depthMedianM": 2.53,
-      "depthMeanM": 2.55,
+      "depthMedianM": 2.5,
+      "depthMeanM": 2.52,
       "depthMaxM": 4.17
     },
     "tiff": {
@@ -57,9 +59,9 @@
       "depthMaxM": 4.16
     },
     "crossCheck": {
-      "sampledPoints": 709,
-      "maeM": 0.0052,
-      "rmseM": 0.0098
+      "sampledPoints": 886,
+      "maeM": 0.0058,
+      "rmseM": 0.0112
     }
   },
   "assets": {
@@ -169,7 +171,7 @@
       "color": "#e8dfb8",
       "scoreWisata": 20,
       "scoreMitigasi": 90,
-      "excelPoints": 4,
+      "excelPoints": 5,
       "excelPct": 0.1,
       "demPixels1m": 10407,
       "demPct": 12.8
@@ -180,8 +182,8 @@
       "color": "#d7f0eb",
       "scoreWisata": 60,
       "scoreMitigasi": 95,
-      "excelPoints": 51,
-      "excelPct": 0.7,
+      "excelPoints": 75,
+      "excelPct": 0.8,
       "demPixels1m": 5040,
       "demPct": 6.2
     },
@@ -191,8 +193,8 @@
       "color": "#b4e2dc",
       "scoreWisata": 95,
       "scoreMitigasi": 85,
-      "excelPoints": 513,
-      "excelPct": 7.2,
+      "excelPoints": 736,
+      "excelPct": 8.3,
       "demPixels1m": 8463,
       "demPct": 10.4
     },
@@ -202,8 +204,8 @@
       "color": "#86cde0",
       "scoreWisata": 100,
       "scoreMitigasi": 70,
-      "excelPoints": 5565,
-      "excelPct": 78.2,
+      "excelPoints": 6901,
+      "excelPct": 77.5,
       "demPixels1m": 48541,
       "demPct": 59.5
     },
@@ -213,8 +215,8 @@
       "color": "#58b0d4",
       "scoreWisata": 85,
       "scoreMitigasi": 55,
-      "excelPoints": 938,
-      "excelPct": 13.2,
+      "excelPoints": 1150,
+      "excelPct": 12.9,
       "demPixels1m": 8923,
       "demPct": 10.9
     },
@@ -225,14 +227,14 @@
       "scoreWisata": 75,
       "scoreMitigasi": 40,
       "excelPoints": 42,
-      "excelPct": 0.6,
+      "excelPct": 0.5,
       "demPixels1m": 194,
       "demPct": 0.2
     }
   ],
   "indicatorSummary": {
     "validGridCells": 389,
-    "meanDepthM": 2.55,
+    "meanDepthM": 2.52,
     "meanSlopeDeg": 2.61,
     "maxSlopeDeg": 11.9,
     "avgScoreWisata": 82.5,

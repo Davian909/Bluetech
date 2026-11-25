@@ -693,7 +693,7 @@ export function getRenormalizedCritWeights(cfg: PemanfaatanConfig): {
 
 /**
  * Menjalankan analisis kesesuaian MCDA pada 389 sel batimetri NYATA Kawasan Pantai Losari
- * (USV 7.113 titik QC=OK + DEM Apache Makassar 0,1 m, datum LLWS).
+ * (Seluruh 8.909 titik USV + DEM Apache Makassar 0,1 m, datum LLWS).
  * Indikator kedalaman & kemiringan dasar berasal dari data nyata; indikator oseanografi,
  * ekosistem, aksesibilitas, kebencanaan, dan tata ruang menggunakan model pendekatan lokal.
  */

@@ -146,7 +146,7 @@ export function PublicBeranda({ onNavigate }: { onNavigate: (key: MenuKey) => vo
                 <Layers className="size-3.5" /> {rasters.length || 7} Output Raster + Batimetri USV/DEM (LLWS)
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Database className="size-3.5" /> 3 Layer GeoJSON · 7.113 Titik Sounding · 2 Data Pasang Surut
+                <Database className="size-3.5" /> 3 Layer GeoJSON · 8.909 Titik Sounding · 2 Data Pasang Surut
               </span>
             </div>
           </div>
@@ -241,8 +241,8 @@ export function PublicBeranda({ onNavigate }: { onNavigate: (key: MenuKey) => vo
             </div>
 
             <p className="mt-4 text-[12.5px] leading-relaxed text-muted-foreground">
-              Seluruh layer raster, <b>batimetri nyata (0,0–4,17 m LLWS; kontur 0,5 m &amp; 7.113
-              sounding USV QC=OK)</b>, zona wisata, dan zona mitigasi telah diselaraskan ke{" "}
+              Seluruh layer raster, <b>batimetri nyata (0,0–4,17 m LLWS; kontur 0,5 m &amp; seluruh 8.909
+              titik sounding USV)</b>, zona wisata, dan zona mitigasi telah diselaraskan ke{" "}
               <b>WGS 84 (EPSG:4326)</b> serta dilengkapi <b>Mode Peta Laut</b> dan{" "}
               <b>analisis indikator batimetri (MCDA + Monte Carlo)</b>.
             </p>

@@ -17,7 +17,7 @@ data/
 ├── processed/            Hasil olahan
 │   ├── raster/           GeoTIFF bahaya & fasilitas (7 file)
 │   ├── vector/           GeoJSON zona & atraksi (3 file)
-│   └── batimetri_losari_ringkasan.json   Ringkasan 7.113 titik QC=OK & 389 sel indikator 15 m
+│   └── batimetri_losari_ringkasan.json   Ringkasan seluruh 8.909 titik USV & 389 sel indikator 15 m
 ├── parameter/            Data parameter (CSV pasang surut)
 └── DATA-CATALOG.md       Daftar rinci setiap file — BACA INI SEBELUM MENYENTUH DATA
 
@@ -41,7 +41,7 @@ public/
 ## Sistem koordinat (CRS) & Datum Batimetri
 - Vektor (GeoJSON, OSM) dan raster besar: **EPSG:4326** (WGS 84).
 - Raster `bahaya_terpadu.tif`, `potensi_wisata_kelass.tif`, serta seluruh data batimetri USV & BigTIFF `DEM_Apache_Makassar.tif` (meski tag EPSG di header TIFF kosong): **EPSG:32750** (WGS 84 / UTM zona 50S).
-- Datum vertikal resmi batimetri: **LLWS** (*Lowest Low Water Spring*). Hanya **7.113 titik `QC = OK`** (`Bottom Elevation - Tide (m)` dikonversi menjadi kedalaman positif m di bawah LLWS) yang dipakai; 1.796 titik `QC = CHECK` dikecualikan.
+- Datum vertikal resmi batimetri: **LLWS** (*Lowest Low Water Spring*). **Seluruh 8.909 titik USV** (7.113 `QC = OK` + 1.796 `QC = CHECK`, `Bottom Elevation - Tide (m)` dikonversi menjadi kedalaman positif m di bawah LLWS) dirender di semua menu peta dengan status QC terlihat di popup detail.
 - Web (Leaflet) memakai EPSG:4326. Reproyeksi dulu bila perlu (`scripts/prepare_public_data.mjs` dan `scripts/prepare_bathymetry.mjs`) dan catat di `DATA-CATALOG.md`.
 - Nilai NoData berbeda-beda per raster (`-999`, `-9999`, `-3.4e38`). Lihat `DATA-CATALOG.md`.
 

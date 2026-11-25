@@ -1,6 +1,6 @@
 /**
  * Loader runtime (fetch + cache) dan utilitas bersama untuk layer Batimetri Nyata
- * Kawasan Pantai Losari (USV 7.113 titik QC=OK + DEM Apache Makassar, datum LLWS).
+ * Kawasan Pantai Losari (seluruh 8.909 titik USV + DEM Apache Makassar, datum LLWS).
  */
 
 export interface BathyDepthClass {
@@ -48,7 +48,9 @@ export interface BathySummaryData {
       sheet: string;
       column: string;
       totalRows: number;
+      usedPoints?: number;
       usedQcOk: number;
+      includedQcCheck?: number;
       excludedQcCheck: number;
       crsSource: string;
       depthMinM: number;
@@ -98,14 +100,16 @@ export interface BathySummaryData {
   chartPlaces: BathyChartPlace[];
 }
 
-/** Format kompak per titik sounding: [lat, lon, depthLlws, tiffDepthOrNull, rawDepth] */
-export type SoundingTuple = [number, number, number, number | null, number];
+/** Format kompak per titik sounding: [lat, lon, depthLlws, tiffDepthOrNull, rawDepth, qcOkFlag?] */
+export type SoundingTuple = [number, number, number, number | null, number, number?];
 
 export interface SoundingsLodData {
   datum: string;
   sourceExcel: string;
   qcFilter: string;
   totalValidPoints: number;
+  qcOkCount?: number;
+  qcCheckCount?: number;
   bounds: [[number, number], [number, number]];
   levels: {
     z15: SoundingTuple[];
@@ -113,6 +117,7 @@ export interface SoundingsLodData {
     z17: SoundingTuple[];
     z18: SoundingTuple[];
   };
+  allPoints?: SoundingTuple[];
 }
 
 export interface BathymetryControlState {

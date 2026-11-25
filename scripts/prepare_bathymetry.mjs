@@ -3,12 +3,12 @@
  * Bluetech — Skrip Pra-Proses Batimetri Nyata Kawasan Pantai Losari (Node.js murni)
  * ---------------------------------------------------------------------------------
  * Membaca (READ-ONLY) dari data/raw/:
- *   1. data/raw/batimetri/Pengolahan_Batimetri_USV_RTK_Palem.xlsx (7.113 titik QC=OK, Bottom Elevation - Tide, datum LLWS)
+ *   1. data/raw/batimetri/Pengolahan_Batimetri_USV_RTK_Palem.xlsx (SELURUH 8.909 titik: 7.113 QC=OK + 1.796 QC=CHECK, Bottom Elevation - Tide, datum LLWS)
  *   2. data/raw/batimetri/DEM_Apache_Makassar.tif (BigTIFF 0,1 m UTM 50S -> reproyeksi EPSG:4326)
  *   3. data/raw/citra_satelit/Sentinel-2 L2A B03 & B08 (masker daratan datar kuning untuk Mode Peta Laut)
  *
- * Menghasilkan aset web ringan (< 200 KB) di public/data/batimetri/:
- *   - soundings_lod.json      (4 tingkat zoom shoal-biased dari 7.113 titik QC=OK)
+ * Menghasilkan aset web ringan (< 500 KB) di public/data/batimetri/:
+ *   - soundings_lod.json      (seluruh 8.909 titik survei + 4 tingkat zoom shoal-biased)
  *   - bathy_shading.png       (overlay gradasi 6 kelas kedalaman gaya peta laut)
  *   - bathy_contours.geojson  (kontur isobath interval 0,5 m, indeks tebal tiap 1,0 m)
  *   - losari_land.png         (daratan kuning datar & garis pantai nyata Sentinel-2 10 m)
@@ -359,9 +359,10 @@ function readExcelSoundings(filePath) {
     [...m[1].matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)].map((x) => x[1]).join(""),
   );
   const xml = readText(usvTarget);
-  const okPoints = [];
+  const allPoints = [];
   let totalRows = 0;
-  let excludedCheck = 0;
+  let countOk = 0;
+  let countCheck = 0;
 
   for (const rm of xml.matchAll(/<row[^>]*r="(\d+)"[^>]*>([\s\S]*?)<\/row>/g)) {
     const rNum = Number(rm[1]);
@@ -382,10 +383,7 @@ function readExcelSoundings(filePath) {
       }
     }
     const qc = String(c.K ?? "").trim().toUpperCase();
-    if (qc !== "OK") {
-      excludedCheck++;
-      continue;
-    }
+    const isOk = qc === "OK" ? 1 : 0;
     const x = Number(c.B);
     const y = Number(c.C);
     const rawDepth = Number(c.E);
@@ -397,11 +395,14 @@ function readExcelSoundings(filePath) {
       lat < STUDY_BBOX.minLat || lat > STUDY_BBOX.maxLat
     ) continue;
 
+    if (isOk) countOk++;
+    else countCheck++;
+
     // Kedalaman positif terhadap datum LLWS = -Bottom Elevation Tide
     const depthLlws = -botTide;
-    okPoints.push({ x, y, lat, lon, depth: depthLlws, rawDepth });
+    allPoints.push({ x, y, lat, lon, depth: depthLlws, rawDepth, isOk });
   }
-  return { totalRows, excludedCheck, okPoints };
+  return { totalRows, countOk, countCheck, allPoints };
 }
 
 /* ==================== 5. Marching Squares Kontur Isobath ==================== */
@@ -649,9 +650,9 @@ function main() {
   fs.mkdirSync(OUT_WEB_DIR, { recursive: true });
   fs.mkdirSync(OUT_PROC_DIR, { recursive: true });
 
-  console.log("[batimetri] 1/4 Membaca Excel USV (QC = OK)...");
-  const { totalRows, excludedCheck, okPoints } = readExcelSoundings(XLSX_PATH);
-  console.log(`  -> Total baris: ${totalRows}, QC=OK dipakai: ${okPoints.length}, QC=CHECK disaring: ${excludedCheck}`);
+  console.log("[batimetri] 1/4 Membaca SELURUH baris Excel USV (QC=OK + QC=CHECK)...");
+  const { totalRows, countOk, countCheck, allPoints } = readExcelSoundings(XLSX_PATH);
+  console.log(`  -> Total baris: ${totalRows}, dipakai seluruhnya: ${allPoints.length} (QC=OK: ${countOk}, QC=CHECK: ${countCheck})`);
 
   console.log("[batimetri] 2/4 Membaca BigTIFF DEM_Apache_Makassar.tif (streaming tile -> 1 m EPSG:4326)...");
   const dem = openTiff(TIFF_PATH);
@@ -741,17 +742,24 @@ function main() {
   fs.writeFileSync(path.join(OUT_WEB_DIR, "bathy_contours.geojson"), contoursStr, "utf8");
   console.log(`  -> bathy_contours.geojson: ${(contoursStr.length / 1024).toFixed(1)} KB (${contoursGeo.features.length} garis, ${contourLabels.length} label)`);
 
-  // Hitung shoal-biased LOD dari 7.113 titik QC=OK (pertahankan kedalaman paling dangkal per sel grid UTM)
+  // Hitung shoal-biased LOD + ekspor SELURUH 8.909 titik (QC=OK & QC=CHECK)
   const lodConfig = [
     { key: "z15", cellM: 50 },
     { key: "z16", cellM: 25 },
     { key: "z17", cellM: 15 },
     { key: "z18", cellM: 10 },
   ];
+  const toTuple = (pt) => {
+    const tv = dem.sampleWorld(pt.x, pt.y);
+    const tiffDepth = Number.isFinite(tv) ? +(-tv).toFixed(2) : null;
+    // Format kompak per titik: [lat, lon, depthLlws, tiffDepthOrNull, rawDepth, qcOkFlag]
+    return [+pt.lat.toFixed(6), +pt.lon.toFixed(6), +pt.depth.toFixed(2), tiffDepth, +pt.rawDepth.toFixed(2), pt.isOk];
+  };
+
   const lodOut = {};
   for (const cfg of lodConfig) {
     const cells = new Map();
-    for (const pt of okPoints) {
+    for (const pt of allPoints) {
       const k = `${Math.floor(pt.x / cfg.cellM)},${Math.floor(pt.y / cfg.cellM)}`;
       const existing = cells.get(k);
       // Shoal-biased: simpan titik terdangkal (depth terkecil) per sel
@@ -759,23 +767,19 @@ function main() {
         cells.set(k, pt);
       }
     }
-    // Format kompak per titik: [lat, lon, depthLlws, tiffDepthOrNull, rawDepth]
-    lodOut[cfg.key] = [...cells.values()].map((pt) => {
-      const tv = dem.sampleWorld(pt.x, pt.y);
-      const tiffDepth = Number.isFinite(tv) ? +(-tv).toFixed(2) : null;
-      return [+pt.lat.toFixed(6), +pt.lon.toFixed(6), +pt.depth.toFixed(2), tiffDepth, +pt.rawDepth.toFixed(2)];
-    });
+    lodOut[cfg.key] = [...cells.values()].map(toTuple);
   }
+  const allTuples = allPoints.map(toTuple);
 
-  // Hitung statistik Excel (7.113 QC=OK) & cross-check
-  const sortedDepths = okPoints.map((p) => p.depth).sort((a, b) => a - b);
+  // Hitung statistik Excel (SELURUH 8.909 titik) & cross-check
+  const sortedDepths = allPoints.map((p) => p.depth).sort((a, b) => a - b);
   const excelClassCounts = Object.fromEntries(DEPTH_CLASSES.map((c) => [c.id, 0]));
   let sumD = 0;
   let ccN = 0;
   let ccSqErr = 0;
   let ccAbsErr = 0;
-  for (let i = 0; i < okPoints.length; i++) {
-    const pt = okPoints[i];
+  for (let i = 0; i < allPoints.length; i++) {
+    const pt = allPoints[i];
     sumD += pt.depth;
     excelClassCounts[classifyDepth(pt.depth).id]++;
     if (i % 10 === 0) {
@@ -850,15 +854,18 @@ function main() {
   const lodPayload = {
     datum: "LLWS",
     sourceExcel: "data/raw/batimetri/Pengolahan_Batimetri_USV_RTK_Palem.xlsx",
-    qcFilter: "OK",
-    totalValidPoints: okPoints.length,
+    qcFilter: "ALL",
+    totalValidPoints: allPoints.length,
+    qcOkCount: countOk,
+    qcCheckCount: countCheck,
     bounds: [[demBounds.minLat, demBounds.minLon], [demBounds.maxLat, demBounds.maxLon]],
     levels: lodOut,
+    allPoints: allTuples,
   };
   const lodStr = JSON.stringify(lodPayload);
   fs.writeFileSync(path.join(OUT_WEB_DIR, "soundings_lod.json"), lodStr, "utf8");
   console.log(
-    `  -> soundings_lod.json: ${(lodStr.length / 1024).toFixed(1)} KB (z15:${lodOut.z15.length}, z16:${lodOut.z16.length}, z17:${lodOut.z17.length}, z18:${lodOut.z18.length})`,
+    `  -> soundings_lod.json: ${(lodStr.length / 1024).toFixed(1)} KB (all:${allTuples.length}, z15:${lodOut.z15.length}, z16:${lodOut.z16.length}, z17:${lodOut.z17.length}, z18:${lodOut.z18.length})`,
   );
 
   console.log("[batimetri] 4/4 Membuat masker daratan kuning nyata Sentinel-2 (10 m) & ringkasan...");
@@ -884,12 +891,14 @@ function main() {
         sheet: "USV_DATA",
         column: "Bottom Elevation - Tide (m)",
         totalRows,
-        usedQcOk: okPoints.length,
-        excludedQcCheck: excludedCheck,
+        usedPoints: allPoints.length,
+        usedQcOk: countOk,
+        includedQcCheck: countCheck,
+        excludedQcCheck: 0,
         crsSource: "EPSG:32750",
         depthMinM: +sortedDepths[0].toFixed(2),
         depthMedianM: +sortedDepths[Math.floor(sortedDepths.length / 2)].toFixed(2),
-        depthMeanM: +(sumD / okPoints.length).toFixed(2),
+        depthMeanM: +(sumD / allPoints.length).toFixed(2),
         depthMaxM: +sortedDepths[sortedDepths.length - 1].toFixed(2),
       },
       tiff: {
@@ -924,13 +933,13 @@ function main() {
       scoreWisata: c.scoreWisata,
       scoreMitigasi: c.scoreMitigasi,
       excelPoints: excelClassCounts[c.id],
-      excelPct: +((excelClassCounts[c.id] / okPoints.length) * 100).toFixed(1),
+      excelPct: +((excelClassCounts[c.id] / allPoints.length) * 100).toFixed(1),
       demPixels1m: classCountsDem[c.id],
       demPct: +((classCountsDem[c.id] / Math.max(1, demValid)) * 100).toFixed(1),
     })),
     indicatorSummary: {
       validGridCells: indicatorCells.length,
-      meanDepthM: +(sumD / okPoints.length).toFixed(2),
+      meanDepthM: +(sumD / allPoints.length).toFixed(2),
       meanSlopeDeg: slopeCnt ? +(slopeSum / slopeCnt).toFixed(2) : 0,
       maxSlopeDeg: +slopeMax.toFixed(2),
       avgScoreWisata: avgWisataScore,

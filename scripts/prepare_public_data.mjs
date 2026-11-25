@@ -666,8 +666,8 @@ function processVectors() {
       const artType = p.artwork_type;
       let displayName = p.name;
       if (!displayName) {
-        if (artType === "graffiti") displayName = "Karya Seni — Grafiti Pesisir Losari";
-        else if (artType === "sculpture") displayName = "Karya Seni — Patung/Instalasi Pesisir";
+        if (artType === "graffiti") displayName = "Koridor Jl. Metro Tanjung Bunga";
+        else if (artType === "sculpture") displayName = "Tugu Ikan Mas";
         else displayName = `Objek Atraksi OSM #${p.OBJECTID}`;
       }
       const kategori =
@@ -676,18 +676,22 @@ function processVectors() {
           : artType === "statue"
             ? "Patung / Monumen"
             : artType === "graffiti"
-              ? "Karya Seni (Grafiti)"
+              ? "Karya Seni & Koridor Pesisir"
               : artType === "sculpture"
-                ? "Karya Seni (Patung)"
+                ? "Monumen & Karya Seni"
                 : "Karya Seni / Atraksi";
 
       const deskripsi =
         p.description ||
         (p.tourism === "museum"
           ? `Objek wisata budaya & sejarah di Kawasan Pantai Losari${p.operator ? ` (dikelola ${p.operator})` : ""}.`
-          : p.name
-            ? `Daya tarik ${kategori.toLowerCase()} di sekitar Kawasan Pantai Losari, Kota Makassar.`
-            : `Titik ${kategori.toLowerCase()} terdata di OpenStreetMap pada Kawasan Pantai Losari.`);
+          : artType === "sculpture" && !p.name
+            ? "Monumen ikonik berbentuk sepasang ikan berwarna emas di atas kolam pantul pada kawasan ruang publik pesisir Centre Point of Indonesia (CPI), Pantai Losari."
+            : artType === "graffiti" && !p.name
+              ? "Titik karya seni publik (OSM artwork: graffiti) di sepanjang koridor Jl. Metro Tanjung Bunga menuju kawasan wisata pesisir selatan Pantai Losari."
+              : p.name
+                ? `Daya tarik ${kategori.toLowerCase()} di sekitar Kawasan Pantai Losari, Kota Makassar.`
+                : `Titik ${kategori.toLowerCase()} terdata di OpenStreetMap pada Kawasan Pantai Losari.`);
 
       const cleanProps = {
         id: `atr-${p.OBJECTID}`,

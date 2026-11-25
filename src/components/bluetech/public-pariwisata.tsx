@@ -3,7 +3,7 @@
 /**
  * Menu ZONA POTENSIAL WISATA — Kawasan Pantai Losari:
  *  - Poligon zona potensi wisata (kelas Tinggi, Sedang, Rendah) dengan tooltip HOVER (sticky)
- *  - Layer Batimetri bersama (shading DEM, kontur 0,5 m, soundings USV 7.113 titik QC=OK)
+ *  - Layer Batimetri bersama (shading DEM, kontur 0,5 m, seluruh 8.909 titik soundings USV)
  *  - Legenda terpadu: informasi Batimetri diletakkan menyatu di bawah legenda Zona Wisata
  *  - 8 titik destinasi lengkap dengan foto (public/images/destinasi/) & info singkat:
  *    hover menampilkan tooltip, klik menampilkan popup foto + judul + informasi singkat.

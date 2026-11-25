@@ -70,7 +70,7 @@ Semua GeoJSON, EPSG:4326.
 
 | File | Sumber | Metode & Isi |
 |---|---|---|
-| `batimetri_losari_ringkasan.json` | `data/raw/batimetri/` (Excel USV & DEM TIFF) | Dihasilkan oleh `scripts/prepare_bathymetry.mjs`. Berisi ringkasan 7.113 titik `QC = OK` (datum resmi **LLWS**), distribusi 6 kelas kedalaman, dan **389 sel grid indikator 15 m** (kedalaman rata-rata/minimum & kemiringan dasar laut) untuk analisis MCDA |
+| `batimetri_losari_ringkasan.json` | `data/raw/batimetri/` (Excel USV & DEM TIFF) | Dihasilkan oleh `scripts/prepare_bathymetry.mjs`. Berisi ringkasan **seluruh 8.909 titik USV** (7.113 `QC = OK` + 1.796 `QC = CHECK`, datum resmi **LLWS**), distribusi 6 kelas kedalaman, dan **389 sel grid indikator 15 m** (kedalaman rata-rata/minimum & kemiringan dasar laut) untuk analisis MCDA |
 
 ---
 
@@ -131,7 +131,7 @@ Data survei kedalaman perairan aktual di depan Anjungan Pantai Losari / selatan 
 
 | File | Format & Ukuran | CRS & Cakupan | Detail & Hasil Audit |
 |---|---|---|---|
-| `Pengolahan_Batimetri_USV_RTK_Palem.xlsx` | Excel `.xlsx`, 1,37 MB (5 sheet: `INPUT_CONTROL`, `TIDE_STAFF`, `USV_DATA`, `FIELD_NOTES`, `PROCESSING`) | UTM Zona 50S (`EPSG:32750`), 100% di dalam kotak studi Losari | 8.909 baris pemeruman USV; **7.113 titik `QC = OK`** (dipakai di aplikasi) dan 1.796 titik `QC = CHECK` (dikecualikan). Datum vertikal resmi: **LLWS** (*Lowest Low Water Spring*). Kolom `Bottom Elevation - Tide (m)` bernilai `-4,166 m` s.d. `+0,330 m` (kedalaman positif di bawah LLWS `0,00 – 4,17 m`; 77,5% berada di kelas `2–3 m`) |
+| `Pengolahan_Batimetri_USV_RTK_Palem.xlsx` | Excel `.xlsx`, 1,37 MB (5 sheet: `INPUT_CONTROL`, `TIDE_STAFF`, `USV_DATA`, `FIELD_NOTES`, `PROCESSING`) | UTM Zona 50S (`EPSG:32750`), 100% di dalam kotak studi Losari | **Seluruh 8.909 titik pemeruman USV dipakai di semua menu peta** (7.113 `QC = OK` + 1.796 `QC = CHECK`, status QC tampil di popup tiap titik). Datum vertikal resmi: **LLWS** (*Lowest Low Water Spring*). Kolom `Bottom Elevation - Tide (m)` bernilai `-4,166 m` s.d. `+0,330 m` (kedalaman positif di bawah LLWS `0,00 – 4,17 m`) |
 | `DEM_Apache_Makassar.tif` | **BigTIFF** (magic=43), 21,87 MB, `3654 × 3600` piksel, `float32`, kompresi DEFLATE tiled `256 × 256`, resolusi `0,1 m × 0,1 m`, NoData `-9999` | **Tag EPSG tidak tertanam (`null`)**; koordinat sesuai UTM Zona 50S (`EPSG:32750`), area `365,4 m × 360,0 m` (~13,15 Ha; `119,401680–119,404962°E`, `-5,141743 s.d. -5,138477°S`) | Permukaan DEM hasil interpolasi survei USV Apache. **Cross-check vs Excel (`Bottom Elevation - Tide (m)`):** selisih rata-rata `+0,0003 m`, MAE `0,0065 m`, **RMSE `0,0133 m` (1,33 cm)**, 98,7% titik dalam toleransi ±5 cm |
 
 ---
@@ -156,7 +156,7 @@ Dihasilkan otomatis oleh skrip `scripts/prepare_public_data.mjs` (untuk raster/v
 | `parameter/pasang_surut_deret.json` | `data/parameter/pasang_surut_tertinggi.csv` | Konversi 4.320 baris deret waktu 10-menitan + ringkasan per jam ke JSON |
 | `batimetri/bathy_shading.png` | `data/raw/batimetri/DEM_Apache_Makassar.tif` | Downsample 1 m (`366 × 360` px, ~4,2 KB), reproyeksi UTM 50S → `EPSG:4326`, pewarnaan 6 kelas kedalaman LLWS (`<0`, `0–1`, `1–2`, `2–3`, `3–4`, `>4 m`) |
 | `batimetri/bathy_contours.geojson` | `data/raw/batimetri/DEM_Apache_Makassar.tif` | Marching-squares kontur kedalaman interval `0,5 m` (indeks tebal tiap `1,0 m`), 15 garis + 9 label (~9,4 KB) |
-| `batimetri/soundings_lod.json` | `data/raw/batimetri/Pengolahan_Batimetri_USV_RTK_Palem.xlsx` | Penipisan *shoal-biased* (nilai terdangkal tiap sel) dari 7.113 titik `QC = OK` dalam 4 level zoom: `z15` (38), `z16` (116), `z17` (283), `z18` (478) (~33,6 KB) |
+| `batimetri/soundings_lod.json` | `data/raw/batimetri/Pengolahan_Batimetri_USV_RTK_Palem.xlsx` | Memuat **seluruh 8.909 titik survei** (`allPoints`, 7.113 OK + 1.796 CHECK) + 4 level label *shoal-biased*: `z15` (39), `z16` (120), `z17` (299), `z18` (533) (~381 KB) |
 | `batimetri/losari_land.png` | `data/raw/citra_satelit/` (`B03` & `B08` Sentinel-2) | Masker daratan/laut NDWI resolusi 10 m (`440 × 450` px, ~6,7 KB) untuk latar Mode Peta Laut (`#f6e9ac` daratan, `#a5924d` garis pantai) |
 | `batimetri/bathy_summary.json` | Excel USV + DEM TIFF | Metadata datum LLWS, batas studi, distribusi kelas kedalaman, dan 389 sel grid indikator 15 m (~74,7 KB) untuk UI & `/api/mcda` |
 | `manifest.json` | Semua sumber di atas | Metadata koordinat batas (`bounds`), legenda, dan statistik ringkas untuk antarmuka publik |

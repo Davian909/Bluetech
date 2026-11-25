@@ -45,6 +45,32 @@ async function runSeedIfNeeded() {
         },
       });
     }
+  } else if (attrCount > 0) {
+    // Sinkronisasi aman nama 2 titik OSM tanpa nama jika masih memakai nama bawaan lama
+    await db.tourismAttraction.updateMany({
+      where: {
+        code: "atr-5",
+        name: "Karya Seni — Patung/Instalasi Pesisir",
+      },
+      data: {
+        name: "Tugu Ikan Mas",
+        category: "Monumen & Karya Seni",
+        description:
+          "Monumen ikonik berbentuk sepasang ikan berwarna emas di atas kolam pantul pada kawasan ruang publik pesisir Centre Point of Indonesia (CPI), Pantai Losari.",
+      },
+    });
+    await db.tourismAttraction.updateMany({
+      where: {
+        code: "atr-3",
+        name: "Karya Seni — Grafiti Pesisir Losari",
+      },
+      data: {
+        name: "Koridor Jl. Metro Tanjung Bunga",
+        category: "Karya Seni & Koridor Pesisir",
+        description:
+          "Titik karya seni publik (OSM artwork: graffiti) di sepanjang koridor Jl. Metro Tanjung Bunga menuju kawasan wisata pesisir selatan Pantai Losari.",
+      },
+    });
   }
 
   // 2. Seed 12 katalog dataset nyata (7 raster + 3 vektor + 2 CSV pasang surut)

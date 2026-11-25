@@ -6,10 +6,11 @@
  * serta Peta Laut Dashboard Admin.
  *
  * Fitur:
- *  - Single-Canvas Soundings Layer (multi-LOD berbasis zoom dari 7.113 titik USV QC=OK)
- *    sehingga tetap ringan & 60 FPS tanpa membuat 1 komponen React per titik.
- *  - Klik angka kedalaman -> popup detail (kedalaman m, koordinat desimal & DMS, datum LLWS,
- *    pembanding nilai DEM TIFF, dan status QC).
+ *  - Single-Canvas Soundings Layer yang merender SELURUH 8.909 titik survei USV
+ *    (7.113 QC=OK + 1.796 QC=CHECK) sebagai titik jalur pemeruman + label angka kedalaman
+ *    adaptif multi-zoom (shoal-biased) dalam satu <canvas> agar tetap ringan & 60 FPS.
+ *  - Klik angka atau titik kedalaman -> popup detail (kedalaman m, koordinat desimal & DMS,
+ *    datum LLWS, pembanding nilai DEM TIFF, dan status QC).
  *  - Kontur isobath 0,5 m (garis indeks tebal tiap 1,0 m) + label angka kontur.
  *  - Shading kelas kedalaman DEM (PNG ringan EPSG:4326) dengan slider transparansi.
  *  - Elemen Peta Laut lokal Pantai Losari: masker daratan kuning nyata Sentinel-2,
@@ -43,7 +44,16 @@ import {
 import { Slider } from "@/components/ui/slider";
 import { cn } from "@/lib/utils";
 
-/* ---------------- 1. Single-Canvas Soundings Layer (Multi-LOD) ---------------- */
+/* ---------------- 1. Single-Canvas Soundings Layer (Seluruh 8.909 Titik + Multi-LOD) ---------------- */
+
+function depthDotColor(depth: number, isDark: boolean): string {
+  if (depth < 0) return isDark ? "#f0d98c" : "#9c7823";
+  if (depth < 1) return isDark ? "#6ee7b7" : "#0f766e";
+  if (depth < 2) return isDark ? "#38bdf8" : "#0284c7";
+  if (depth < 3) return isDark ? "#60a5fa" : "#0369a1";
+  if (depth < 4) return isDark ? "#818cf8" : "#1d4ed8";
+  return isDark ? "#c084fc" : "#1e3a8a";
+}
 
 function BathymetrySoundingsCanvas({
   soundings,
@@ -58,7 +68,8 @@ function BathymetrySoundingsCanvas({
 }) {
   const map = useMap();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const screenPtsRef = useRef<{ x: number; y: number; pt: SoundingTuple }[]>([]);
+  const labelPtsRef = useRef<{ x: number; y: number; pt: SoundingTuple }[]>([]);
+  const visibleAllRef = useRef<{ x: number; y: number; pt: SoundingTuple }[]>([]);
 
   useEffect(() => {
     if (!visible) return;
@@ -75,7 +86,10 @@ function BathymetrySoundingsCanvas({
     if (!pane) return;
     pane.appendChild(canvas);
 
-    const pickLevel = (z: number): SoundingTuple[] => {
+    const allPts = soundings.allPoints && soundings.allPoints.length > 0 ? soundings.allPoints : soundings.levels.z18;
+
+    const pickLabelSource = (z: number): SoundingTuple[] => {
+      if (z >= 19) return allPts;
       if (z >= 18) return soundings.levels.z18;
       if (z >= 17) return soundings.levels.z17;
       if (z >= 16) return soundings.levels.z16;
@@ -98,21 +112,56 @@ function BathymetrySoundingsCanvas({
       ctx.clearRect(0, 0, size.x, size.y);
 
       const zoom = map.getZoom();
-      // Pada zoom terlalu jauh (< 13), angka akan menumpuk di area 365 m -> tampilkan kotak kecil saja
-      if (zoom < 13) {
-        screenPtsRef.current = [];
+      if (zoom < 12) {
+        labelPtsRef.current = [];
+        visibleAllRef.current = [];
         return;
       }
 
-      const list = pickLevel(zoom);
       const isDark = document.documentElement.classList.contains("dark");
-      const fontSize = zoom >= 18 ? 11.5 : zoom >= 17 ? 10.5 : zoom >= 16 ? 10 : 9.5;
-      const minGapPx = zoom >= 18 ? 22 : zoom >= 17 ? 24 : 26;
+
+      // Cek cepat apakah area survei masuk viewport
+      const mb = map.getBounds();
+      const [[sLat, sLon], [nLat, eLon]] = soundings.bounds;
+      if (mb.getNorth() < sLat || mb.getSouth() > nLat || mb.getEast() < sLon || mb.getWest() > eLon) {
+        labelPtsRef.current = [];
+        visibleAllRef.current = [];
+        return;
+      }
+
+      // 1) Gambar SELURUH 8.909 titik survei USV sebagai titik pemeruman pada satu <canvas>
+      const dotR = zoom >= 19 ? 2.6 : zoom >= 18 ? 2.1 : zoom >= 17 ? 1.75 : zoom >= 16 ? 1.45 : 1.15;
+      const dotAlpha = Math.max(0.45, Math.min(0.92, opacity));
+      const visAll: { x: number; y: number; pt: SoundingTuple }[] = [];
+
+      ctx.globalAlpha = dotAlpha;
+      for (let i = 0; i < allPts.length; i++) {
+        const pt = allPts[i];
+        const cp = map.latLngToContainerPoint([pt[0], pt[1]]);
+        if (cp.x < -6 || cp.y < -6 || cp.x > size.x + 6 || cp.y > size.y + 6) continue;
+        visAll.push({ x: cp.x, y: cp.y, pt });
+
+        ctx.fillStyle = depthDotColor(pt[2], isDark);
+        ctx.beginPath();
+        ctx.arc(cp.x, cp.y, dotR, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      visibleAllRef.current = visAll;
+
+      // 2) Gambar label angka kedalaman yang mudah dibaca di atas jalur titik (hindari tumpuk teks)
+      if (zoom < 13) {
+        labelPtsRef.current = [];
+        return;
+      }
+
+      const list = pickLabelSource(zoom);
+      const fontSize = zoom >= 19 ? 11.5 : zoom >= 18 ? 11 : zoom >= 17 ? 10.5 : zoom >= 16 ? 10 : 9.5;
+      const minGapPx = zoom >= 19 ? 20 : zoom >= 18 ? 22 : zoom >= 17 ? 24 : 26;
 
       ctx.font = `700 ${fontSize}px ui-monospace, SFMono-Regular, Menlo, monospace`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.globalAlpha = Math.max(0.45, Math.min(1, opacity + 0.1));
+      ctx.globalAlpha = Math.max(0.55, Math.min(1, opacity + 0.12));
 
       const placed: { x: number; y: number; pt: SoundingTuple }[] = [];
       for (let i = 0; i < list.length; i++) {
@@ -120,7 +169,6 @@ function BathymetrySoundingsCanvas({
         const cp = map.latLngToContainerPoint([pt[0], pt[1]]);
         if (cp.x < -20 || cp.y < -20 || cp.x > size.x + 20 || cp.y > size.y + 20) continue;
 
-        // Cegah tumpang tindih label secara dinamis di layar (shoal-biased order)
         let overlaps = false;
         for (let j = 0; j < placed.length; j++) {
           const dx = placed[j].x - cp.x;
@@ -136,32 +184,44 @@ function BathymetrySoundingsCanvas({
         const depth = pt[2];
         const text = depth < 0 ? `+${Math.abs(depth).toFixed(1)}` : depth.toFixed(1);
 
-        // Halo kertas peta laut agar angka terbaca tajam di atas basemap/shading/zona apa pun
         ctx.lineWidth = 3.2;
-        ctx.strokeStyle = isDark ? "rgba(8, 34, 56, 0.92)" : "rgba(247, 246, 238, 0.95)";
+        ctx.strokeStyle = isDark ? "rgba(8, 34, 56, 0.92)" : "rgba(247, 246, 238, 0.96)";
         ctx.strokeText(text, cp.x, cp.y);
 
         ctx.fillStyle =
           depth < 0
             ? isDark ? "#f0d98c" : "#7a5b1e"
-            : isDark ? "#d9f0fc" : "#10354f";
+            : isDark ? "#d9f0fc" : "#0c2d45";
         ctx.fillText(text, cp.x, cp.y);
       }
-      screenPtsRef.current = placed;
+      labelPtsRef.current = placed;
     };
 
     const handleClick = (e: L.LeafletMouseEvent) => {
       const clickPt = map.latLngToContainerPoint(e.latlng);
       let nearest: { dist: number; pt: SoundingTuple } | null = null;
-      for (const item of screenPtsRef.current) {
+
+      // Prioritaskan klik pada angka kedalaman (radius 16 px)
+      for (const item of labelPtsRef.current) {
         const d = Math.hypot(item.x - clickPt.x, item.y - clickPt.y);
         if (d <= 16 && (!nearest || d < nearest.dist)) {
           nearest = { dist: d, pt: item.pt };
         }
       }
+      // Jika tidak mengenai label angka, cari titik terdekat dari SELURUH 8.909 titik (radius 11 px)
+      if (!nearest) {
+        for (const item of visibleAllRef.current) {
+          const d = Math.hypot(item.x - clickPt.x, item.y - clickPt.y);
+          if (d <= 11 && (!nearest || d < nearest.dist)) {
+            nearest = { dist: d, pt: item.pt };
+          }
+        }
+      }
       if (!nearest) return;
 
-      const [lat, lon, depthLlws, tiffDepth, rawDepth] = nearest.pt;
+      const [lat, lon, depthLlws, tiffDepth, rawDepth, qcOkFlag] = nearest.pt;
+      const qcLabel = qcOkFlag === 0 ? "QC = CHECK" : "QC = OK";
+      const qcColor = qcOkFlag === 0 ? "#b45309" : "#147d67";
       const diff = tiffDepth !== null ? Math.abs(tiffDepth - depthLlws) : null;
       const diffBadge =
         tiffDepth === null
@@ -176,7 +236,7 @@ function BathymetrySoundingsCanvas({
           : `Kedalaman ${depthLlws.toFixed(2)} m`;
 
       const html = `
-        <div style="font-family:var(--font-sans),sans-serif;line-height:1.4;min-width:210px;">
+        <div style="font-family:var(--font-sans),sans-serif;line-height:1.4;min-width:215px;">
           <p style="margin:0;font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#1686c5;">
             ${depthZoneLabel(depthLlws)}
           </p>
@@ -192,12 +252,12 @@ function BathymetrySoundingsCanvas({
           </div>
           ${diffBadge}
           <p style="margin:6px 0 0;font-size:10px;color:#547086;">
-            Sumber: Survei USV RTK + Palem (QC = OK) · Bukan untuk navigasi
+            Status titik: <b style="color:${qcColor};">${qcLabel}</b> · Survei USV RTK + Palem · Bukan untuk navigasi
           </p>
         </div>
       `;
 
-      L.popup({ className: "bluetech-depth-popup", maxWidth: 280 })
+      L.popup({ className: "bluetech-depth-popup", maxWidth: 285 })
         .setLatLng([lat, lon])
         .setContent(html)
         .openOn(map);
@@ -212,7 +272,8 @@ function BathymetrySoundingsCanvas({
       map.off("click", handleClick);
       if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
       canvasRef.current = null;
-      screenPtsRef.current = [];
+      labelPtsRef.current = [];
+      visibleAllRef.current = [];
     };
   }, [map, soundings, opacity, visible, datum]);
 
@@ -301,7 +362,7 @@ export function BathymetryMapLayers({
           ))
         : null}
 
-      {/* Single-Canvas Soundings multi-LOD (7.113 titik QC=OK) */}
+      {/* Single-Canvas Soundings seluruh 8.909 titik USV + label multi-LOD */}
       {state.showSoundings && soundings ? (
         <BathymetrySoundingsCanvas
           soundings={soundings}
@@ -554,7 +615,7 @@ export function BathymetryLegendSection({
           <span className="inline-block w-3.5 text-center font-mono text-[9.5px] font-bold text-[#10354f] dark:text-ocean-200">
             2.8
           </span>
-          Sounding USV (m, klik detail)
+          Titik &amp; Sounding USV (8.909 titik)
         </span>
       </div>
     </div>
@@ -624,7 +685,7 @@ export function BathymetryControlBar({
           }
           className="accent-primary"
         />
-        Sounding USV
+        Titik Sounding (8.909)
       </label>
 
       {state.enabled ? (

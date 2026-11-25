@@ -3,7 +3,7 @@
 /**
  * Peta Laut Pantai Losari – Kedalaman Perairan (DATA NYATA).
  * Menggantikan sepenuhnya peta demo Selat Sunda dengan:
- *  - 7.113 titik ukur USV QC=OK (Bottom Elevation - Tide, datum resmi LLWS)
+ *  - Seluruh 8.909 titik ukur USV (7.113 QC=OK + 1.796 QC=CHECK, datum resmi LLWS)
  *  - Permukaan kontinyu & kontur isobath 0,5 m dari DEM_Apache_Makassar.tif
  *  - Daratan datar kuning & garis pantai nyata Sentinel-2 (10 m) + label OSM lokal
  * Menggunakan 1 set komponen batimetri bersama (bathymetry-layers.tsx).
@@ -80,7 +80,7 @@ export function NauticalChartCard() {
               Peta Laut Pantai Losari – Kedalaman Perairan
             </h3>
             <p className="text-[11.5px] text-muted-foreground">
-              Survei USV RTK + Palem (7.113 titik QC=OK) &amp; DEM Apache Makassar · Datum Vertikal{" "}
+              Survei USV RTK + Palem (seluruh 8.909 titik) &amp; DEM Apache Makassar · Datum Vertikal{" "}
               <b>LLWS</b>
             </p>
           </div>
@@ -97,7 +97,7 @@ export function NauticalChartCard() {
             center={[-5.1401, 119.4033]}
             zoom={16}
             minZoom={13}
-            maxZoom={19}
+            maxZoom={20}
             zoomSnap={0.5}
             zoomControl={false}
             attributionControl={false}
@@ -181,7 +181,7 @@ export function NauticalChartCard() {
                   onChange={(e) => setBathyState((s) => ({ ...s, showSoundings: e.target.checked }))}
                   className="accent-primary"
                 />
-                Titik Sounding (Excel USV QC=OK)
+                Titik Sounding (Seluruh 8.909 titik USV)
               </label>
             </div>
 
@@ -236,8 +236,10 @@ export function NauticalChartCard() {
                 val: summary ? `${summary.sources.excel.depthMeanM.toFixed(2)} m` : "—",
               },
               {
-                label: "Titik USV (QC=OK)",
-                val: summary ? `${summary.sources.excel.usedQcOk.toLocaleString("id-ID")}` : "—",
+                label: "Total Titik USV",
+                val: summary
+                  ? `${(summary.sources.excel.usedPoints ?? summary.sources.excel.totalRows).toLocaleString("id-ID")}`
+                  : "—",
               },
               {
                 label: "Datum Vertikal",

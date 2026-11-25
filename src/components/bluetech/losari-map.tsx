@@ -286,7 +286,7 @@ export function LosariMap({
         center={LOSARI_CENTER}
         zoom={LOSARI_DEFAULT_ZOOM}
         minZoom={12}
-        maxZoom={19}
+        maxZoom={20}
         zoomControl={false}
         attributionControl={!isNautical}
         className={isNautical ? "chart-sea h-full w-full" : "h-full w-full"}
@@ -294,7 +294,13 @@ export function LosariMap({
         {isNautical ? (
           <NauticalChartBackdropLayers />
         ) : (
-          <TileLayer key={basemap} url={basemapUrl} attribution={basemapAttrib} maxZoom={19} />
+          <TileLayer
+            key={basemap}
+            url={basemapUrl}
+            attribution={basemapAttrib}
+            maxNativeZoom={18}
+            maxZoom={20}
+          />
         )}
 
         <MapController

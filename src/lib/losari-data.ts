@@ -61,7 +61,7 @@ const DEST_BY_CODE: Record<string, DestinationVisualMeta> = {
     photo: "/images/destinasi/tugu_ikan_mas.jpg",
     category: "Monumen & Karya Seni",
     description:
-      "Titik patung/monumen publik (OSM artwork: sculpture) di kawasan pengembangan pesisir sekitar Centre Point of Indonesia dan Tanjung Bunga.",
+      "Monumen ikonik berbentuk sepasang ikan berwarna emas di atas kolam pantul pada kawasan ruang publik pesisir Centre Point of Indonesia (CPI), Pantai Losari.",
   },
   "12824935757": {
     title: "Tugu Sultan Hasanuddin",
@@ -86,6 +86,17 @@ const DEST_BY_CODE: Record<string, DestinationVisualMeta> = {
   },
 };
 
+const DEST_BY_ATR_ID: Record<string, string> = {
+  "atr-1": "1333197829",
+  "atr-2": "2077058728",
+  "atr-3": "10168131146",
+  "atr-4": "10699282990",
+  "atr-5": "11922187303",
+  "atr-6": "12824935757",
+  "atr-7": "12824935762",
+  "atr-8": "13203610381",
+};
+
 export function resolveDestinationVisual(item: {
   id?: string;
   osm_id?: string | null;
@@ -93,9 +104,17 @@ export function resolveDestinationVisual(item: {
   kategori?: string;
   deskripsi?: string;
 }): DestinationVisualMeta {
-  const code = String(item.osm_id ?? "").replace(/^n/i, "");
+  const code = String(item.osm_id ?? "").trim().replace(/^n/i, "");
   if (code && DEST_BY_CODE[code]) {
     return DEST_BY_CODE[code];
+  }
+  const codeLower = code.toLowerCase();
+  if (codeLower && DEST_BY_ATR_ID[codeLower]) {
+    return DEST_BY_CODE[DEST_BY_ATR_ID[codeLower]];
+  }
+  const idLower = String(item.id ?? "").trim().toLowerCase();
+  if (idLower && DEST_BY_ATR_ID[idLower]) {
+    return DEST_BY_CODE[DEST_BY_ATR_ID[idLower]];
   }
   const low = item.name.toLowerCase();
   if (low.includes("mulo")) return DEST_BY_CODE["1333197829"];
@@ -105,7 +124,14 @@ export function resolveDestinationVisual(item: {
   if (low.includes("macan")) return DEST_BY_CODE["12824935762"];
   if (low.includes("museum kota")) return DEST_BY_CODE["13203610381"];
   if (low.includes("tanjung bunga") || low.includes("grafiti")) return DEST_BY_CODE["10168131146"];
-  if (low.includes("ikan mas") || low.includes("patung pesisir")) return DEST_BY_CODE["11922187303"];
+  if (
+    low.includes("ikan mas") ||
+    low.includes("patung pesisir") ||
+    low.includes("instalasi pesisir") ||
+    low.includes("patung/instalasi")
+  ) {
+    return DEST_BY_CODE["11922187303"];
+  }
   return {
     title: item.name,
     photo: null,
