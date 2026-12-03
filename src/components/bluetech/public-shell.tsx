@@ -132,17 +132,35 @@ export function PublicShell({ active, onNavigate, onAdminLogin, children }: Publ
 
       {/* Kaki halaman */}
       <footer className="pub-glass mt-10 border-t">
-        <div className="mx-auto flex w-full max-w-7xl flex-col items-center gap-2.5 px-4 py-5 text-center md:flex-row md:justify-between md:text-left">
-          <div className="flex items-center gap-2.5">
-            <BluetechLogo className="h-6 w-auto" variant="dark" />
-            <span className="text-[12.5px] font-medium text-muted-foreground">
-              Bluetech — WebGIS Perencanaan Ruang Laut &amp; Mitigasi Bencana · Kawasan Pantai Losari
-            </span>
+        <div className="mx-auto flex w-full max-w-7xl flex-col items-center gap-3 px-4 py-5 text-center md:flex-row md:justify-between md:text-left">
+          <div className="flex flex-wrap items-center justify-center gap-3 md:justify-start">
+            <div className="flex items-center gap-2.5">
+              <BluetechLogo className="h-6 w-auto" variant="dark" />
+              <span className="text-[12.5px] font-medium text-muted-foreground">
+                Bluetech — Kawasan Pantai Losari
+              </span>
+            </div>
+            <span className="hidden h-5 w-px bg-border sm:inline-block" aria-hidden />
+            <div className="inline-flex items-center gap-2 rounded-xl border border-border/70 bg-card/75 px-2.5 py-1">
+              <span className="text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
+                Mitra Kolaborasi
+              </span>
+              <img
+                src="/images/logo/logo_indonav_hitam_trim.png"
+                alt="Logo INDONAV"
+                className="h-4 w-auto object-contain dark:hidden"
+              />
+              <img
+                src="/images/logo/logo_indonav_putih_trim.png"
+                alt="Logo INDONAV"
+                className="hidden h-4 w-auto object-contain dark:block"
+              />
+            </div>
           </div>
           <p className="max-w-lg text-[11.5px] leading-relaxed text-muted-foreground/85">
-            Sumber data spasial &amp; parameter: <b>inaRISK (BNPB)</b>, <b>BIG</b>,{" "}
-            <b>OpenStreetMap</b>, dan <b>BMKG</b>. Digunakan sebagai informasi perencanaan dan
-            mitigasi pesisir — bukan untuk navigasi pelayaran.
+            Sumber data spasial, batimetri &amp; parameter: <b>INDONAV</b>, <b>inaRISK (BNPB)</b>,{" "}
+            <b>BIG</b>, <b>OpenStreetMap</b>, dan <b>BMKG</b>. Digunakan sebagai informasi
+            perencanaan dan mitigasi pesisir — bukan untuk navigasi pelayaran.
           </p>
         </div>
       </footer>

@@ -125,10 +125,24 @@ export function PublicBeranda({ onNavigate }: { onNavigate: (key: MenuKey) => vo
 
         <div className="relative flex flex-col gap-6">
           <div className="flex flex-col gap-3">
-            <span className="inline-flex w-fit items-center gap-2 rounded-full bg-white/20 px-3 py-1 text-[11px] font-bold tracking-wide text-white backdrop-blur-sm">
-              <MapPin className="size-3.5" />
-              KAWASAN PANTAI LOSARI · KOTA MAKASSAR
-            </span>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <span className="inline-flex w-fit items-center gap-2 rounded-full bg-white/20 px-3 py-1 text-[11px] font-bold tracking-wide text-white backdrop-blur-sm">
+                <MapPin className="size-3.5" />
+                KAWASAN PANTAI LOSARI · KOTA MAKASSAR
+              </span>
+
+              <div className="inline-flex items-center gap-2.5 rounded-2xl bg-white/12 px-3.5 py-2 ring-1 ring-white/25 backdrop-blur-sm">
+                <span className="text-[10px] font-bold tracking-wider text-white/80 uppercase">
+                  Mitra Kolaborasi
+                </span>
+                <span className="h-4 w-px bg-white/25" aria-hidden />
+                <img
+                  src="/images/logo/logo_indonav_putih_trim.png"
+                  alt="Logo INDONAV"
+                  className="h-5 w-auto object-contain"
+                />
+              </div>
+            </div>
             <h1 className="max-w-3xl text-[25px] leading-tight font-bold text-white md:text-[32px]">
               Bluetech — WebGIS Perencanaan Ruang Laut &amp; Mitigasi Bencana Pesisir
             </h1>
