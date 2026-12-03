@@ -146,11 +146,11 @@ export function PublicBeranda({ onNavigate }: { onNavigate: (key: MenuKey) => vo
                     .getElementById("mitra-indonavtech")
                     ?.scrollIntoView({ behavior: "smooth", block: "start" })
                 }
-                title="Lihat profil Mitra Kolaborasi Indonavtech"
+                title="Lihat profil Mitra Proyek Konsultansi Indonavtech"
                 className="inline-flex cursor-pointer items-center gap-2.5 rounded-2xl bg-white/12 px-3.5 py-2 ring-1 ring-white/25 backdrop-blur-sm transition-colors hover:bg-white/22"
               >
                 <span className="text-[10px] font-bold tracking-wider text-white/85 uppercase">
-                  Mitra Kolaborasi
+                  Mitra Proyek Konsultansi
                 </span>
                 <span className="h-4 w-px bg-white/25" aria-hidden />
                 <img
@@ -423,12 +423,12 @@ export function PublicBeranda({ onNavigate }: { onNavigate: (key: MenuKey) => vo
         </div>
       </section>
 
-      {/* ===== 3. CARD KHUSUS MITRA KOLABORASI: INDONAVTECH ===== */}
+      {/* ===== 3. CARD KHUSUS MITRA PROYEK KONSULTANSI: INDONAVTECH ===== */}
       <section id="mitra-indonavtech" className="scroll-mt-24 flex flex-col gap-4">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
             <h2 className="text-[19px] font-bold tracking-tight text-foreground">
-              Mitra Kolaborasi
+              Mitra Proyek Konsultansi
             </h2>
             <p className="mt-0.5 text-[13px] text-muted-foreground">
               Profil mitra industri pendukung teknologi survei &amp; data batimetri pada proyek
@@ -447,7 +447,7 @@ export function PublicBeranda({ onNavigate }: { onNavigate: (key: MenuKey) => vo
             <div className="flex flex-col gap-3">
               <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-border/75 bg-secondary/45 px-5 py-6 text-center">
                 <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-primary uppercase">
-                  Mitra Kolaborasi
+                  Mitra Proyek Konsultansi
                 </span>
                 <img
                   src="/images/logo/logo_indonav_hitam_trim.png"
@@ -498,7 +498,7 @@ export function PublicBeranda({ onNavigate }: { onNavigate: (key: MenuKey) => vo
                   Tentang Indonavtech
                 </h3>
                 <p className="mt-1.5 text-[13.5px] leading-relaxed text-muted-foreground">
-                  <b className="text-foreground">Indonavtech</b> merupakan mitra kolaborasi proyek
+                  <b className="text-foreground">Indonavtech</b> merupakan mitra proyek konsultansi
                   Bluetech yang bergerak di bidang{" "}
                   <b className="text-foreground">
                     pengadaan perangkat surveying, pemetaan udara, dan pengumpulan data geospasial

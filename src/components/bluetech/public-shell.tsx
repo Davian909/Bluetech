@@ -143,7 +143,7 @@ export function PublicShell({ active, onNavigate, onAdminLogin, children }: Publ
             <span className="hidden h-5 w-px bg-border sm:inline-block" aria-hidden />
             <div className="inline-flex items-center gap-2 rounded-xl border border-border/70 bg-card/75 px-2.5 py-1">
               <span className="text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
-                Mitra Kolaborasi
+                Mitra Proyek Konsultansi
               </span>
               <img
                 src="/images/logo/logo_indonav_hitam_trim.png"
