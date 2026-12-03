@@ -158,9 +158,9 @@ export function PublicShell({ active, onNavigate, onAdminLogin, children }: Publ
             </div>
           </div>
           <p className="max-w-lg text-[11.5px] leading-relaxed text-muted-foreground/85">
-            Sumber data spasial, batimetri &amp; parameter: <b>INDONAV</b>, <b>inaRISK (BNPB)</b>,{" "}
-            <b>BIG</b>, <b>OpenStreetMap</b>, dan <b>BMKG</b>. Digunakan sebagai informasi
-            perencanaan dan mitigasi pesisir — bukan untuk navigasi pelayaran.
+            Sumber data spasial, batimetri &amp; parameter: <b>Indonavtech</b>,{" "}
+            <b>inaRISK (BNPB)</b>, <b>BIG</b>, <b>OpenStreetMap</b>, dan <b>BMKG</b>. Digunakan
+            sebagai informasi perencanaan dan mitigasi pesisir — bukan untuk navigasi pelayaran.
           </p>
         </div>
       </footer>

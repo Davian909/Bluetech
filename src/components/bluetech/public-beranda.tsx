@@ -9,13 +9,21 @@
 import { useEffect, useState } from "react";
 import {
   BookOpenCheck,
+  Building2,
   ChevronRight,
   Compass,
   Database,
+  ExternalLink,
+  Globe,
   GraduationCap,
+  Handshake,
+  Instagram,
   Layers,
   Map as MapIcon,
   MapPin,
+  Phone,
+  Plane,
+  Radar,
   ShieldAlert,
   Waves,
 } from "lucide-react";
@@ -131,17 +139,26 @@ export function PublicBeranda({ onNavigate }: { onNavigate: (key: MenuKey) => vo
                 KAWASAN PANTAI LOSARI · KOTA MAKASSAR
               </span>
 
-              <div className="inline-flex items-center gap-2.5 rounded-2xl bg-white/12 px-3.5 py-2 ring-1 ring-white/25 backdrop-blur-sm">
-                <span className="text-[10px] font-bold tracking-wider text-white/80 uppercase">
+              <button
+                type="button"
+                onClick={() =>
+                  document
+                    .getElementById("mitra-indonavtech")
+                    ?.scrollIntoView({ behavior: "smooth", block: "start" })
+                }
+                title="Lihat profil Mitra Kolaborasi Indonavtech"
+                className="inline-flex cursor-pointer items-center gap-2.5 rounded-2xl bg-white/12 px-3.5 py-2 ring-1 ring-white/25 backdrop-blur-sm transition-colors hover:bg-white/22"
+              >
+                <span className="text-[10px] font-bold tracking-wider text-white/85 uppercase">
                   Mitra Kolaborasi
                 </span>
                 <span className="h-4 w-px bg-white/25" aria-hidden />
                 <img
                   src="/images/logo/logo_indonav_putih_trim.png"
-                  alt="Logo INDONAV"
+                  alt="Logo Indonavtech (INDONAV)"
                   className="h-5 w-auto object-contain"
                 />
-              </div>
+              </button>
             </div>
             <h1 className="max-w-3xl text-[25px] leading-tight font-bold text-white md:text-[32px]">
               Bluetech — WebGIS Perencanaan Ruang Laut &amp; Mitigasi Bencana Pesisir
@@ -404,6 +421,157 @@ export function PublicBeranda({ onNavigate }: { onNavigate: (key: MenuKey) => vo
             </p>
           </article>
         </div>
+      </section>
+
+      {/* ===== 3. CARD KHUSUS MITRA KOLABORASI: INDONAVTECH ===== */}
+      <section id="mitra-indonavtech" className="scroll-mt-24 flex flex-col gap-4">
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <h2 className="text-[19px] font-bold tracking-tight text-foreground">
+              Mitra Kolaborasi
+            </h2>
+            <p className="mt-0.5 text-[13px] text-muted-foreground">
+              Profil mitra industri pendukung teknologi survei &amp; data batimetri pada proyek
+              WebGIS Bluetech.
+            </p>
+          </div>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-ocean-500/12 px-3 py-1 text-[11px] font-semibold text-ocean-700 dark:text-ocean-200">
+            <Handshake className="size-3.5" />
+            Proyek Konsultansi · Kawasan Pantai Losari
+          </span>
+        </div>
+
+        <article className="pub-card overflow-hidden rounded-2xl p-5 md:p-6">
+          <div className="grid gap-6 lg:grid-cols-[270px_1fr]">
+            {/* Kolom kiri: Kotak identitas logo & tautan resmi */}
+            <div className="flex flex-col gap-3">
+              <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-border/75 bg-secondary/45 px-5 py-6 text-center">
+                <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-primary uppercase">
+                  Mitra Kolaborasi
+                </span>
+                <img
+                  src="/images/logo/logo_indonav_hitam_trim.png"
+                  alt="Logo Indonavtech (INDONAV)"
+                  className="h-9 w-auto object-contain dark:hidden"
+                />
+                <img
+                  src="/images/logo/logo_indonav_putih_trim.png"
+                  alt="Logo Indonavtech (INDONAV)"
+                  className="hidden h-9 w-auto object-contain dark:block"
+                />
+                <div className="leading-tight">
+                  <p className="text-[14px] font-bold text-foreground">Indonavtech</p>
+                  <p className="mt-0.5 text-[11px] text-muted-foreground">
+                    Surveying · Pemetaan Udara · Geospasial
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-2">
+                <a
+                  href="https://indonavtech.co.id/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-9.5 items-center justify-center gap-2 rounded-xl bg-primary px-3.5 text-[12.5px] font-semibold text-primary-foreground shadow-xs transition-opacity hover:opacity-92"
+                >
+                  <Globe className="size-4" />
+                  Kunjungi Website Resmi
+                  <ExternalLink className="size-3.5 opacity-80" />
+                </a>
+                <a
+                  href="https://www.instagram.com/indonav_official/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-9.5 items-center justify-center gap-2 rounded-xl border border-border bg-card px-3.5 text-[12.5px] font-semibold text-foreground transition-colors hover:bg-secondary"
+                >
+                  <Instagram className="size-4 text-[#e1306c]" />
+                  @indonav_official
+                  <ExternalLink className="size-3.5 text-muted-foreground" />
+                </a>
+              </div>
+            </div>
+
+            {/* Kolom kanan: Deskripsi, 3 sorotan layanan/dukungan data, alamat & kontak */}
+            <div className="flex flex-col justify-between gap-4">
+              <div>
+                <h3 className="text-[17px] font-bold tracking-tight text-foreground">
+                  Tentang Indonavtech
+                </h3>
+                <p className="mt-1.5 text-[13.5px] leading-relaxed text-muted-foreground">
+                  <b className="text-foreground">Indonavtech</b> merupakan mitra kolaborasi proyek
+                  Bluetech yang bergerak di bidang{" "}
+                  <b className="text-foreground">
+                    pengadaan perangkat surveying, pemetaan udara, dan pengumpulan data geospasial
+                  </b>
+                  . Pada pengembangan WebGIS Kawasan Pantai Losari ini, Indonavtech mendukung
+                  penyediaan data survei batimetri USV dan model elevasi dasar laut (DEM) beresolusi
+                  tinggi.
+                </p>
+              </div>
+
+              {/* 3 Sorotan Layanan & Kontribusi Data */}
+              <div className="grid gap-3 sm:grid-cols-3">
+                <div className="rounded-xl border border-border/70 bg-secondary/35 p-3.5">
+                  <span className="inline-flex size-8 items-center justify-center rounded-lg bg-ocean-500/12 text-ocean-600 dark:text-ocean-200">
+                    <Radar className="size-4" />
+                  </span>
+                  <p className="mt-2 text-[12.5px] font-bold text-foreground">
+                    Perangkat Surveying
+                  </p>
+                  <p className="mt-1 text-[11.5px] leading-relaxed text-muted-foreground">
+                    Pengadaan instrumen dan perangkat survei presisi untuk akuisisi data lapangan
+                    darat maupun perairan.
+                  </p>
+                </div>
+
+                <div className="rounded-xl border border-border/70 bg-secondary/35 p-3.5">
+                  <span className="inline-flex size-8 items-center justify-center rounded-lg bg-reef-500/12 text-reef-600 dark:text-reef-200">
+                    <Plane className="size-4" />
+                  </span>
+                  <p className="mt-2 text-[12.5px] font-bold text-foreground">
+                    Pemetaan Udara &amp; Geospasial
+                  </p>
+                  <p className="mt-1 text-[11.5px] leading-relaxed text-muted-foreground">
+                    Layanan dan solusi pemetaan udara serta pengumpulan data geospasial untuk
+                    perencanaan dan analisis wilayah.
+                  </p>
+                </div>
+
+                <div className="rounded-xl border border-ocean-500/30 bg-ocean-500/[0.06] p-3.5">
+                  <span className="inline-flex size-8 items-center justify-center rounded-lg bg-primary/15 text-primary">
+                    <Waves className="size-4" />
+                  </span>
+                  <p className="mt-2 text-[12.5px] font-bold text-foreground">
+                    Dukungan Data USV &amp; DEM
+                  </p>
+                  <p className="mt-1 text-[11.5px] leading-relaxed text-muted-foreground">
+                    <b>8.909 titik</b> survei batimetri USV &amp; DEM <b>0,1 m</b> (datum{" "}
+                    <b>LLWS</b>) yang terintegrasi ke seluruh peta &amp; analisis Bluetech.
+                  </p>
+                </div>
+              </div>
+
+              {/* Informasi Alamat & Kontak Resmi */}
+              <div className="grid gap-2.5 rounded-xl border border-border/70 bg-secondary/40 p-3.5 text-[12px] sm:grid-cols-[1fr_auto] sm:items-center">
+                <div className="flex items-start gap-2 text-muted-foreground">
+                  <Building2 className="mt-0.5 size-4 shrink-0 text-primary" />
+                  <p className="leading-relaxed">
+                    <b className="text-foreground">Alamat:</b> RUKAN GINZA, Cipondoh, Jl. KH. Hasyim
+                    Ashari Blok B1-B3, RT.007/RW.002, Neroktog, Kec. Pinang, Kota Tangerang, Banten
+                    15146
+                  </p>
+                </div>
+                <a
+                  href="tel:+6281278841888"
+                  className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 font-mono text-[12px] font-semibold text-foreground transition-colors hover:border-primary/40 hover:text-primary"
+                >
+                  <Phone className="size-3.5 text-primary" />
+                  +62 812-7884-1888
+                </a>
+              </div>
+            </div>
+          </div>
+        </article>
       </section>
     </div>
   );
