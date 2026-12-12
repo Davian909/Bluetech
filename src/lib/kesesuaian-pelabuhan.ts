@@ -115,8 +115,8 @@ export const PORT_SUITABILITY_CLASSES: PortSuitabilityClass[] = [
     color: "#fca5a5",
     rgba: [252, 165, 165, 225],
     shipExamples: "Perahu wisata tradisional, sampan, perahu nelayan kecil dangkal",
-    gtInfo: "± < 5 GT (informatif, asumsi tipikal kapal pesisir)",
-    gtSourceNote: "Estimasi indikatif — klasifikasi tetap berbasis draft",
+    gtInfo: "± < 5 GT (indikatif, belum bersumber)",
+    gtSourceNote: "Indikatif, belum bersumber — klasifikasi tetap berbasis draft + UKC",
     recommendation: "Hanya sesuai untuk perahu sangat kecil ber-draft < 1,0 m.",
   },
   {
@@ -130,8 +130,8 @@ export const PORT_SUITABILITY_CLASSES: PortSuitabilityClass[] = [
     color: "#fcd34d",
     rgba: [252, 211, 77, 225],
     shipExamples: "Speedboat wisata, perahu penyeberangan pulau (rute Lae-Lae), kapal nelayan kecil",
-    gtInfo: "± 5 – 30 GT (informatif, asumsi tipikal kapal pesisir)",
-    gtSourceNote: "Estimasi indikatif — klasifikasi tetap berbasis draft",
+    gtInfo: "± 5 – 30 GT (indikatif, belum bersumber)",
+    gtSourceNote: "Indikatif, belum bersumber — klasifikasi tetap berbasis draft + UKC",
     recommendation: "Sesuai untuk kapal wisata cepat, penyeberangan pulau lokal, dan kapal nelayan kecil.",
   },
   {
@@ -145,8 +145,8 @@ export const PORT_SUITABILITY_CLASSES: PortSuitabilityClass[] = [
     color: "#60a5fa",
     rgba: [96, 165, 250, 228],
     shipExamples: "Kapal penumpang pesisir, ferry kecil, kapal nelayan menengah, kapal wisata besar",
-    gtInfo: "± 30 – 300 GT (informatif, asumsi tipikal kapal pesisir)",
-    gtSourceNote: "Estimasi indikatif — klasifikasi tetap berbasis draft",
+    gtInfo: "± 30 – 300 GT (indikatif, belum bersumber)",
+    gtSourceNote: "Indikatif, belum bersumber — klasifikasi tetap berbasis draft + UKC",
     recommendation: "Sesuai untuk kapal penumpang pesisir, ferry kecil, dan armada perikanan menengah.",
   },
   {
@@ -160,8 +160,8 @@ export const PORT_SUITABILITY_CLASSES: PortSuitabilityClass[] = [
     color: "#10b981",
     rgba: [16, 185, 129, 232],
     shipExamples: "Kapal kargo pesisir kecil (feeder lokal), ferry/kapal penumpang lokal berukuran sedang",
-    gtInfo: "± 300 – 1.000 GT (informatif, asumsi tipikal; data maks. 4,17 m LLWS)",
-    gtSourceNote: "Estimasi indikatif — klasifikasi tetap berbasis draft",
+    gtInfo: "± 300 – 1.000 GT (indikatif, belum bersumber; data maks. 4,17 m LLWS)",
+    gtSourceNote: "Indikatif, belum bersumber — klasifikasi tetap berbasis draft + UKC",
     recommendation:
       "Zona terdalam di area survei Losari; mendukung kapal pesisir/kargo lokal sesuai batas draft tersedia.",
   },

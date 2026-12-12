@@ -38,9 +38,9 @@ export async function PATCH(
 
     const item = await db.spatialDataset.update({ where: { id }, data });
     return NextResponse.json({ item });
-  } catch (err) {
+  } catch {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Gagal memperbarui dataset." },
+      { error: "Gagal memperbarui dataset." },
       { status: 500 },
     );
   }
@@ -57,9 +57,9 @@ export async function DELETE(
     const { id } = await context.params;
     await db.spatialDataset.delete({ where: { id } });
     return NextResponse.json({ ok: true });
-  } catch (err) {
+  } catch {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Gagal menghapus dataset." },
+      { error: "Gagal menghapus dataset." },
       { status: 500 },
     );
   }

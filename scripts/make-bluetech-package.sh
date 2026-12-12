@@ -99,7 +99,7 @@ A. MENJALANKAN DI KOMPUTER (VSCode)
 AKUN ADMIN
 ----------
   Tombol "Admin" (pojok kanan atas) -> login sesuai variabel
-  ADMIN_USERNAME dan ADMIN_PASSWORD pada file .env.
+  ADMIN_USERNAME, ADMIN_PASSWORD_HASH, dan AUTH_SECRET pada file .env.
 
 B. HOSTING DI VERCEL (paling mudah, gratis)
 -------------------------------------------

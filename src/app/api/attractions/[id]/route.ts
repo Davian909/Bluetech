@@ -40,9 +40,9 @@ export async function PATCH(
 
     const item = await db.tourismAttraction.update({ where: { id }, data });
     return NextResponse.json({ item });
-  } catch (err) {
+  } catch {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Gagal memperbarui titik atraksi." },
+      { error: "Gagal memperbarui titik atraksi." },
       { status: 500 },
     );
   }
@@ -59,9 +59,9 @@ export async function DELETE(
     const { id } = await context.params;
     await db.tourismAttraction.delete({ where: { id } });
     return NextResponse.json({ ok: true });
-  } catch (err) {
+  } catch {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Gagal menghapus titik atraksi." },
+      { error: "Gagal menghapus titik atraksi." },
       { status: 500 },
     );
   }

@@ -304,7 +304,7 @@ export const REFERENCE_CITATIONS = [
     id: "gt-draft-todo",
     title: "[TODO] Tabel konversi tipikal Draft vs GT armada kapal lokal Sulawesi Selatan / Makassar",
     scope:
-      "Kisaran GT yang ditampilkan pada kelas kapal saat ini bersifat informatif indikatif (asumsi); klasifikasi zona tetap 100% ditentukan oleh rentang draft + UKC.",
+      "Kisaran GT yang ditampilkan pada kelas kapal diberi label 'indikatif, belum bersumber'; klasifikasi zona tetap 100% ditentukan oleh rentang draft + UKC.",
     verificationStatus: "TODO — perlu rujukan statistik armada pelabuhan lokal",
   },
 ];

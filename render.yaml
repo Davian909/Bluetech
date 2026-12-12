@@ -1,5 +1,5 @@
-# Konfigurasi Render Blueprint untuk link preview presentasi Bluetech.
-# Terpisah pada branch "preview" agar tidak mengganggu branch utama ("main").
+# Konfigurasi Render Blueprint (opsional) untuk preview Bluetech.
+# Jangan tulis nilai kredensial asli di file ini; isi melalui dashboard penyedia hosting.
 services:
   - type: web
     name: bluetech-preview
@@ -12,8 +12,10 @@ services:
     startCommand: npm run start
     envVars:
       - key: DATABASE_URL
-        value: file:../db/custom.db
+        sync: false
       - key: ADMIN_USERNAME
-        value: admin
-      - key: ADMIN_PASSWORD
+        sync: false
+      - key: ADMIN_PASSWORD_HASH
+        sync: false
+      - key: AUTH_SECRET
         sync: false

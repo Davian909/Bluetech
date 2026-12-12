@@ -194,13 +194,13 @@ export function PortClickInfoCard({
 
         <div className="rounded-xl border border-border/70 bg-secondary/35 p-3">
           <p className="text-[10.5px] font-semibold text-muted-foreground">
-            Indikatif Kelas GT (Informatif)
+            Perkiraan GT (Indikatif, Belum Bersumber)
           </p>
           <p className="mt-0.5 text-[12.5px] font-bold text-foreground">
             {result.status === "water" && result.zone ? result.zone.gtInfo : "—"}
           </p>
           <p className="text-[10px] text-muted-foreground">
-            Klasifikasi ditentukan oleh draft + UKC, bukan GT
+            Hanya ilustrasi kasar — klasifikasi ditentukan oleh draft + UKC, bukan GT
           </p>
         </div>
       </div>
@@ -699,7 +699,7 @@ export function PublicPelabuhan({ onNavigate }: { onNavigate: (key: MenuKey) => 
                 <th className="px-3.5 py-2.5 font-semibold">Kategori Zona</th>
                 <th className="px-3.5 py-2.5 font-semibold">Rentang Draft</th>
                 <th className="px-3.5 py-2.5 font-semibold">Syarat Kedalaman (UKC {ukcPct}%)</th>
-                <th className="px-3.5 py-2.5 font-semibold">Contoh Jenis Kapal &amp; GT (Informatif)</th>
+                <th className="px-3.5 py-2.5 font-semibold">Contoh Jenis Kapal &amp; GT (Indikatif, Belum Bersumber)</th>
                 <th className="px-3.5 py-2.5 font-semibold">Luas UKC 10% / 15% / 20%</th>
               </tr>
             </thead>

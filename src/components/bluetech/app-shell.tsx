@@ -5,9 +5,8 @@
    dan pemakaian RAM di laptop ringan tetap sangat hemat. */
 
 import dynamic from "next/dynamic";
-import { useEffect, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import type { MenuKey, Role } from "@/lib/bluetech-data";
-import { ROLE_STORAGE_KEY } from "@/lib/bluetech-data";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { Sidebar } from "./sidebar";
 import { Topbar } from "./topbar";
@@ -73,19 +72,36 @@ export function AppShell() {
   const [view, setView] = useState<MenuKey>("pub-beranda");
   const [wilayah, setWilayah] = useState("Kawasan Pantai Losari");
 
-  /* Cek apakah sesi cookie admin masih aktif saat halaman dimuat ulang */
+  /* Cek status sesi Admin langsung dari server (/api/auth/session), bukan localStorage/sessionStorage */
+  const syncAdminSession = useCallback(async (openDashboardIfAuthed: boolean) => {
+    try {
+      const res = await fetch("/api/auth/session", { cache: "no-store" });
+      if (!res.ok) return false;
+      const data = await res.json();
+      if (data?.authenticated) {
+        if (openDashboardIfAuthed) {
+          setRole("admin");
+          setView("dashboard");
+        }
+        return true;
+      }
+      setRole("masyarakat");
+      return false;
+    } catch {
+      return false;
+    }
+  }, []);
+
   useEffect(() => {
     let active = true;
-    fetch("/api/admin/login")
+    fetch("/api/auth/session", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
-        if (!active || !data?.authenticated) return;
-        try {
-          if (sessionStorage.getItem("bluetech-admin-open") === "1") {
-            setRole("admin");
-            setView("dashboard");
-          }
-        } catch {}
+        if (!active) return;
+        if (data?.authenticated) {
+          setRole("admin");
+          setView("dashboard");
+        }
       })
       .catch(() => {});
     return () => {
@@ -101,21 +117,13 @@ export function AppShell() {
   };
 
   const masukAdmin = () => {
-    setRole("admin");
-    setView("dashboard");
-    try {
-      sessionStorage.setItem("bluetech-admin-open", "1");
-    } catch {}
+    void syncAdminSession(true);
   };
 
   const keluarKePublik = () => {
     setRole("masyarakat");
     setView("pub-beranda");
-    try {
-      localStorage.removeItem(ROLE_STORAGE_KEY);
-      sessionStorage.removeItem("bluetech-admin-open");
-    } catch {}
-    fetch("/api/admin/login", { method: "DELETE" }).catch(() => {});
+    fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
   };
 
   /* ====== Mode masyarakat umum ====== */

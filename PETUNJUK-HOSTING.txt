@@ -1,95 +1,98 @@
-================================================================
- BLUETECH — WEBGIS PERENCANAAN RUANG LAUT & MITIGASI BENCANA
- Paket KODE LENGKAP (seluruh file & folder bagian "code")
-================================================================
+================================================================================
+ BLUETECH — WEBGIS KESESUAIAN PELABUHAN, BATIMETRI & MITIGASI PESISIR
+ Kawasan Pantai Losari, Makassar
+ Panduan Menjalankan Lokal, Hosting Vercel (Gratis), & VPS
+================================================================================
 
-ISI PAKET (struktur sama dengan pohon file di editor kode)
-----------------------------------------------------------
-  src/            Kode aplikasi (Next.js 16 + React 19 + Tailwind v4 + shadcn/ui)
-    app/          Layout, halaman, API route (/api/mcda)
-    components/   bluetech/ = 32 komponen antarmuka; ui/ = komponen shadcn
-    hooks/        use-toast, use-mobile
-    lib/          bluetech-data.ts (pusat data), analysis-engine, db, utils
-  public/         Aset statis: logo.svg, images/bg/, wisata/, robots.txt
-  prisma/         schema.prisma — skema database
-  db/             custom.db — database SQLite (sudah berisi data demo)
-  python/         mcda_engine.py — mesin Monte Carlo (Analisis Sensitivitas)
-  scripts/        Skrip utilitas proyek (paket, ekspor data, penempatan titik)
-  tests/          Skrip uji runtime (python/database/container)
-  examples/       Contoh WebSocket (frontend.tsx, server.ts) — referensi saja
-  package.json    Dependensi & script npm (versi portabel)
-  bun.lock        Lockfile dependensi
-  next.config.ts / tsconfig.json / tailwind.config.ts / postcss.config.mjs
-  eslint.config.mjs / components.json / next-env.d.ts / .gitignore
-  Caddyfile       Contoh konfigurasi reverse proxy Caddy
-  .env.example    Contoh variabel lingkungan
-  PETUNJUK-HOSTING.txt   File ini
+RINGKASAN ARSITEKTUR
+--------------------
+- Framework   : Next.js 16 (App Router) + React 19 + Tailwind CSS v4 + Leaflet
+- Database    : Prisma ORM — PostgreSQL (Neon di Vercel) atau SQLite lokal (db/custom.db)
+- Data Spasial: Aset web ringan (< 400 KB/berkas) di public/data/ dan public/images/
+                hasil pra-proses skrip di scripts/ (file TIFF/raw besar tidak di-commit).
+- Analisis    : MCDA & Monte Carlo (/api/mcda) berjalan murni di TypeScript/Node.js
+                (src/lib/mcda-ts.ts), sehingga TIDAK memerlukan Python di Vercel.
+                File python/mcda_engine.py tetap disimpan untuk validasi lokal opsional.
+- Autentikasi : Login Admin sisi server (/api/auth/login, /api/auth/logout, /api/auth/session)
+                memakai hash scrypt (ADMIN_PASSWORD_HASH) dan cookie HttpOnly bertanda tangan
+                HMAC-SHA256 (AUTH_SECRET). Tidak ada kredensial di kode browser.
 
-CATATAN PENTING: proyek ini TIDAK memakai file TIFF/GeoTIFF.
-Seluruh peta digambar dari data simulasi vektor (src/lib/bluetech-data.ts)
-dan peta dasar Leaflet/OpenStreetMap.
+VARIABEL LINGKUNGAN WAJIB (NAMA SAJA — JANGAN TULIS NILAI ASLI DI GIT!)
+-----------------------------------------------------------------------
+1. DATABASE_URL        : Connection string database (SQLite lokal atau PostgreSQL Neon di Vercel)
+2. ADMIN_USERNAME      : Nama pengguna akun Admin
+3. ADMIN_PASSWORD_HASH : Hash sandi format scrypt$<salt>$<hash> (hasil scripts/buat-hash-sandi.mjs)
+4. AUTH_SECRET         : Kunci acak minimal 32 byte (64 karakter hex) penanda tangan sesi Admin
 
-A. MENJALANKAN DI KOMPUTER (VSCode)
------------------------------------
-  1. Ekstrak ZIP, buka folder hasil ekstrak di VSCode.
-  2. Pastikan Node.js 20+ terpasang (cek: node -v).
-  3. Buat file .env:
-       cp .env.example .env
-     (Windows PowerShell: copy .env.example .env)
-  4. Pasang dependensi:
-       npm install
-     Bila muncul error Prisma: npx prisma generate
-  5. Jalankan mode pengembangan:
-       npm run dev
-     Buka http://localhost:3000
-  6. Build produksi (Linux/macOS/Git Bash):
-       npm run build
-       npm run start          -> http://localhost:3000
+Cara membuat ADMIN_PASSWORD_HASH dan AUTH_SECRET dengan aman di komputer lokal:
+  node scripts/buat-hash-sandi.mjs
+(Sandi diketik secara tersembunyi, tidak tersimpan di riwayat terminal atau file mana pun.)
 
-AKUN ADMIN
-----------
-  Tombol "Admin" (pojok kanan atas) -> login sesuai variabel
-  ADMIN_USERNAME dan ADMIN_PASSWORD pada file .env lokal/server.
+A. MENJALANKAN DI KOMPUTER LOKAL (WINDOWS / VSCODE)
+---------------------------------------------------
+1. Pastikan Node.js 20+ terpasang (cek: node -v).
+2. Salin contoh variabel lingkungan (file .env sudah masuk .gitignore):
+     copy .env.example .env
+3. Jalankan skrip pembuat hash sandi:
+     node scripts/buat-hash-sandi.mjs
+   Salin hasil ADMIN_PASSWORD_HASH dan AUTH_SECRET ke file .env lokal, lalu isi ADMIN_USERNAME.
+4. Pasang dependensi:
+     npm install
+5. Jalankan server pengembangan (gunakan batas memori 4 GB agar aman di laptop RAM terbatas):
+     $env:NODE_OPTIONS="--max-old-space-size=4096"
+     npm run dev
+   Buka http://localhost:3000 di peramban.
 
-B. HOSTING DI VERCEL (paling mudah, gratis)
--------------------------------------------
-  1. Upload proyek ke repositori GitHub.
-  2. vercel.com -> Add New Project -> pilih repositori.
-  3. Tambahkan Environment Variable:
-       DATABASE_URL = file:../db/custom.db
-  4. Deploy. Catatan: serverless Vercel tidak menjalankan proses
-     Python, sehingga fitur "Analisis Sensitivitas (Monte Carlo)"
-     mungkin tidak tersedia; fitur lain tetap normal.
+B. HOSTING DI VERCEL (PAKET HOBBY / GRATIS) + NEON POSTGRESQL
+-------------------------------------------------------------
+1. Siapkan database PostgreSQL gratis di https://neon.tech dan salin connection string-nya.
+2. Push repositori GitHub Anda (branch `main` untuk produksi, atau branch lain untuk preview).
+3. Di https://vercel.com -> Add New Project -> Import repositori GitHub.
+   - Root Directory: pastikan menunjuk ke folder tempat `package.json` berada (mis. `Bluetech/`
+     jika repositori membungkus sub-folder, atau `.` jika isi `Bluetech/` adalah root repo).
+   - Build Command : `npm run build` (otomatis menjalankan `scripts/prepare-prisma.mjs` untuk
+     memilih skema PostgreSQL bila `DATABASE_URL` diawali `postgres://` atau `postgresql://`).
+4. Masuk ke Project Settings -> Environment Variables, tambahkan 4 variabel berikut untuk
+   Production dan Preview (jangan pernah commit nilainya ke Git):
+     - DATABASE_URL
+     - ADMIN_USERNAME
+     - ADMIN_PASSWORD_HASH
+     - AUTH_SECRET
+5. Klik Deploy (pertama kali) atau Deployments -> Redeploy (setelah mengubah Environment Variables).
+6. Opsional untuk link preview dibagikan ke penguji/teman tanpa login Vercel:
+   Project Settings -> Deployment Protection -> matikan "Vercel Authentication" (bila perlu).
 
-C. HOSTING DI VPS / NODE HOSTING (semua fitur berjalan)
--------------------------------------------------------
-  1. VPS (Ubuntu) dengan Node.js 20+ dan Python 3:
-       sudo apt update && sudo apt install -y nodejs npm python3
-  2. Salin proyek ke server, lalu:
-       cp .env.example .env
-       npm install
-       npm run build
-       npm run start        # port 3000
-  3. Reverse proxy (contoh Caddy — lihat juga Caddyfile):
-       nama-domain-anda.com {
-           reverse_proxy localhost:3000
-       }
-  4. Proses manager:
-       npm i -g pm2
-       NODE_ENV=production pm2 start .next/standalone/server.js --name bluetech
+Langkah Redeploy setelah ada pembaruan kode:
+1. Di komputer lokal:
+     git status
+     git push origin <nama-branch>
+2. Vercel otomatis memicu build & deploy baru. Bila ada perubahan Environment Variables,
+   buka menu Deployments -> titik tiga (...) pada deployment terakhir -> Redeploy.
 
-D. HOSTING cPANEL (Node.js App)
--------------------------------
-  1. Ekstrak proyek di File Manager, buat .env dari .env.example.
-  2. Setup Node.js App: Application Root = folder proyek,
-     Startup File = .next/standalone/server.js
-  3. Jalankan "npm install" lalu "npm run build" dari terminal cPanel.
+C. HOSTING DI VPS / SERVER NODE.JS (OPSIONAL)
+---------------------------------------------
+1. Siapkan server Ubuntu dengan Node.js 20+.
+2. Salin repositori, buat `.env` dari `.env.example`, dan buat hash sandi dengan
+   `node scripts/buat-hash-sandi.mjs`.
+3. Jalankan:
+     npm install
+     npm run build
+     npm run start
+4. Gunakan reverse proxy (contoh lihat `Caddyfile`) dengan HTTPS agar cookie sesi `Secure`
+   berfungsi penuh.
 
 STRUKTUR MENU APLIKASI
 ----------------------
-  Masyarakat Umum (tanpa login): Beranda, Peta Interaktif, Pariwisata,
-  Mitigasi Bencana, Edukasi Mitigasi.
-  Admin/Pengelola: Dashboard, Kesesuaian, Pemantauan Risiko, Manajemen
-  Data, Laporan, Pengaturan, Bantuan.
+- Publik (tanpa login):
+  Beranda, Peta Interaktif (termasuk Mode Peta Laut), Kesesuaian Pelabuhan (UKC 10/15/20%),
+  Zona Potensial Wisata (kartu hover/klik berfoto), Mitigasi Bencana (termasuk formulir Lapor
+  Masyarakat yang masuk ke antrean Admin), Edukasi Mitigasi, Sumber Data & Metode.
+- Admin (wajib login tombol Admin di kanan atas):
+  Dashboard, Kesesuaian & Sensitivitas Monte Carlo, Mitigasi & Tinjauan Laporan Warga,
+  Manajemen Data, Laporan, Pengaturan, Bantuan.
 
-SEMUA DATA ADALAH SIMULASI DEMO — BUKAN UNTUK NAVIGASI.
+PENAFIAN
+--------
+Kesesuaian awal berdasarkan kedalaman; bukan untuk navigasi dan bukan pengganti kajian teknis
+(lebar alur, gelombang, arus, sedimentasi, olah gerak kapal). Status tiap lapisan (Data asli /
+Olahan / Simulasi) tercatat di menu "Sumber Data & Metode".

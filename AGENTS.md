@@ -65,7 +65,7 @@ copy .env.example .env
 npm install
 npm run dev          # http://localhost:3000
 ```
-Kredensial Admin: diatur lewat `ADMIN_USERNAME` dan `ADMIN_PASSWORD` di file `.env` (jangan ditulis langsung di repo).
+Kredensial Admin: diatur lewat `ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH` (buat dengan `node scripts/buat-hash-sandi.mjs`), dan `AUTH_SECRET` di file `.env` lokal atau Vercel Environment Variables (jangan pernah ditulis langsung di repo).
 
 ## Cara bekerja
 - Jawab dan beri penjelasan dalam **bahasa Indonesia**. Pengguna masih belajar, jadi jelaskan langkah dengan sederhana.

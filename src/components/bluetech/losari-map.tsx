@@ -410,7 +410,7 @@ export function LosariMap({
   topRightSlot,
   bottomRightSlot,
 }: LosariMapProps) {
-  const [internalBasemap, setInternalBasemap] = useState<LosariBasemap>("satelit");
+  const [internalBasemap, setInternalBasemap] = useState<LosariBasemap>("standard");
   const basemap = controlledBasemap ?? internalBasemap;
   const mapRef = useRef<L.Map | null>(null);
   const coordRef = useRef<HTMLDivElement | null>(null);
@@ -440,8 +440,8 @@ export function LosariMap({
 
   const basemapAttrib =
     basemap === "satelit"
-      ? "Citra &copy; Esri, Maxar, Earthstar Geographics"
-      : '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
+      ? "Sources: Esri, Maxar, Earthstar Geographics, and the GIS User Community"
+      : '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>';
 
   const onEachFeature = useMemo(
     () => makeOnEachFeature(geojsonHoverTooltip, geojsonClickHandler, geojsonStyle),

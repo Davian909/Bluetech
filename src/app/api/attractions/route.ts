@@ -1,22 +1,28 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { ensureSeeded } from "@/lib/db-seed";
-import { requireAdmin } from "@/lib/admin-auth";
+import { isAdminRequest, requireAdmin } from "@/lib/admin-auth";
 
 export const runtime = "nodejs";
 
 export async function GET(req: NextRequest) {
   try {
-    await ensureSeeded();
     const includeInactive = req.nextUrl.searchParams.get("all") === "1";
+    if (includeInactive && !isAdminRequest(req)) {
+      return NextResponse.json(
+        { error: "Akses data nonaktif hanya untuk Admin." },
+        { status: 401, headers: { "Cache-Control": "no-store" } },
+      );
+    }
+    await ensureSeeded();
     const items = await db.tourismAttraction.findMany({
       where: includeInactive ? undefined : { active: true },
       orderBy: [{ createdAt: "desc" }],
     });
     return NextResponse.json({ items });
-  } catch (err) {
+  } catch {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Gagal memuat data atraksi wisata." },
+      { error: "Gagal memuat data atraksi wisata." },
       { status: 500 },
     );
   }
@@ -29,12 +35,12 @@ export async function POST(req: NextRequest) {
   try {
     await ensureSeeded();
     const body = await req.json();
-    const name = String(body?.name ?? "").trim();
-    const category = String(body?.category ?? "Wisata Pesisir").trim();
-    const tourismType = String(body?.tourismType ?? "attraction").trim();
-    const zoneClass = String(body?.zoneClass ?? "Tinggi").trim();
-    const description = String(body?.description ?? "").trim();
-    const operator = body?.operator ? String(body.operator).trim() : null;
+    const name = String(body?.name ?? "").trim().slice(0, 120);
+    const category = String(body?.category ?? "Wisata Pesisir").trim().slice(0, 80);
+    const tourismType = String(body?.tourismType ?? "attraction").trim().slice(0, 60);
+    const zoneClass = String(body?.zoneClass ?? "Tinggi").trim().slice(0, 60);
+    const description = String(body?.description ?? "").trim().slice(0, 1000);
+    const operator = body?.operator ? String(body.operator).trim().slice(0, 120) : null;
     const lat = Number(body?.lat);
     const lon = Number(body?.lon);
     const active = body?.active !== false;
@@ -60,9 +66,9 @@ export async function POST(req: NextRequest) {
       },
     });
     return NextResponse.json({ item }, { status: 201 });
-  } catch (err) {
+  } catch {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Gagal menambah titik atraksi wisata." },
+      { error: "Gagal menambah titik atraksi wisata." },
       { status: 500 },
     );
   }

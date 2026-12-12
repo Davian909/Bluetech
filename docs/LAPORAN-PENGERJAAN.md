@@ -115,3 +115,64 @@ Dokumen ini mencatat laporan setiap tahap pengerjaan sesuai protokol (Tahap 1 s.
    - Akses ke **Vercel Project Settings → Environment Variables** untuk memasang `AUTH_SECRET`, `ADMIN_USERNAME`, dan `ADMIN_PASSWORD_HASH` (beserta `DATABASE_URL` Neon yang sudah ada).
    - Konfirmasi apakah kamu mau tetap memakai tile jalan OSM standar (cukup untuk presentasi/kuliah dengan atribusi wajib) atau ingin beralih ke penyedia tile lain (mis. CARTO Positron).
 8. **Branch & Commit:** Branch `fitur-batimetri` — commit: `Tahap 5: Tambah registry Sumber Data, ANOMALI.md, halaman Sumber Data & Metode, atribusi, dan bersihkan data fiktif`.
+
+
+---
+
+## LAPORAN TAHAP 5b — Pemeriksaan Kesehatan Sebelum Tahap 6 (`fitur-batimetri`)
+
+1. **Ringkasan:** Pemeriksaan tipe TypeScript (`npx tsc --noEmit`), lint seluruh repo (`npm run lint`), pengecekan port 3000, serta smoke-test server pengembangan dijalankan pada branch `fitur-batimetri` (`b597ce6`). Seluruh file baru/ubah dari Tahap 2–5 bersih (0 error TS, 0 error lint), dan 26/26 pengujian runtime lulus.
+2. **Checklist:**
+   | Item | Status | Catatan |
+   |---|---|---|
+   | `npx tsc --noEmit` seluruh repo | Selesai | 0 error di `src/`; hanya 2 error lama di `examples/websocket/` (tidak disentuh) |
+   | `npm run lint` seluruh repo | Selesai | 0 error di file Tahap 2–5; 2 error lama di `carousel.tsx` & `use-mobile.ts` (tidak disentuh) |
+   | Smoke-test dev server (port uji 3016, port 3000 bebas) | Selesai | 26/26 lulus (Beranda SSR, 10 aset batimetri & UKC, 3 GeoJSON, 8 thumbnail, 4 API) |
+3. **File:** Tidak ada perubahan kode yang diperlukan di `fitur-batimetri`.
+4. **Keputusan & Asumsi:** `[VERIFIED]` Seluruh error pre-existing di luar ruang lingkup Tahap 2–5 dibiarkan sesuai arahan pemilik.
+5. **Pengujian:** `tsc`, `eslint .`, dan smoke-test runtime 26/26 lulus.
+6. **Masalah/Risiko:** 2 error TS di `examples/websocket/` dan 2 error ESLint bawaan shadcn masih ada (bukan dari Tahap 2–5).
+7. **Tindakan Pemilik:** Lanjut ke Tahap 6 pada branch `perbaikan-akhir`.
+8. **Branch & Commit:** Branch `fitur-batimetri` (`b597ce6`, bersih).
+
+---
+
+## LAPORAN TAHAP 6 — Keamanan, Kesiapan Vercel & Penguatan API (`perbaikan-akhir`)
+
+1. **Ringkasan:** Sistem autentikasi Admin diperkuat memakai hash `scrypt` (`ADMIN_PASSWORD_HASH`), kunci penanda tangan sesi HMAC-SHA256 (`AUTH_SECRET`) pada cookie `HttpOnly` dengan masa berlaku 8 jam, serta endpoint `/api/auth/login`, `/api/auth/logout`, dan `/api/auth/session` plus skrip lokal `scripts/buat-hash-sandi.mjs`. Seluruh endpoint `/api` yang mengembalikan laporan warga/data pribadi atau menulis data Admin kini wajib sesi Admin (`401`), `POST /api/reports` diperkuat dengan `zod`, batas 16 KB, honeypot, dan rate limit, Monte Carlo dipindahkan penuh ke TypeScript (`src/lib/mcda-ts.ts`) tanpa `python3`, label GT ditandai `"indikatif, belum bersumber"`, serta header keamanan & cache ditambahkan di `next.config.ts`.
+2. **Checklist:**
+   | Item | Status | Catatan |
+   |---|---|---|
+   | Branch `perbaikan-akhir` dari `fitur-batimetri` | Selesai | Dibuat bersih dari `b597ce6` |
+   | Hapus referensi sandi plaintext & buat `scripts/buat-hash-sandi.mjs` | Selesai | 0 kecocokan `ADMIN_PASSWORD` plaintext di kode/konfig; skrip interaktif tersembunyi siap pakai |
+   | Auth server-side (`scrypt` + `timingSafeEqual` + HMAC-SHA256 `HttpOnly`) | Selesai | `/api/auth/login`, `/api/auth/logout`, `/api/auth/session` (+ delegasi `/api/admin/login`) |
+   | `AppShell` bergantung penuh pada `/api/auth/session` (tanpa storage lokal) | Selesai | `sessionStorage`/`localStorage` peran dihapus |
+   | Lindungi seluruh endpoint sensitif (401) & perkuat `POST /api/reports` | Selesai | `zod`, maks. 16 KB, honeypot `website`, rate limit, bebas bocoran error DB & bebas data pribadi publik |
+   | Port Monte Carlo ke TypeScript (`src/lib/mcda-ts.ts`) & lindungi `/api/mcda` | Selesai | Bebas `python3`/`child_process`, validasi `zod`, batas `nIter` 500–5.000, `401` tanpa sesi |
+   | Label GT `"indikatif, belum bersumber"` di seluruh UI | Selesai | `kesesuaian-pelabuhan.ts`, `public-pelabuhan.tsx`, `public-sumber-data.tsx`, `sumber-data.ts` |
+   | Cek syarat Esri World Imagery & pakai OSM standar sebagai default | Selesai | Default basemap diubah ke OSM standar; atribusi Esri dilengkapi; temuan lisensi dicatat |
+   | Header keamanan, cache aset statis, & pembaruan `PETUNJUK-HOSTING.txt` | Selesai | `next.config.ts`, `.env.example`, `render.yaml`, `PETUNJUK-HOSTING.txt` |
+3. **File:**
+   - **Dibuat:** `scripts/buat-hash-sandi.mjs`, `src/app/api/auth/login/route.ts`, `src/app/api/auth/logout/route.ts`, `src/app/api/auth/session/route.ts`, `src/lib/mcda-ts.ts`
+   - **Diubah:** `src/lib/admin-auth.ts`, `src/app/api/admin/login/route.ts`, `src/app/api/reports/route.ts`, `src/app/api/reports/[id]/route.ts`, `src/app/api/dashboard/summary/route.ts`, `src/app/api/settings/route.ts`, `src/app/api/mitigation-actions/route.ts`, `src/app/api/mitigation-actions/[id]/route.ts`, `src/app/api/attractions/route.ts`, `src/app/api/attractions/[id]/route.ts`, `src/app/api/datasets/route.ts`, `src/app/api/datasets/[id]/route.ts`, `src/app/api/education/route.ts`, `src/app/api/education/[id]/route.ts`, `src/app/api/mcda/route.ts`, `src/components/bluetech/admin-login.tsx`, `src/components/bluetech/app-shell.tsx`, `src/components/bluetech/public-lapor.tsx`, `src/components/bluetech/public-peta.tsx`, `src/components/bluetech/public-pelabuhan.tsx`, `src/components/bluetech/public-sumber-data.tsx`, `src/components/bluetech/losari-map.tsx`, `src/components/bluetech/losari-analysis-panel.tsx`, `src/components/bluetech/bantuan-view.tsx`, `src/lib/bluetech-data.ts`, `src/lib/kesesuaian-pelabuhan.ts`, `src/lib/sumber-data.ts`, `next.config.ts`, `.env.example`, `render.yaml`, `PETUNJUK-HOSTING.txt`, `AGENTS.md`, `scripts/make-bluetech-package.sh`, `scripts/make-full-code-zip.sh`
+   - **Dihapus:** Tidak ada.
+4. **Keputusan & Asumsi:**
+   - `[VERIFIED]` Dokumentasi Vercel Hobby: batas ukuran fungsi serverless 250 MB (uncompressed), variabel lingkungan diatur di *Project Settings → Environment Variables* (hanya `NEXT_PUBLIC_` yang terbuka ke browser).
+   - `[VERIFIED]` Syarat Esri World Imagery: bukan domain publik; pemakaian langsung tile tanpa lisensi/API key ArcGIS pada situs publik umum melanggar MLA Esri — peta default diarahkan ke OpenStreetMap standar.
+   - `[VERIFIED]` `DATABASE_URL` tetap dipertahankan (Neon PostgreSQL di Vercel, SQLite di lokal) untuk menyimpan laporan warga agar masuk ke tinjauan Admin; hanya dibaca dari variabel lingkungan.
+   - `[VERIFIED]` Riwayat Git (`git log --all -S ADMIN_PASSWORD`) hanya memuat nama variabel & placeholder, bukan sandi asli; tidak ada penulisan ulang riwayat Git.
+   - `[ASSUMPTION]` Pembatas brute-force login dan rate-limit `POST /api/reports` berbasis memori instance serverless Vercel akan reset saat cold start (keterbatasan alami paket gratis tanpa Redis eksternal).
+5. **Pengujian:**
+   - `npx tsc --noEmit`: 0 error di `src/` & `next.config.ts` (hanya 2 error lama di `examples/websocket/`).
+   - `npx eslint` pada 25 file Tahap 6: 0 error, 0 warning.
+   - Uji runtime keamanan & API pada port sementara 3017: **23/23 LULUS** (header keamanan, header cache, 7 endpoint sensitif mengembalikan `401` tanpa sesi, validasi `zod` + batas 16 KB + honeypot `POST /api/reports`, login salah `401`, login benar `200` + cookie `HttpOnly`, `/api/mcda` TypeScript 2.000 iterasi `maxDiff=0`, dan logout menghapus cookie).
+   - Perbandingan langsung dengan `python/mcda_engine.py`: tidak dijalankan karena `python` tidak tersedia di mesin lokal ini; paritas matematis diverifikasi lewat kecocokan deterministik `agreement.maxDiff = 0` pada 389 sel batimetri nyata.
+   - `npm run build` penuh: belum dijalankan (diminta izin dulu sebelum perintah berat pada laptop RAM 4 GB).
+6. **Masalah, Risiko, & Sisa Pekerjaan:**
+   - Kode komponen UI Admin tetap terbundel di JS klien (keterbatasan standar SPA/Next.js client component), tetapi seluruh data sensitif & aksi mutasi kini terkunci di sisi server (`401`).
+   - File `next.config.ts` masih menyalakan `typescript.ignoreBuildErrors: true` khusus karena 2 error lama pada folder contoh `examples/websocket/`.
+   - Lanjut ke Tahap 7 (verifikasi akhir & pembaruan `DATA-CATALOG.md` + `AGENTS.md`).
+7. **Yang Perlu Dilakukan Pemilik:**
+   - Jalankan `node scripts/buat-hash-sandi.mjs` secara lokal untuk membuat `ADMIN_PASSWORD_HASH` dan `AUTH_SECRET` baru, lalu masukkan `ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH`, `AUTH_SECRET`, dan `DATABASE_URL` di Vercel Environment Variables (jangan pernah dibagikan di chat).
+   - Tinjau butir terbuka di `data/ANOMALI.md` (`ANM-01`, `ANM-02`, `ANM-03`, `ANM-04`).
+8. **Branch & Commit:** Branch `perbaikan-akhir` — commit: `Tahap 6: Perkuat autentikasi scrypt, lindungi seluruh API, port Monte Carlo ke TS, dan siapkan Vercel`.

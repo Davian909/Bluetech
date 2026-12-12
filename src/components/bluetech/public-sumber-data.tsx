@@ -179,7 +179,7 @@ export function PublicSumberData() {
                 Kedalaman ({PORT_CHART_DATUM}) ≥ Draft maks. × (1 + UKC)
               </b>{" "}
               dengan tiga skenario gross UKC ({UKC_SCENARIO_LIST.map((s) => `${s.pct}%`).join(", ")}).
-              Nilai GT hanya dicantumkan sebagai informasi tambahan dan tidak menentukan kelas.
+              Nilai GT hanya dicantumkan sebagai informasi tambahan (indikatif, belum bersumber) dan tidak menentukan kelas.
             </p>
           </div>
 

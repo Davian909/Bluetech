@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { spawn } from "child_process";
 import fs from "node:fs";
-import path from "path";
-
+import path from "node:path";
+import { z } from "zod";
+import { requireAdmin } from "@/lib/admin-auth";
 import {
   PEMANFAATAN,
   CRITERIA_LABEL,
@@ -11,10 +11,21 @@ import {
   type CriterionId,
   type RealBathyCell,
 } from "@/lib/analysis-engine";
+import { runMcdaSensitivityTs } from "@/lib/mcda-ts";
 import bundledBathySummary from "../../../../public/data/batimetri/bathy_summary.json";
 
 export const runtime = "nodejs";
-export const maxDuration = 60;
+export const maxDuration = 30;
+
+const MAX_MCDA_BODY_BYTES = 8 * 1024; // 8 KB
+
+const mcdaRequestSchema = z.object({
+  configId: z.enum(["pariwisata", "mitigasi-bencana"]).default("pariwisata"),
+  kedalamanMin: z.number().finite().min(0.2).max(5).optional(),
+  nIter: z.coerce.number().int().min(500).max(5000).default(2000),
+  sigma: z.coerce.number().finite().min(0.5).max(15).default(4.0),
+  seed: z.coerce.number().int().min(1).max(2147483647).default(42),
+});
 
 const CRIT_IDS: CriterionId[] = [
   "kedalaman",
@@ -50,218 +61,59 @@ const bell = (v: number, lo: number, hi: number, ramp: number) => {
   if (v < lo) return Math.max(0, 100 - ((lo - v) / ramp) * 100);
   return Math.max(0, 100 - ((v - hi) / ramp) * 100);
 };
+
 const rampDown = (v: number, ideal: number, zeroAt: number) =>
   v <= ideal ? 100 : Math.max(0, 100 - ((v - ideal) / (zeroAt - ideal)) * 100);
 
-/** Fallback Monte Carlo deterministik (identik secara matematis dengan python/mcda_engine.py)
- *  bila runtime host (mis. Windows tanpa python3 atau serverless Vercel) tidak memiliki Python+NumPy. */
-function runTsMonteCarloFallback(payload: {
-  critIds: CriterionId[];
-  critLabels: Record<string, string>;
-  weights: number[];
-  X: number[][];
-  jsScores: number[];
-  threshold: { s1: number; s2: number; s3: number };
-  nIter: number;
-  sigma: number;
-  seed: number;
-  latlons: [number, number][];
-}) {
-  const { critIds, critLabels, X, jsScores, threshold: thr, nIter, sigma, seed, latlons } = payload;
-  const wSum = payload.weights.reduce((a, b) => a + b, 0) || 1;
-  const weights = payload.weights.map((w) => w / wSum);
-  const nCells = X.length;
-  const nCrit = critIds.length;
-
-  // PRNG Mulberry32 + Box-Muller Gaussian
-  let state = seed >>> 0;
-  const rand = () => {
-    state = (state + 0x6d2b79f5) | 0;
-    let t = Math.imul(state ^ (state >>> 15), 1 | state);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-  let spare: number | null = null;
-  const randn = () => {
-    if (spare !== null) {
-      const v = spare;
-      spare = null;
-      return v;
-    }
-    const u = Math.max(1e-12, rand());
-    const v = rand();
-    const mag = Math.sqrt(-2 * Math.log(u));
-    spare = mag * Math.sin(2 * Math.PI * v);
-    return mag * Math.cos(2 * Math.PI * v);
-  };
-
-  // Validasi silang skor
-  const diffs: number[] = [];
-  const jsClassCounts = { S1: 0, S2: 0, S3: 0, N: 0 };
-  const classNames: ("S1" | "S2" | "S3" | "N")[] = ["S1", "S2", "S3", "N"];
-  for (let i = 0; i < nCells; i++) {
-    let s = 0;
-    for (let k = 0; k < nCrit; k++) s += X[i][k] * weights[k];
-    s = Math.max(0, Math.min(100, s));
-    diffs.push(Math.abs(s - jsScores[i]));
-    const cls = s >= thr.s1 ? 0 : s >= thr.s2 ? 1 : s >= thr.s3 ? 2 : 3;
-    jsClassCounts[classNames[cls]]++;
-  }
-
-  const counts = [
-    new Float32Array(nCells),
-    new Float32Array(nCells),
-    new Float32Array(nCells),
-    new Float32Array(nCells),
-  ];
-  const iterMean = new Float64Array(nIter);
-  const s1Share = new Float64Array(nIter);
-  const pooledHist = new Array<number>(20).fill(0);
-
-  for (let it = 0; it < nIter; it++) {
-    let sumS = 0;
-    let s1Cnt = 0;
-    for (let i = 0; i < nCells; i++) {
-      let s = 0;
-      const row = X[i];
-      for (let k = 0; k < nCrit; k++) {
-        const noisy = Math.max(0, Math.min(100, row[k] + randn() * sigma));
-        s += noisy * weights[k];
-      }
-      s = Math.max(0, Math.min(100, s));
-      sumS += s;
-      const cls = s >= thr.s1 ? 0 : s >= thr.s2 ? 1 : s >= thr.s3 ? 2 : 3;
-      counts[cls][i]++;
-      if (cls === 0) s1Cnt++;
-      const bin = Math.min(19, Math.max(0, Math.floor(s / 5)));
-      pooledHist[bin]++;
-    }
-    iterMean[it] = sumS / nCells;
-    s1Share[it] = s1Cnt / nCells;
-  }
-
-  const meanOf = (arr: Float64Array) => {
-    let s = 0;
-    for (let i = 0; i < arr.length; i++) s += arr[i];
-    return s / arr.length;
-  };
-  const stdOf = (arr: Float64Array, m: number) => {
-    let s = 0;
-    for (let i = 0; i < arr.length; i++) s += (arr[i] - m) ** 2;
-    return Math.sqrt(s / Math.max(1, arr.length - 1));
-  };
-
-  const gMean = meanOf(iterMean);
-  const gStd = stdOf(iterMean, gMean);
-  const s1Mean = meanOf(s1Share);
-  const s1Std = stdOf(s1Share, s1Mean);
-
-  const stability = new Float64Array(nCells);
-  const classProbMean = { S1: 0, S2: 0, S3: 0, N: 0 };
-  for (let i = 0; i < nCells; i++) {
-    const p0 = counts[0][i] / nIter;
-    const p1 = counts[1][i] / nIter;
-    const p2 = counts[2][i] / nIter;
-    const p3 = counts[3][i] / nIter;
-    stability[i] = Math.max(p0, p1, p2, p3);
-    classProbMean.S1 += p0 / nCells;
-    classProbMean.S2 += p1 / nCells;
-    classProbMean.S3 += p2 / nCells;
-    classProbMean.N += p3 / nCells;
-  }
-
-  // Sensitivitas per kriteria = std(X[:, k] * w[k])
-  const sens = critIds.map((_, k) => {
-    let m = 0;
-    for (let i = 0; i < nCells; i++) m += X[i][k] * weights[k];
-    m /= nCells;
-    let v = 0;
-    for (let i = 0; i < nCells; i++) v += (X[i][k] * weights[k] - m) ** 2;
-    return Math.sqrt(v / nCells);
-  });
-  const maxSens = Math.max(...sens, 1e-9);
-  const sensitivity = critIds
-    .map((id, i) => ({
-      id,
-      label: critLabels[id],
-      sens: sens[i],
-      norm: (sens[i] / maxSens) * 100,
-    }))
-    .sort((a, b) => b.sens - a.sens);
-
-  const unstableCells = Array.from({ length: nCells }, (_, i) => i)
-    .sort((a, b) => stability[a] - stability[b])
-    .slice(0, 8)
-    .map((i) => ({
-      stability: stability[i],
-      probS1: counts[0][i] / nIter,
-      probS2: counts[1][i] / nIter,
-      probS3: counts[2][i] / nIter,
-      probN: counts[3][i] / nIter,
-      lat: latlons[i][0],
-      lon: latlons[i][1],
-    }));
-
-  const meanDiff = diffs.reduce((a, b) => a + b, 0) / Math.max(1, diffs.length);
-  const maxDiff = Math.max(...diffs, 0);
-
-  return {
-    engine: "TypeScript Monte Carlo (fallback host tanpa python3)",
-    numpyVersion: null,
-    nIter,
-    nCells,
-    nCrit,
-    sigma,
-    seed,
-    agreement: {
-      meanDiff,
-      maxDiff,
-      pctWithin1: (diffs.filter((d) => d <= 1).length / Math.max(1, diffs.length)) * 100,
-    },
-    jsClassCounts,
-    global: {
-      mean: gMean,
-      std: gStd,
-      ci95: (1.96 * gStd) / Math.sqrt(nIter),
-      s1ShareMean: s1Mean,
-      s1ShareStd: s1Std,
-      hist: {
-        bins: Array.from({ length: 21 }, (_, i) => i * 5),
-        counts: pooledHist,
-      },
-    },
-    classProbMean,
-    stabilityMean: meanOf(stability),
-    stabilityMin: Math.min(...stability),
-    sensitivity,
-    unstableCells,
-    weightsNormalized: Object.fromEntries(critIds.map((c, i) => [c, +weights[i].toFixed(6)])),
-    weightSum: +weights.reduce((a, b) => a + b, 0).toFixed(6),
-    datum: "LLWS",
-    dataProvenance: {
-      real: REAL_INDICATORS,
-      simulated: SIMULATED_INDICATORS,
-    },
-    demo: false,
-  };
-}
-
+/**
+ * Endpoint Analisis Sensitivitas MCDA Monte Carlo — wajib sesi Admin (401 bila belum login).
+ * Berjalan murni di Node.js/TypeScript (`src/lib/mcda-ts.ts`) tanpa dependensi `python3`
+ * agar kompatibel penuh di serverless Vercel Hobby.
+ */
 export async function POST(req: NextRequest) {
+  const denied = requireAdmin(req);
+  if (denied) return denied;
+
   try {
-    const body = await req.json();
-    const configId: string = body.configId || "pariwisata";
-    const mode: "pariwisata" | "mitigasi-bencana" =
-      configId === "mitigasi-bencana" ? "mitigasi-bencana" : "pariwisata";
-    const kedalamanMin: number =
-      typeof body.kedalamanMin === "number" ? body.kedalamanMin : mode === "pariwisata" ? 1.5 : 0.5;
-    const nIter: number = Math.min(5000, Math.max(500, Number(body.nIter) || 2000));
+    const rawBody = await req.text();
+    if (Buffer.byteLength(rawBody, "utf8") > MAX_MCDA_BODY_BYTES) {
+      return NextResponse.json(
+        { error: "Ukuran payload permintaan melebihi batas (maks. 8 KB)." },
+        { status: 413, headers: { "Cache-Control": "no-store" } },
+      );
+    }
+
+    let jsonBody: unknown = {};
+    if (rawBody.trim()) {
+      try {
+        jsonBody = JSON.parse(rawBody);
+      } catch {
+        return NextResponse.json(
+          { error: "Format JSON permintaan MCDA tidak valid." },
+          { status: 400, headers: { "Cache-Control": "no-store" } },
+        );
+      }
+    }
+
+    const parsed = mcdaRequestSchema.safeParse(jsonBody);
+    if (!parsed.success) {
+      const msg = parsed.error.issues[0]?.message ?? "Parameter analisis MCDA tidak valid.";
+      return NextResponse.json(
+        { error: msg },
+        { status: 400, headers: { "Cache-Control": "no-store" } },
+      );
+    }
+
+    const { configId, nIter, sigma, seed } = parsed.data;
+    const mode = configId;
+    const kedalamanMin = parsed.data.kedalamanMin ?? (mode === "pariwisata" ? 1.5 : 0.5);
 
     const cfg = PEMANFAATAN.find((p) => p.id === configId) ?? PEMANFAATAN[0];
     const cells = loadRealBathyCells();
     if (cells.length === 0) {
       return NextResponse.json(
         { error: "Data batimetri nyata (bathy_summary.json) belum tersedia." },
-        { status: 500 },
+        { status: 500, headers: { "Cache-Control": "no-store" } },
       );
     }
 
@@ -308,72 +160,26 @@ export async function POST(req: NextRequest) {
       latlons.push([Number(c.lat.toFixed(5)), Number(c.lon.toFixed(5))]);
     }
 
-    const payload = {
+    const result = runMcdaSensitivityTs({
       critIds: CRIT_IDS,
-      critLabels: CRIT_IDS.reduce<Record<string, string>>((acc, c) => {
-        acc[c] = CRITERIA_LABEL[c];
-        return acc;
-      }, {}),
+      critLabels: CRITERIA_LABEL,
       weights,
       X: rows,
       jsScores,
       threshold: thr,
       nIter,
-      sigma: 4.0,
-      seed: 42,
+      sigma,
+      seed,
       latlons,
-      datum: "LLWS",
       realIndicators: REAL_INDICATORS,
       simulatedIndicators: SIMULATED_INDICATORS,
-    };
-
-    // Coba jalankan python/mcda_engine.py terlebih dahulu; bila python3 tidak tersedia, pakai fallback TS identik
-    let parsed: Record<string, unknown>;
-    try {
-      const script = path.join(process.cwd(), "python", "mcda_engine.py");
-      const result = await new Promise<string>((resolve, reject) => {
-        const py = spawn(process.env.PYTHON_BIN || "python3", [script], {
-          cwd: process.cwd(),
-          env: { ...process.env, PYTHONIOENCODING: "utf-8" },
-        });
-        let out = "";
-        let err = "";
-        const timer = setTimeout(() => {
-          py.kill("SIGKILL");
-          reject(new Error("Timeout python3"));
-        }, 12_000);
-        py.stdout.on("data", (d) => (out += d.toString()));
-        py.stderr.on("data", (d) => (err += d.toString()));
-        py.on("error", (e) => {
-          clearTimeout(timer);
-          reject(e);
-        });
-        py.on("close", (code) => {
-          clearTimeout(timer);
-          if (code === 0 && out.trim()) resolve(out);
-          else reject(new Error(`python exit ${code}: ${err.slice(0, 200)}`));
-        });
-        py.stdin.write(JSON.stringify(payload));
-        py.stdin.end();
-      });
-      parsed = JSON.parse(result) as Record<string, unknown>;
-    } catch {
-      parsed = runTsMonteCarloFallback(payload);
-    }
-
-    return NextResponse.json({
-      ...parsed,
-      meta: {
-        configId: cfg.id,
-        configLabel: cfg.label,
-        kedalamanMin,
-        datum: "LLWS",
-        areaHa: 13.15,
-        wilayah: "Perairan Pantai Losari (Survei USV & DEM 365×360 m)",
-      },
     });
-  } catch (e) {
-    const msg = e instanceof Error ? e.message : "Kesalahan tidak diketahui";
-    return NextResponse.json({ error: msg }, { status: 500 });
+
+    return NextResponse.json(result, { headers: { "Cache-Control": "no-store" } });
+  } catch {
+    return NextResponse.json(
+      { error: "Gagal menjalankan analisis sensitivitas MCDA." },
+      { status: 500, headers: { "Cache-Control": "no-store" } },
+    );
   }
 }

@@ -28,9 +28,9 @@ export async function PATCH(
 
     const item = await db.mitigationAction.update({ where: { id }, data });
     return NextResponse.json({ item });
-  } catch (err) {
+  } catch {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Gagal memperbarui aksi mitigasi." },
+      { error: "Gagal memperbarui aksi mitigasi." },
       { status: 500 },
     );
   }
@@ -47,9 +47,9 @@ export async function DELETE(
     const { id } = await context.params;
     await db.mitigationAction.delete({ where: { id } });
     return NextResponse.json({ ok: true });
-  } catch (err) {
+  } catch {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Gagal menghapus aksi mitigasi." },
+      { error: "Gagal menghapus aksi mitigasi." },
       { status: 500 },
     );
   }

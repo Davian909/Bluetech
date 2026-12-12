@@ -103,15 +103,6 @@ function RasterLegendBlock({ layer }: { layer: RasterLayerMeta }) {
   );
 }
 
-interface ReportPointRow {
-  id: string;
-  code: string;
-  category: string;
-  location: string;
-  description: string;
-  status: string;
-}
-
 export function PublicPeta({ onNavigate }: { onNavigate?: (key: MenuKey) => void }) {
   const [manifest, setManifest] = useState<LosariManifest | null>(null);
   const [zonaWisataGeo, setZonaWisataGeo] = useState<GeoJSON.FeatureCollection | null>(null);
@@ -119,10 +110,9 @@ export function PublicPeta({ onNavigate }: { onNavigate?: (key: MenuKey) => void
   const [suitGrid, setSuitGrid] = useState<PortSuitabilityGridData | null>(null);
   const [soundings, setSoundings] = useState<SoundingTuple[]>([]);
   const [atraksiList, setAtraksiList] = useState<AtraksiItem[]>([]);
-  const [reportRows, setReportRows] = useState<ReportPointRow[]>([]);
   const [error, setError] = useState<string | null>(null);
 
-  const [basemap, setBasemap] = useState<LosariBasemap>("satelit");
+  const [basemap, setBasemap] = useState<LosariBasemap>("standard");
   const [layerState, setLayerState] = useState<UnifiedMapLayerState>(() =>
     loadStoredLayerState("peta"),
   );
@@ -212,23 +202,6 @@ export function PublicPeta({ onNavigate }: { onNavigate?: (key: MenuKey) => void
       active = false;
     };
   }, [layerState.showZonaMitigasi, zonaMitigasiGeo]);
-
-  // Lazy-load Titik Laporan saat dinyalakan
-  useEffect(() => {
-    if (!layerState.showTitikMitigasi || reportRows.length > 0) return;
-    let active = true;
-    fetch("/api/reports", { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((resp) => {
-        if (active && Array.isArray(resp?.items)) {
-          setReportRows(resp.items as ReportPointRow[]);
-        }
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, [layerState.showTitikMitigasi, reportRows.length]);
 
   // Lazy-load Grid Kesesuaian Pelabuhan & soundings saat toggle Kesesuaian ON
   useEffect(() => {
@@ -398,28 +371,25 @@ export function PublicPeta({ onNavigate }: { onNavigate?: (key: MenuKey) => void
       }
     }
     if (layerState.showTitikMitigasi) {
-      const seenLoc = new Map<string, number>();
-      for (const r of reportRows) {
-        const base = LOKASI_LOSARI_COORDS[r.location];
-        if (!base) continue;
-        const cnt = seenLoc.get(r.location) ?? 0;
-        seenLoc.set(r.location, cnt + 1);
+      // Tampilkan titik referensi pantau pesisir terverifikasi (laporan warga pribadi hanya dapat dilihat di halaman Admin)
+      for (const [locName, coords] of Object.entries(LOKASI_LOSARI_COORDS)) {
         out.push({
-          id: `rep-${r.id}`,
-          lat: base[0] + cnt * 0.0005,
-          lon: base[1] + cnt * 0.0005,
-          title: `${r.category} (${r.code})`,
-          category: `Laporan Warga · ${r.status.toUpperCase()}`,
-          description: r.description,
-          color: r.status === "selesai" ? "#1e9c80" : r.status === "diproses" ? "#d97706" : "#dc2626",
+          id: `ref-mit-${locName}`,
+          lat: coords[0],
+          lon: coords[1],
+          title: locName,
+          category: "Titik Referensi Pantau Pesisir",
+          description:
+            "Titik referensi lokasi pemantauan kebencanaan pesisir Kawasan Pantai Losari (laporan warga ditinjau di halaman Admin).",
+          color: "#d97706",
           glyph: "shield",
-          extra: `Lokasi: ${r.location}`,
-          dataStatus: "asli",
+          extra: "Kawasan Pantai Losari · Referensi Mitigasi",
+          dataStatus: "olahan",
         });
       }
     }
     return out;
-  }, [layerState.showTitikWisata, atraksiList, layerState.showTitikMitigasi, reportRows]);
+  }, [layerState.showTitikWisata, atraksiList, layerState.showTitikMitigasi]);
 
   const portClickResult = useMemo<PortClickQueryResult | null>(() => {
     if (!layerState.showPortSuitability || !clickedCoord) return null;

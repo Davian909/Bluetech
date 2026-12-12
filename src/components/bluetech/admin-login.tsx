@@ -1,7 +1,8 @@
 "use client";
 
 /* Tombol masuk Admin pada antarmuka publik (kanan atas header) + pop-up login.
-   Verifikasi kredensial dilakukan di server (/api/admin/login) terhadap .env. */
+   Verifikasi kredensial dilakukan di server (/api/auth/login) menggunakan hash scrypt
+   dan cookie sesi HttpOnly bertanda tangan HMAC-SHA256. */
 
 import { useState } from "react";
 import { Eye, EyeOff, LockKeyhole, TriangleAlert } from "lucide-react";
@@ -42,7 +43,7 @@ export function AdminLogin({ onSuccess }: AdminLoginProps) {
     setPesanError(null);
 
     try {
-      const res = await fetch("/api/admin/login", {
+      const res = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username: pengguna.trim(), password: sandi }),

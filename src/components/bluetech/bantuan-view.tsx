@@ -10,7 +10,7 @@ import { Card, PageHeader } from "./page-ui";
 const FAQ_ADMIN = [
   {
     q: "Bagaimana sinkronisasi antara halaman Admin dan Publik bekerja?",
-    a: "Setiap perubahan (tambah, ubah, toggle tampil, atau hapus) pada Manajemen Data, Zona & Atraksi Wisata, Mitigasi & Laporan Warga, serta Kelola Edukasi langsung disimpan ke database SQLite (db/custom.db) melalui REST API (/api/...). Saat pengunjung membuka antarmuka publik, data terbaru langsung dimuat otomatis.",
+    a: "Setiap perubahan (tambah, ubah, toggle tampil, atau hapus) pada Manajemen Data, Zona & Atraksi Wisata, Mitigasi & Laporan Warga, serta Kelola Edukasi langsung disimpan ke database (PostgreSQL Neon di Vercel atau SQLite lokal) melalui REST API (/api/...). Laporan yang dikirim warga dari halaman publik langsung masuk ke halaman Admin untuk ditinjau.",
   },
   {
     q: "Bagaimana cara menambah titik atraksi wisata baru di Kawasan Pantai Losari?",
@@ -26,7 +26,7 @@ const FAQ_ADMIN = [
   },
   {
     q: "Di mana kredensial login Admin disimpan?",
-    a: "Nama pengguna dan kata sandi Admin diatur melalui variabel ADMIN_USERNAME dan ADMIN_PASSWORD pada file .env di folder utama proyek dan diperiksa di sisi server (/api/admin/login), bukan di kode browser.",
+    a: "Nama pengguna, hash sandi scrypt, dan kunci sesi Admin diatur melalui variabel lingkungan ADMIN_USERNAME, ADMIN_PASSWORD_HASH, dan AUTH_SECRET (.env lokal atau Vercel Environment Variables) dan diperiksa di sisi server (/api/auth/login), bukan di kode browser.",
   },
 ];
 
@@ -107,7 +107,7 @@ export function BantuanView() {
           </div>
           <div className="rounded-xl bg-secondary/50 p-3.5 text-[12.5px]">
             <p className="font-bold text-foreground">Database &amp; ORM</p>
-            <p className="mt-1 text-muted-foreground">SQLite (db/custom.db) + Prisma ORM (6 tabel aktif).</p>
+            <p className="mt-1 text-muted-foreground">PostgreSQL (Neon di Vercel) / SQLite lokal + Prisma ORM.</p>
           </div>
           <div className="rounded-xl bg-secondary/50 p-3.5 text-[12.5px]">
             <p className="font-bold text-foreground">Wilayah Studi</p>

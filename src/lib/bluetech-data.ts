@@ -5,8 +5,8 @@
 /** Peran pengguna Bluetech: masyarakat umum atau admin/pengelola sistem. */
 export type Role = "masyarakat" | "admin";
 
-/* Autentikasi Admin diverifikasi di server (/api/admin/login) memakai variabel
-   lingkungan ADMIN_USERNAME & ADMIN_PASSWORD pada file .env. */
+/* Autentikasi Admin diverifikasi di server (/api/auth/login & /api/auth/session)
+   memakai variabel lingkungan ADMIN_USERNAME, ADMIN_PASSWORD_HASH, dan AUTH_SECRET. */
 
 export type AdminMenuKey =
   | "dashboard"

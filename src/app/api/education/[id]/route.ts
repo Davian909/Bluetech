@@ -44,9 +44,9 @@ export async function PATCH(
         updatedAt: r.updatedAt,
       },
     });
-  } catch (err) {
+  } catch {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Gagal memperbarui materi edukasi." },
+      { error: "Gagal memperbarui materi edukasi." },
       { status: 500 },
     );
   }
@@ -63,9 +63,9 @@ export async function DELETE(
     const { id } = await context.params;
     await db.educationContent.delete({ where: { id } });
     return NextResponse.json({ ok: true });
-  } catch (err) {
+  } catch {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Gagal menghapus materi edukasi." },
+      { error: "Gagal menghapus materi edukasi." },
       { status: 500 },
     );
   }

@@ -1,10 +1,15 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { ensureSeeded } from "@/lib/db-seed";
+import { requireAdmin } from "@/lib/admin-auth";
 
 export const runtime = "nodejs";
 
-export async function GET() {
+/** Ringkasan Dashboard Admin — wajib sesi Admin (mengandung laporan warga & metrik internal). */
+export async function GET(req: NextRequest) {
+  const denied = requireAdmin(req);
+  if (denied) return denied;
+
   try {
     await ensureSeeded();
     const [
@@ -46,18 +51,21 @@ export async function GET() {
           : 0,
     };
 
-    return NextResponse.json({
-      datasets: { total: datasetTotal, visiblePublic: datasetPublic, needCheck: datasetNeedCheck },
-      attractions: { total: attractionTotal, active: attractionActive },
-      reports: reportCounts,
-      recentReports: reports.slice(0, 6),
-      education: { total: educationTotal, published: educationPublished },
-      actions: actionCounts,
-    });
-  } catch (err) {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Gagal memuat ringkasan dashboard." },
-      { status: 500 },
+      {
+        datasets: { total: datasetTotal, visiblePublic: datasetPublic, needCheck: datasetNeedCheck },
+        attractions: { total: attractionTotal, active: attractionActive },
+        reports: reportCounts,
+        recentReports: reports.slice(0, 6),
+        education: { total: educationTotal, published: educationPublished },
+        actions: actionCounts,
+      },
+      { headers: { "Cache-Control": "no-store" } },
+    );
+  } catch {
+    return NextResponse.json(
+      { error: "Gagal memuat ringkasan dashboard." },
+      { status: 500, headers: { "Cache-Control": "no-store" } },
     );
   }
 }

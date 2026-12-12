@@ -5,17 +5,21 @@ import { requireAdmin } from "@/lib/admin-auth";
 
 export const runtime = "nodejs";
 
-export async function GET() {
+/** Pengaturan sistem khusus Admin (mengandung profil pengelola). */
+export async function GET(req: NextRequest) {
+  const denied = requireAdmin(req);
+  if (denied) return denied;
+
   try {
     await ensureSeeded();
     const rows = await db.appSetting.findMany();
     const settings: Record<string, string> = {};
     for (const r of rows) settings[r.key] = r.value;
-    return NextResponse.json({ settings });
-  } catch (err) {
+    return NextResponse.json({ settings }, { headers: { "Cache-Control": "no-store" } });
+  } catch {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Gagal memuat pengaturan." },
-      { status: 500 },
+      { error: "Gagal memuat pengaturan." },
+      { status: 500, headers: { "Cache-Control": "no-store" } },
     );
   }
 }
@@ -33,22 +37,22 @@ export async function PUT(req: NextRequest) {
     }
 
     for (const [key, val] of Object.entries(entries)) {
-      if (typeof key !== "string" || !key.trim()) continue;
+      if (typeof key !== "string" || !key.trim() || key.length > 64) continue;
       await db.appSetting.upsert({
         where: { key: key.trim() },
-        update: { value: String(val ?? "") },
-        create: { key: key.trim(), value: String(val ?? "") },
+        update: { value: String(val ?? "").slice(0, 500) },
+        create: { key: key.trim(), value: String(val ?? "").slice(0, 500) },
       });
     }
 
     const rows = await db.appSetting.findMany();
     const settings: Record<string, string> = {};
     for (const r of rows) settings[r.key] = r.value;
-    return NextResponse.json({ settings });
-  } catch (err) {
+    return NextResponse.json({ settings }, { headers: { "Cache-Control": "no-store" } });
+  } catch {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Gagal menyimpan pengaturan." },
-      { status: 500 },
+      { error: "Gagal menyimpan pengaturan." },
+      { status: 500, headers: { "Cache-Control": "no-store" } },
     );
   }
 }

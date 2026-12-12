@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { ensureSeeded } from "@/lib/db-seed";
-import { requireAdmin } from "@/lib/admin-auth";
+import { isAdminRequest, requireAdmin } from "@/lib/admin-auth";
 
 export const runtime = "nodejs";
 
@@ -26,8 +26,14 @@ function slugify(text: string): string {
 
 export async function GET(req: NextRequest) {
   try {
-    await ensureSeeded();
     const includeDraft = req.nextUrl.searchParams.get("all") === "1";
+    if (includeDraft && !isAdminRequest(req)) {
+      return NextResponse.json(
+        { error: "Akses draf materi edukasi hanya untuk Admin." },
+        { status: 401, headers: { "Cache-Control": "no-store" } },
+      );
+    }
+    await ensureSeeded();
     const rows = await db.educationContent.findMany({
       where: includeDraft ? undefined : { published: true },
       orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
@@ -45,9 +51,9 @@ export async function GET(req: NextRequest) {
       updatedAt: r.updatedAt,
     }));
     return NextResponse.json({ items });
-  } catch (err) {
+  } catch {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Gagal memuat materi edukasi." },
+      { error: "Gagal memuat materi edukasi." },
       { status: 500 },
     );
   }
@@ -110,9 +116,9 @@ export async function POST(req: NextRequest) {
       },
       { status: 201 },
     );
-  } catch (err) {
+  } catch {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Gagal menambah materi edukasi." },
+      { error: "Gagal menambah materi edukasi." },
       { status: 500 },
     );
   }

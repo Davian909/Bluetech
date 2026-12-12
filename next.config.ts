@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   typescript: {
+    // Catatan Tahap 6: 0 error di src/ (hanya 2 error lama pada examples/websocket/ yang tidak dipakai aplikasi).
+    // Nilai ini dipertahankan agar build produksi tidak terhenti oleh folder contoh; cek rutin lewat `npx tsc --noEmit`.
     ignoreBuildErrors: true,
   },
   reactStrictMode: false,
@@ -11,6 +13,44 @@ const nextConfig: NextConfig = {
       "./public/data/manifest.json",
       "./public/data/batimetri/bathy_summary.json",
     ],
+  },
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          {
+            key: "Permissions-Policy",
+            value: "camera=(), microphone=(), geolocation=(self)",
+          },
+        ],
+      },
+      {
+        source: "/data/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=3600, stale-while-revalidate=86400",
+          },
+        ],
+      },
+      {
+        source: "/images/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=86400, stale-while-revalidate=604800",
+          },
+        ],
+      },
+      {
+        source: "/api/:path*",
+        headers: [{ key: "Cache-Control", value: "no-store" }],
+      },
+    ];
   },
   experimental: {
     webpackMemoryOptimizations: true,

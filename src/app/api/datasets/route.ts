@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { ensureSeeded } from "@/lib/db-seed";
-import { requireAdmin } from "@/lib/admin-auth";
+import { isAdminRequest, requireAdmin } from "@/lib/admin-auth";
 
 export const runtime = "nodejs";
 
@@ -18,15 +18,16 @@ function slugify(text: string): string {
 export async function GET(req: NextRequest) {
   try {
     await ensureSeeded();
-    const onlyPublic = req.nextUrl.searchParams.get("public") === "1";
+    const isAdmin = isAdminRequest(req);
+    const onlyPublic = !isAdmin || req.nextUrl.searchParams.get("public") === "1";
     const items = await db.spatialDataset.findMany({
       where: onlyPublic ? { visiblePublic: true } : undefined,
       orderBy: [{ dataType: "asc" }, { createdAt: "asc" }],
     });
     return NextResponse.json({ items });
-  } catch (err) {
+  } catch {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Gagal memuat katalog dataset." },
+      { error: "Gagal memuat katalog dataset." },
       { status: 500 },
     );
   }
@@ -39,7 +40,7 @@ export async function POST(req: NextRequest) {
   try {
     await ensureSeeded();
     const body = await req.json();
-    const name = String(body?.name ?? "").trim();
+    const name = String(body?.name ?? "").trim().slice(0, 140);
     if (!name) {
       return NextResponse.json({ error: "Nama dataset wajib diisi." }, { status: 400 });
     }
@@ -52,25 +53,25 @@ export async function POST(req: NextRequest) {
       data: {
         slug,
         name,
-        category: String(body?.category ?? "Kebencanaan").trim(),
-        dataType: String(body?.dataType ?? "Raster").trim(),
-        format: String(body?.format ?? "GeoTIFF").trim(),
-        source: String(body?.source ?? "inaRISK / BIG / OSM / BMKG").trim(),
-        crs: String(body?.crs ?? "EPSG:4326 (WGS 84)").trim(),
-        coverage: String(body?.coverage ?? "Kawasan Pantai Losari").trim(),
-        fileSize: String(body?.fileSize ?? "—").trim(),
-        description: String(body?.description ?? "").trim(),
-        note: body?.note ? String(body.note).trim() : null,
-        publicUrl: body?.publicUrl ? String(body.publicUrl).trim() : null,
-        validationStatus: String(body?.validationStatus ?? "Menunggu").trim(),
+        category: String(body?.category ?? "Kebencanaan").trim().slice(0, 80),
+        dataType: String(body?.dataType ?? "Raster").trim().slice(0, 40),
+        format: String(body?.format ?? "GeoTIFF").trim().slice(0, 40),
+        source: String(body?.source ?? "inaRISK / BIG / OSM / BMKG").trim().slice(0, 140),
+        crs: String(body?.crs ?? "EPSG:4326 (WGS 84)").trim().slice(0, 60),
+        coverage: String(body?.coverage ?? "Kawasan Pantai Losari").trim().slice(0, 120),
+        fileSize: String(body?.fileSize ?? "—").trim().slice(0, 40),
+        description: String(body?.description ?? "").trim().slice(0, 1000),
+        note: body?.note ? String(body.note).trim().slice(0, 500) : null,
+        publicUrl: body?.publicUrl ? String(body.publicUrl).trim().slice(0, 260) : null,
+        validationStatus: String(body?.validationStatus ?? "Menunggu").trim().slice(0, 40),
         visiblePublic: body?.visiblePublic !== false,
         defaultOn: Boolean(body?.defaultOn),
       },
     });
     return NextResponse.json({ item }, { status: 201 });
-  } catch (err) {
+  } catch {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Gagal menambah dataset baru." },
+      { error: "Gagal menambah dataset baru." },
       { status: 500 },
     );
   }

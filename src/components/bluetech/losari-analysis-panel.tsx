@@ -114,7 +114,12 @@ export function LosariAnalysisPanel({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ configId: mode, kedalamanMin, nIter: 2000 }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 401) {
+        throw new Error(
+          "Simulasi Monte Carlo di server (/api/mcda) memerlukan login Admin. Ringkasan skor indikator batimetri di atas tetap dapat dilihat secara terbuka.",
+        );
+      }
       if (!res.ok) throw new Error(data?.error || `HTTP ${res.status}`);
       setMcdaResult(data as McdaSensitivityResult);
     } catch (e) {

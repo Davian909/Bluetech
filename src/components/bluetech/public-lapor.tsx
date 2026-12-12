@@ -1,10 +1,11 @@
 "use client";
 
-/* Panel LAPOR MASYARAKAT — tersinkronisasi penuh dengan database SQLite (/api/reports).
-   Laporan yang dikirim warga langsung tersimpan di backend dan tampil di halaman Admin;
-   pembaruan status & catatan tindak lanjut petugas dari Admin langsung muncul di sini. */
+/* Panel LAPOR MASYARAKAT — mengirim laporan warga ke database (POST /api/reports)
+   agar langsung masuk ke halaman Admin untuk ditinjau & ditindaklanjuti.
+   Demi privasi pelapor, daftar laporan warga lain TIDAK ditampilkan ke publik
+   (hanya tanda terima laporan yang dikirim pada sesi peramban ini). */
 
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import {
   CheckCircle2,
   Clock,
@@ -12,9 +13,9 @@ import {
   Loader2,
   MapPin,
   Megaphone,
-  MessageSquareText,
   Paperclip,
   Send,
+  ShieldCheck,
 } from "lucide-react";
 import type { LaporStatus } from "@/lib/bluetech-data";
 import { JENIS_LAPOR_PUBLIK } from "@/lib/bluetech-data";
@@ -23,21 +24,17 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 
-interface LaporanWarga {
+interface TandaTerimaLaporan {
   id: string;
   code: string;
-  reporterName: string;
   category: string;
   location: string;
-  description: string;
-  photoName: string | null;
   status: LaporStatus;
-  adminNote: string | null;
   createdAt: string;
 }
 
 const STATUS_CFG: Record<LaporStatus, { label: string; cls: string; icon: React.ElementType }> = {
-  diterima: { label: "Diterima", cls: "bg-ocean-500/12 text-ocean-600 dark:text-ocean-200", icon: FileText },
+  diterima: { label: "Diterima (Tinjauan Admin)", cls: "bg-ocean-500/12 text-ocean-600 dark:text-ocean-200", icon: FileText },
   diproses: { label: "Diproses", cls: "bg-warning/12 text-warning", icon: Loader2 },
   selesai: { label: "Selesai", cls: "bg-reef-500/12 text-reef-600 dark:text-reef-200", icon: CheckCircle2 },
 };
@@ -69,36 +66,20 @@ function formatWaktu(iso: string): string {
 
 export function PublicLapor() {
   const { toast } = useToast();
-  const [laporan, setLaporan] = useState<LaporanWarga[]>([]);
-  const [memuat, setMemuat] = useState(true);
+  const [riwayatSesi, setRiwayatSesi] = useState<TandaTerimaLaporan[]>([]);
   const [nama, setNama] = useState("");
   const [jenis, setJenis] = useState(JENIS_LAPOR_PUBLIK[0]);
   const [lokasi, setLokasi] = useState(LOKASI_LOSARI[0]);
   const [deskripsi, setDeskripsi] = useState("");
   const [fotoNama, setFotoNama] = useState<string | null>(null);
+  const [website, setWebsite] = useState(""); // Honeypot anti-spam tersembunyi
   const [mengirim, setMengirim] = useState(false);
 
-  const muatLaporan = useCallback(async () => {
-    try {
-      const res = await fetch("/api/reports", { cache: "no-store" });
-      if (res.ok) {
-        const data = await res.json();
-        if (Array.isArray(data?.items)) setLaporan(data.items);
-      }
-    } finally {
-      setMemuat(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    muatLaporan();
-  }, [muatLaporan]);
-
   const submit = async () => {
-    if (!nama.trim() || !deskripsi.trim()) {
+    if (nama.trim().length < 2 || deskripsi.trim().length < 10) {
       toast({
         title: "Formulir belum lengkap",
-        description: "Mohon isi nama Anda dan uraian kondisi pesisir yang ditemukan.",
+        description: "Mohon isi nama pelapor (min. 2 karakter) dan uraian kondisi (min. 10 karakter).",
       });
       return;
     }
@@ -113,6 +94,7 @@ export function PublicLapor() {
           location: lokasi,
           description: deskripsi.trim(),
           photoName: fotoNama,
+          website,
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -124,14 +106,15 @@ export function PublicLapor() {
         return;
       }
       if (data?.item) {
-        setLaporan((prev) => [data.item, ...prev]);
+        setRiwayatSesi((prev) => [data.item as TandaTerimaLaporan, ...prev]);
       }
       setNama("");
       setDeskripsi("");
       setFotoNama(null);
+      setWebsite("");
       toast({
         title: "Laporan tersimpan",
-        description: `Nomor laporan ${data?.item?.code ?? ""} berhasil masuk ke sistem dan siap ditinjau Admin.`,
+        description: `Nomor laporan ${data?.item?.code ?? ""} berhasil masuk ke antrean tinjauan Admin.`,
       });
     } catch {
       toast({
@@ -144,21 +127,40 @@ export function PublicLapor() {
   };
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[1fr_1.1fr]">
-      {/* Formulir */}
+    <div className="grid gap-5 lg:grid-cols-[1fr_1.05fr]">
+      {/* Formulir pengiriman laporan publik */}
       <div className="pub-card rounded-2xl p-5 md:p-6">
         <h3 className="flex items-center gap-2 text-[15.5px] font-bold text-foreground">
           <Megaphone className="size-4.5 text-reef-500" />
           Formulir Laporan Warga
         </h3>
+        <p className="mt-1 text-[12px] leading-relaxed text-muted-foreground">
+          Laporan yang dikirim langsung tersimpan di sistem dan diteruskan ke halaman <b>Admin</b>{" "}
+          untuk diverifikasi serta ditindaklanjuti.
+        </p>
 
         <div className="mt-4 flex flex-col gap-4">
+          {/* Honeypot tersembunyi untuk menyaring bot otomatis */}
+          <div aria-hidden="true" className="pointer-events-none fixed -left-[9999px] opacity-0">
+            <label htmlFor="lapor-website">Situs Web</label>
+            <input
+              id="lapor-website"
+              name="website"
+              type="text"
+              tabIndex={-1}
+              autoComplete="off"
+              value={website}
+              onChange={(e) => setWebsite(e.target.value)}
+            />
+          </div>
+
           <label className="flex flex-col gap-1.5">
             <span className="text-[13px] font-semibold text-foreground">Nama Pelapor</span>
             <input
               value={nama}
               onChange={(e) => setNama(e.target.value)}
-              placeholder="Contoh: Pak Rudi (warga Losari)"
+              maxLength={80}
+              placeholder="Contoh: Rudi (warga sekitar Losari)"
               className="pub-input h-11 rounded-xl px-3.5 text-[13.5px] outline-none"
             />
           </label>
@@ -201,9 +203,13 @@ export function PublicLapor() {
               value={deskripsi}
               onChange={(e) => setDeskripsi(e.target.value)}
               rows={4}
+              maxLength={1500}
               placeholder="Jelaskan kondisi yang ditemui di lapangan (ketinggian air, lokasi spesifik, perkiraan waktu kejadian)..."
               className="pub-input rounded-xl px-3.5 py-3 text-[13.5px] outline-none"
             />
+            <span className="text-right text-[11px] text-muted-foreground">
+              {deskripsi.length} / 1.500 karakter
+            </span>
           </label>
 
           <div className="rounded-xl border border-dashed border-reef-500/40 bg-reef-500/5 p-3.5">
@@ -216,7 +222,7 @@ export function PublicLapor() {
                   {fotoNama ?? "Lampirkan nama foto lapangan (opsional)"}
                 </span>
                 <span className="block text-[11.5px] text-muted-foreground">
-                  Dokumentasi membantu petugas menilai kondisi lebih cepat.
+                  Hanya mencatat nama berkas sebagai referensi petugas (tidak mengunggah file pribadi).
                 </span>
               </span>
               <input
@@ -240,54 +246,54 @@ export function PublicLapor() {
         </div>
       </div>
 
-      {/* Daftar laporan tersinkronisasi dari database */}
-      <div className="pub-card rounded-2xl p-5 md:p-6">
+      {/* Tanda terima sesi & perlindungan privasi pelapor */}
+      <div className="pub-card flex flex-col gap-4 rounded-2xl p-5 md:p-6">
         <div className="flex items-center justify-between gap-3">
           <h3 className="flex items-center gap-2 text-[15.5px] font-bold text-foreground">
             <FileText className="size-4.5 text-ocean-500" />
-            Daftar Laporan Warga
+            Tanda Terima Laporan Anda (Sesi Ini)
           </h3>
           <span className="rounded-full bg-secondary px-2.5 py-1 text-[11.5px] font-semibold text-muted-foreground">
-            {laporan.length} laporan
+            {riwayatSesi.length} terkirim
           </span>
         </div>
 
-        {memuat ? (
-          <p className="py-10 text-center text-[13px] text-muted-foreground">
-            Memuat daftar laporan warga...
+        <div className="flex items-start gap-2.5 rounded-xl border border-ocean-500/25 bg-ocean-500/8 p-3.5 text-[12px] leading-relaxed text-foreground/85">
+          <ShieldCheck className="mt-0.5 size-4.5 shrink-0 text-ocean-600 dark:text-ocean-300" />
+          <p>
+            <b>Perlindungan privasi pelapor:</b> Identitas pelapor dan detail laporan warga tidak
+            ditampilkan secara terbuka ke publik. Seluruh laporan masuk tersimpan aman dan hanya
+            dapat dilihat serta ditindaklanjuti oleh petugas pada halaman <b>Admin</b>.
           </p>
-        ) : laporan.length === 0 ? (
-          <p className="py-10 text-center text-[13px] text-muted-foreground">
-            Belum ada laporan warga yang tercatat.
-          </p>
+        </div>
+
+        {riwayatSesi.length === 0 ? (
+          <div className="flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-border/80 bg-secondary/25 px-5 py-10 text-center">
+            <p className="text-[13.5px] font-semibold text-foreground">
+              Belum ada laporan yang Anda kirim pada sesi ini
+            </p>
+            <p className="mt-1 max-w-sm text-[12px] leading-relaxed text-muted-foreground">
+              Setelah Anda menekan tombol <b>Kirim Laporan</b>, nomor tanda terima akan muncul di
+              sini dan laporan langsung masuk ke antrean tinjauan Admin.
+            </p>
+          </div>
         ) : (
-          <ul className="mt-4 flex max-h-[450px] flex-col gap-3.5 overflow-y-auto pr-1">
-            {laporan.map((l) => (
+          <ul className="flex max-h-[380px] flex-col gap-3 overflow-y-auto pr-1">
+            {riwayatSesi.map((l) => (
               <li key={l.id} className="pub-row rounded-xl p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="text-[13.5px] font-bold text-foreground">
-                    {l.category} <span className="font-normal text-muted-foreground">· {l.code}</span>
+                    {l.category} <span className="font-mono font-normal text-muted-foreground">· {l.code}</span>
                   </p>
                   <StatusLapor status={l.status} />
                 </div>
-                <p className="mt-2 text-[13px] leading-relaxed text-foreground/85">{l.description}</p>
-                {l.adminNote ? (
-                  <p className="mt-2 flex items-start gap-1.5 rounded-lg bg-reef-500/10 px-3 py-2 text-[12px] leading-relaxed text-reef-700 dark:text-reef-200">
-                    <MessageSquareText className="mt-0.5 size-3.5 shrink-0" />
-                    <span>
-                      <b>Tindak lanjut petugas:</b> {l.adminNote}
-                    </span>
-                  </p>
-                ) : null}
                 <p className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px] text-muted-foreground">
                   <span className="inline-flex items-center gap-1">
                     <MapPin className="size-3" /> {l.location}
                   </span>
-                  <span>· {l.reporterName}</span>
                   <span className="inline-flex items-center gap-1">
                     <Clock className="size-3" /> {formatWaktu(l.createdAt)}
                   </span>
-                  {l.photoName ? <span>· Foto: {l.photoName}</span> : null}
                 </p>
               </li>
             ))}
