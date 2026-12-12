@@ -39,6 +39,10 @@ const PublicMitigasi = dynamic(() => import("./public-mitigasi").then((m) => m.P
 const PublicEdukasi = dynamic(() => import("./public-edukasi").then((m) => m.PublicEdukasi), {
   loading: ViewLoading,
 });
+const PublicSumberData = dynamic(
+  () => import("./public-sumber-data").then((m) => m.PublicSumberData),
+  { loading: ViewLoading },
+);
 
 const DashboardView = dynamic(() => import("./dashboard-view").then((m) => m.DashboardView), {
   loading: ViewLoading,
@@ -124,12 +128,14 @@ export function AppShell() {
         {view === "pub-pariwisata" && <PublicPariwisata onNavigate={navigate} />}
         {view === "pub-mitigasi" && <PublicMitigasi />}
         {view === "pub-edukasi" && <PublicEdukasi />}
+        {view === "pub-sumber-data" && <PublicSumberData />}
         {view !== "pub-beranda" &&
           view !== "pub-peta" &&
           view !== "pub-pelabuhan" &&
           view !== "pub-pariwisata" &&
           view !== "pub-mitigasi" &&
-          view !== "pub-edukasi" && <PublicBeranda onNavigate={navigate} />}
+          view !== "pub-edukasi" &&
+          view !== "pub-sumber-data" && <PublicBeranda onNavigate={navigate} />}
       </PublicShell>
     );
   }

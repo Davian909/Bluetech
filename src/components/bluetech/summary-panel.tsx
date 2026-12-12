@@ -158,7 +158,7 @@ export function EarlyWarning({ onNavigate }: { onNavigate: (key: MenuKey) => voi
       <div className="mt-4 border-t border-cream-200 pt-3">
         <div className="flex items-center justify-between">
           <p className="text-[12.5px] font-bold text-ocean-800">Ringkasan Risiko Pesisir</p>
-          <span className="rounded-full bg-cream-200 px-2 py-0.5 text-[10px] font-bold text-[#8a6d1f]">DEMO</span>
+          <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold text-amber-800">Simulasi</span>
         </div>
         <div className="mt-2 flex flex-col gap-1.5">
           {top5.map((r, i) => (

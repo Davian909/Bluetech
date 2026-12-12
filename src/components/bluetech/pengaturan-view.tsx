@@ -23,8 +23,8 @@ export function PengaturanView() {
   const { toast } = useToast();
   const [saving, setSaving] = useState(false);
   const [nama, setNama] = useState("Pengelola Bluetech");
-  const [email, setEmail] = useState("admin@bluetech-losari.id");
-  const [instansi, setInstansi] = useState("Proyek Konsultansi — WebGIS Kawasan Pantai Losari");
+  const [email, setEmail] = useState("");
+  const [instansi, setInstansi] = useState("Kelompok 3 Prokon Mahasiswa — WebGIS Pantai Losari");
   const [wilayahStudi, setWilayahStudi] = useState("Kawasan Pantai Losari, Kota Makassar");
   const [zonaWaktu, setZonaWaktu] = useState("WITA (UTC+8)");
   const [satuanKoordinat, setSatuanKoordinat] = useState("Derajat Desimal (WGS 84)");

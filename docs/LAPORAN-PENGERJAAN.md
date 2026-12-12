@@ -89,3 +89,29 @@ Dokumen ini mencatat laporan setiap tahap pengerjaan sesuai protokol (Tahap 1 s.
 6. **Masalah, Risiko & Sisa Kerja:** Tautan *"Sumber Data, Metode & Lisensi"* di footer dan akordeon Pelabuhan saat ini mengarah ke `pub-sumber-data` yang langsung dibangun di Tahap 5.
 7. **Perlu Konfirmasi Pengguna:** Tidak ada hambatan; otomatis lanjut ke Tahap 5.
 8. **Branch & Commit:** Branch `fitur-batimetri` — commit: `Tahap 4: Bangun menu Kesesuaian Pelabuhan, Panel Layer di 4 menu, thumbnail & kartu hover destinasi`.
+
+---
+
+## LAPORAN TAHAP 5 — Transparansi Sumber Data, Anomali & Atribusi
+
+1. **Ringkasan:** Membuat registry tunggal provenance `src/lib/sumber-data.ts` (16 item dataset & indikator berlabel `asli` / `olahan` / `simulasi`), catatan anomali terstruktur `data/ANOMALI.md` (7 kode `ANM-01` s.d. `ANM-07`), serta halaman publik **Sumber Data & Metode** (`public-sumber-data.tsx`) yang terhubung dari Footer dan akordeon di *Kesesuaian Pelabuhan*. Pengenal fiktif (`admin@bluetech.id`, `admin@bluetech-losari.id`, dan 3 laporan contoh fiktif `Daeng Sila` / `Ibu Rahma` / `Andi Baso`) sudah dibersihkan, label umum "DEMO" diganti status akurat per layer, dan atribusi `© OpenStreetMap contributors`, Esri, Copernicus Sentinel-2, PT. Indonav Tech, serta daftar pustaka open-source dari `package.json` telah ditampilkan.
+2. **Checklist:**
+   - Registry tunggal `src/lib/sumber-data.ts` + badge status di panel layer, legenda, popup | Selesai | 16 entri dengan status `asli` / `olahan` / `simulasi`.
+   - Pelacak anomali `data/ANOMALI.md` (7 poin) | Selesai | Raster identik & `fasilitas_umum` disembunyikan/dipisah sampai terverifikasi.
+   - Halaman publik **Sumber Data & Metode** + versi lipat di Pelabuhan | Selesai | Dibangkitkan langsung dari `sumber-data.ts` & `kesesuaian-pelabuhan.ts`; penanggung jawab **Kelompok 3 Prokon Mahasiswa**.
+   - Atribusi & Lisensi (OSM, Sentinel-2, PT. Indonav Tech, open-source) | Selesai | Atribusi OSM tampil termasuk pada Mode Peta Laut; blok Indonavtech tetap utuh.
+   - Pembersihan pengenal fiktif & pernyataan umum "DEMO" | Selesai | Email palsu & 3 seed laporan contoh fiktif dibersihkan; laporan nyata dari publik tetap masuk ke Admin.
+3. **File:**
+   - Dibuat: `src/lib/sumber-data.ts`, `data/ANOMALI.md`, `src/components/bluetech/public-sumber-data.tsx`
+   - Diubah: `src/components/bluetech/app-shell.tsx`, `src/components/bluetech/sidebar.tsx`, `src/components/bluetech/pengaturan-view.tsx`, `src/lib/db-seed.ts`, `src/components/bluetech/welcome-banner.tsx`, `src/components/bluetech/summary-panel.tsx`, `docs/LAPORAN-PENGERJAAN.md`
+   - Dihapus: tidak ada
+4. **Keputusan & Asumsi:**
+   - `VERIFIED`: Sumber batimetri & pasang surut = **PT. Indonav Tech**; penanggung jawab = **Kelompok 3 Proyek Konsultansi (Mahasiswa)**; tile OSM publik masih dipakai dengan atribusi wajib `© OpenStreetMap contributors` (alternatif seperti CARTO/MapTiler dicatat bila trafik produksi tinggi); izin logo Indonavtech dikonfirmasi.
+   - `ASSUMPTION`: Referensi `PM 129/2016 jo. PM 40/2021` diberi catatan "verifikasi pasal dan angka terhadap naskah resmi"; kisaran GT kapal per draft diberi catatan TODO sumber lokal.
+5. **Tes:** ESLint pada seluruh file Tahap 5 dijalankan sebelum commit; pengujian runtime penuh & `tsc` dijadwalkan setelah Tahap 6 pada Tahap 7.
+6. **Masalah, Risiko & Sisa Kerja:** **BERHENTI sebelum Tahap 6 (Keamanan & Kesiapan Vercel)** sesuai protokol. Tahap 6 akan bekerja pada branch baru `perbaikan-akhir` (dibuat dari `fitur-batimetri`).
+7. **Yang Harus Disiapkan Pengguna sebelum Tahap 6:**
+   - Siapkan **kata sandi Admin BARU** (jangan pernah ditulis di chat, kode, atau file dokumentasi — nanti akan di-hash secara lokal memakai skrip interaktif `scripts/buat-hash-sandi.mjs`).
+   - Akses ke **Vercel Project Settings → Environment Variables** untuk memasang `AUTH_SECRET`, `ADMIN_USERNAME`, dan `ADMIN_PASSWORD_HASH` (beserta `DATABASE_URL` Neon yang sudah ada).
+   - Konfirmasi apakah kamu mau tetap memakai tile jalan OSM standar (cukup untuk presentasi/kuliah dengan atribusi wajib) atau ingin beralih ke penyedia tile lain (mis. CARTO Positron).
+8. **Branch & Commit:** Branch `fitur-batimetri` — commit: `Tahap 5: Tambah registry Sumber Data, ANOMALI.md, halaman Sumber Data & Metode, atribusi, dan bersihkan data fiktif`.

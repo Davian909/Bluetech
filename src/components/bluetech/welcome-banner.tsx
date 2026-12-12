@@ -137,7 +137,7 @@ export function WelcomeBanner({ wilayah }: { wilayah: string }) {
             <span className="ping-ring absolute h-full w-full rounded-full bg-reef-300" />
             <span className="relative h-1.5 w-1.5 rounded-full bg-reef-300" />
           </span>
-          Sistem Monitoring Pesisir · Live Demo
+          Sistem Monitoring Pesisir · Kawasan Pantai Losari
         </span>
         <h2 className="text-[21px] leading-tight font-extrabold text-cream-50 drop-shadow-sm sm:text-[26px]">
           Selamat Datang di{" "}

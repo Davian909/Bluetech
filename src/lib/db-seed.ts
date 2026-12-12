@@ -201,52 +201,20 @@ async function runSeedIfNeeded() {
     }
   }
 
-  // 3. Seed 3 laporan warga awal Kawasan Pantai Losari
-  const repCount = await db.citizenReport.count();
-  if (repCount === 0) {
-    const initialReports = [
-      {
-        code: "LP-0201",
-        reporterName: "Daeng Sila (pengemudi perahu)",
-        category: "Sampah Laut & Pantai",
-        location: "Pulau Lae-Lae",
-        description:
-          "Kiriman sampah plastik menumpuk di sisi timur dermaga penyeberangan setelah angin kencang semalam.",
-        photoName: null,
-        status: "selesai",
-        adminNote: "Sudah dikoordinasikan dengan petugas kebersihan pesisir dan dibersihkan.",
+  // 3. Laporan masyarakat: tidak lagi menanamkan laporan fiktif contoh — hanya menampilkan laporan asli yang dikirim dari halaman publik.
+  // Hapus 3 kode laporan contoh lama jika masih identik dengan data fiktif bawaan awal
+  await db.citizenReport.deleteMany({
+    where: {
+      code: { in: ["LP-0201", "LP-0202", "LP-0203"] },
+      reporterName: {
+        in: [
+          "Daeng Sila (pengemudi perahu)",
+          "Ibu Rahma (pedagang kuliner)",
+          "Andi Baso (warga Mariso)",
+        ],
       },
-      {
-        code: "LP-0202",
-        reporterName: "Ibu Rahma (pedagang kuliner)",
-        category: "Gelombang Ekstrem",
-        location: "Anjungan Pantai Losari",
-        description:
-          "Hempasan ombak dari arah barat cukup tinggi hingga membasahi tepi pelataran anjungan menjelang sore.",
-        photoName: "ombak-anjungan.jpg",
-        status: "diterima",
-        adminNote: null,
-      },
-      {
-        code: "LP-0203",
-        reporterName: "Andi Baso (warga Mariso)",
-        category: "Banjir Rob",
-        location: "Kawasan Mariso & Mattoangin",
-        description:
-          "Air pasang mulai naik ke saluran dekat jalan lingkungan sekitar pukul 10.30 WITA saat hujan gerimis.",
-        photoName: "genangan-mariso.jpg",
-        status: "diproses",
-        adminNote: "Tim lapangan sedang memeriksa pintu saluran pembuangan di koridor Mariso.",
-      },
-    ];
-    for (const r of initialReports) {
-      await db.citizenReport.upsert({
-        where: { code: r.code },
-        update: {},
-        create: r,
-      });
-    }
-  }
+    },
+  });
 
   // 4. Seed 6 materi edukasi mitigasi Losari
   const eduCount = await db.educationContent.count();
@@ -330,10 +298,10 @@ async function runSeedIfNeeded() {
   if (setCount === 0) {
     const defaults: Record<string, string> = {
       adminName: "Pengelola Bluetech",
-      adminEmail: "admin@bluetech-losari.id",
-      instansi: "Proyek Konsultansi — WebGIS Kawasan Pantai Losari",
+      adminEmail: "",
+      instansi: "Kelompok 3 Prokon Mahasiswa — WebGIS Kawasan Pantai Losari",
       wilayahStudi: "Kawasan Pantai Losari, Kota Makassar",
-      sumberData: "inaRISK (BNPB), BIG, OpenStreetMap (OSM), BMKG",
+      sumberData: "PT. Indonav Tech, inaRISK (BNPB), BIG, OpenStreetMap (OSM), BMKG",
       zonaWaktu: "WITA (UTC+8)",
       satuanKoordinat: "Derajat Desimal (WGS 84)",
       notifLaporanBaru: "true",

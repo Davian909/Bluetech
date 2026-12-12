@@ -174,16 +174,16 @@ export function Sidebar({ active, onNavigate, onExit }: SidebarProps) {
                   </AvatarFallback>
                 </Avatar>
                 <div className="min-w-0 flex-1 text-left group-data-[collapsible=icon]:hidden">
-                  <p className="truncate text-base font-semibold text-foreground">Admin Bluetech</p>
-                  <p className="truncate text-sm text-muted-foreground">admin@bluetech.id</p>
+                  <p className="truncate text-base font-semibold text-foreground">Pengelola Bluetech</p>
+                  <p className="truncate text-sm text-muted-foreground">Kelompok 3 Prokon</p>
                 </div>
               </DropdownMenuTrigger>
 
               <DropdownMenuContent align="start" side="top" className="astrix-theme w-56">
                 <DropdownMenuGroup>
                   <DropdownMenuLabel className="font-normal">
-                    <p className="font-medium text-foreground">Admin Bluetech</p>
-                    <p className="text-xs text-muted-foreground">admin@bluetech.id</p>
+                    <p className="font-medium text-foreground">Pengelola Bluetech</p>
+                    <p className="text-xs text-muted-foreground">Kelompok 3 Prokon Mahasiswa</p>
                   </DropdownMenuLabel>
                 </DropdownMenuGroup>
                 <DropdownMenuSeparator />
