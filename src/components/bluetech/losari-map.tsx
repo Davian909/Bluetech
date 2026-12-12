@@ -27,10 +27,12 @@ import "leaflet/dist/leaflet.css";
 import { Compass, Crosshair, Globe, Minus, Plus } from "lucide-react";
 import { LOSARI_BOUNDS, LOSARI_CENTER, LOSARI_DEFAULT_ZOOM } from "@/lib/losari-data";
 import type { BathymetryControlState } from "@/lib/batimetri-data";
+import type { UkcScenarioKey } from "@/lib/kesesuaian-pelabuhan";
 import {
   BathymetryMapLayers,
   NauticalChartBackdropLayers,
   NauticalChartChromeOverlays,
+  PortSuitabilityOverlayLayer,
 } from "./bathymetry-layers";
 
 export type LosariBasemap = "standard" | "satelit" | "nautical";
@@ -58,11 +60,15 @@ export interface LosariPointMarker {
   title: string;
   category: string;
   description: string;
+  longDescription?: string;
   color: string;
   glyph?: "museum" | "art" | "pin" | "shield";
   extra?: string | null;
   photo?: string | null;
+  thumbnail?: string | null;
   photoAlt?: string | null;
+  credit?: string | null;
+  dataStatus?: "asli" | "olahan" | "simulasi";
 }
 
 export interface LosariMapProps {
@@ -71,6 +77,7 @@ export interface LosariMapProps {
   onBasemapChange?: (b: LosariBasemap) => void;
   rasters?: LosariRasterOverlay[];
   bathymetry?: BathymetryControlState | null;
+  portSuitability?: { enabled: boolean; ukcPct: UkcScenarioKey; opacity: number } | null;
   geojson?: GeoJSON.FeatureCollection | null;
   geojsonKey?: string;
   geojsonStyle?: (feature?: GeoJSON.Feature) => L.PathOptions;
@@ -222,6 +229,7 @@ export function LosariMap({
   onBasemapChange,
   rasters = [],
   bathymetry = null,
+  portSuitability = null,
   geojson = null,
   geojsonKey = "gj",
   geojsonStyle,
@@ -337,6 +345,15 @@ export function LosariMap({
             className="losari-raster-overlay"
           />
         ))}
+
+        {/* Layer overlay Kesesuaian Pelabuhan (UKC 10/15/20%, di tumpukan fill bawah) */}
+        {portSuitability ? (
+          <PortSuitabilityOverlayLayer
+            enabled={portSuitability.enabled}
+            ukcPct={portSuitability.ukcPct}
+            opacity={portSuitability.opacity}
+          />
+        ) : null}
 
         {/* Layer Batimetri bersama (Shading DEM + Kontur 0,5 m + Single-Canvas Soundings USV) */}
         {bathymetry ? <BathymetryMapLayers state={bathymetry} /> : null}

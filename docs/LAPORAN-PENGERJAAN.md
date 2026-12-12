@@ -44,3 +44,25 @@ Dokumen ini mencatat laporan setiap tahap pengerjaan sesuai protokol (Tahap 1 s.
 6. **Masalah, Risiko & Sisa Kerja:** Proteksi sesi `/api/mcda` & migrasi penuh Monte Carlo TypeScript untuk Vercel dijadwalkan di Tahap 6; lanjut ke Tahap 3 (Kesesuaian Pelabuhan + Panel Layer Terpadu 4.3).
 7. **Perlu Konfirmasi Pengguna:** Tidak ada hal baru; berlanjut otomatis ke Tahap 3.
 8. **Branch & Commit:** Branch `fitur-batimetri` — commit: `Tahap 2: Selaraskan indikator batimetri MCDA, perbaiki kelas N Python, dan dokumentasikan relasi Kesesuaian Pelabuhan`.
+
+---
+
+## LAPORAN TAHAP 3 — Layer Batimetri Bersama, Data Kesesuaian Pelabuhan & Panel Layer Terpadu (4.3)
+
+1. **Ringkasan:** Membangun satu file konfigurasi deterministik `src/lib/kesesuaian-pelabuhan.ts` (berisi skenario UKC 10%/15%/20% beserta rujukan PM 129/2016 jo. PM 40/2021 & PIANC Report 121 (2014), 5 kelas draft terkalibrasi ke kedalaman aktual Pantai Losari 0–4,17 m LLWS, dan fungsi query klik dengan jarak sounding Excel terdekat), menjalankan skrip `scripts/prepare_port_suitability.mjs` untuk menghasilkan 3 overlay PNG (< 5 KB/file) + grid query klik 3 m (`suitability_grid.json`, 72,6 KB), serta membangun satu komponen Panel Layer Terpadu (`src/components/bluetech/map-layer-panel.tsx`) sesuai spesifikasi 4.3.
+2. **Checklist:**
+   - Konfigurasi tunggal `src/lib/kesesuaian-pelabuhan.ts` | Selesai | UKC 10/15/20%, 5 bin draft, query klik (darat/kering/luar survei/air + jarak sounding terdekat).
+   - Pra-proses data Kesesuaian Pelabuhan (`scripts/prepare_port_suitability.mjs`) | Selesai | `suitability_ukc10/15/20.png` (~4 KB) + `suitability_grid.json` (72,6 KB) + `data/processed/kesesuaian_pelabuhan_losari.json`.
+   - Komponen overlay & legenda Kesesuaian Pelabuhan (`bathymetry-layers.tsx`, `losari-map.tsx`) | Selesai | Legenda dinamis membaca config yang sama; atribusi OSM & Sentinel-2 tampil di Mode Peta Laut.
+   - Panel Layer Terpadu 4.3 (`src/components/bluetech/map-layer-panel.tsx`) | Selesai | 6 grup lipat (default hanya Kedalaman terbuka), 1 checkbox+dropdown bahaya tanpa duplikat, tombol tema cepat, slider opasitas, peringatan > 2 fill, simpan sesi, lipat di mobile.
+3. **File:**
+   - Dibuat: `src/lib/kesesuaian-pelabuhan.ts`, `scripts/prepare_port_suitability.mjs`, `public/data/batimetri/suitability_ukc10.png`, `public/data/batimetri/suitability_ukc15.png`, `public/data/batimetri/suitability_ukc20.png`, `public/data/batimetri/suitability_grid.json`, `data/processed/kesesuaian_pelabuhan_losari.json`, `src/components/bluetech/map-layer-panel.tsx`
+   - Diubah: `src/components/bluetech/bathymetry-layers.tsx`, `src/components/bluetech/losari-map.tsx`, `docs/LAPORAN-PENGERJAAN.md`
+   - Dihapus: tidak ada
+4. **Keputusan & Asumsi:**
+   - `VERIFIED`: Luas area DEM valid 8,14 Ha; kelas Perairan Cukup Dalam (draft ≥ 3,0 m) berubah dari 0,45 Ha (5,5% pada UKC 10%) → 0,32 Ha (4,0% pada UKC 15%) → 0,20 Ha (2,5% pada UKC 20%); raster Cuaca Ekstrem & Gempa Bumi disembunyikan dari dropdown bahaya publik; raster Fasilitas Umum ditempatkan khusus Admin sampai nilainya terverifikasi.
+   - `ASSUMPTION`: Kisaran GT indikatif per bin draft hanya sebagai informasi tambahan (bukan dasar klasifikasi).
+5. **Tes:** Skrip `prepare_port_suitability.mjs` berhasil (exit 0); ESLint pada 4 file TS/TSX Tahap 3 dijalankan sebelum commit; build penuh belum dijalankan.
+6. **Masalah, Risiko & Sisa Kerja:** Integrasi Panel Layer Terpadu, halaman baru Kesesuaian Pelabuhan, thumbnail & kartu hover destinasi berfoto dikerjakan pada Tahap 4.
+7. **Perlu Konfirmasi Pengguna:** Tidak ada hambatan; otomatis lanjut ke Tahap 4.
+8. **Branch & Commit:** Branch `fitur-batimetri` — commit: `Tahap 3: Tambah konfigurasi & data Kesesuaian Pelabuhan (UKC 10/15/20%) serta Panel Layer Terpadu 4.3`.

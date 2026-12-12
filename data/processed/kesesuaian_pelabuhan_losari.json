@@ -1,0 +1,130 @@
+{
+  "generatedAt": "2026-12-12T16:38:57.402Z",
+  "datum": "LLWS",
+  "datumFull": "Lowest Low Water Spring (LLWS)",
+  "disclaimer": "Kesesuaian awal berdasarkan kedalaman; bukan untuk navigasi dan bukan pengganti kajian teknis (lebar alur, gelombang, arus, sedimentasi, olah gerak kapal)",
+  "bounds": [
+    [
+      -5.141743,
+      119.40168
+    ],
+    [
+      -5.138477,
+      119.404962
+    ]
+  ],
+  "gridWidth": 122,
+  "gridHeight": 120,
+  "cellSizeM": 3,
+  "totalValidAreaHa": 8.14,
+  "scenarios": {
+    "10": {
+      "ukcPct": 10,
+      "overlayUrl": "/data/batimetri/suitability_ukc10.png",
+      "classes": [
+        {
+          "id": "kering",
+          "pixels1m": 10407,
+          "areaHa": 1.04,
+          "pct": 12.8
+        },
+        {
+          "id": "sangat_dangkal",
+          "pixels1m": 5584,
+          "areaHa": 0.56,
+          "pct": 6.8
+        },
+        {
+          "id": "dangkal",
+          "pixels1m": 14215,
+          "areaHa": 1.42,
+          "pct": 17.4
+        },
+        {
+          "id": "sedang",
+          "pixels1m": 46883,
+          "areaHa": 4.68,
+          "pct": 57.5
+        },
+        {
+          "id": "cukup_dalam",
+          "pixels1m": 4479,
+          "areaHa": 0.45,
+          "pct": 5.5
+        }
+      ]
+    },
+    "15": {
+      "ukcPct": 15,
+      "overlayUrl": "/data/batimetri/suitability_ukc15.png",
+      "classes": [
+        {
+          "id": "kering",
+          "pixels1m": 10407,
+          "areaHa": 1.04,
+          "pct": 12.8
+        },
+        {
+          "id": "sangat_dangkal",
+          "pixels1m": 5870,
+          "areaHa": 0.59,
+          "pct": 7.2
+        },
+        {
+          "id": "dangkal",
+          "pixels1m": 18726,
+          "areaHa": 1.87,
+          "pct": 23
+        },
+        {
+          "id": "sedang",
+          "pixels1m": 43337,
+          "areaHa": 4.33,
+          "pct": 53.1
+        },
+        {
+          "id": "cukup_dalam",
+          "pixels1m": 3228,
+          "areaHa": 0.32,
+          "pct": 4
+        }
+      ]
+    },
+    "20": {
+      "ukcPct": 20,
+      "overlayUrl": "/data/batimetri/suitability_ukc20.png",
+      "classes": [
+        {
+          "id": "kering",
+          "pixels1m": 10407,
+          "areaHa": 1.04,
+          "pct": 12.8
+        },
+        {
+          "id": "sangat_dangkal",
+          "pixels1m": 6111,
+          "areaHa": 0.61,
+          "pct": 7.5
+        },
+        {
+          "id": "dangkal",
+          "pixels1m": 24051,
+          "areaHa": 2.4,
+          "pct": 29.5
+        },
+        {
+          "id": "sedang",
+          "pixels1m": 38947,
+          "areaHa": 3.89,
+          "pct": 47.7
+        },
+        {
+          "id": "cukup_dalam",
+          "pixels1m": 2052,
+          "areaHa": 0.2,
+          "pct": 2.5
+        }
+      ]
+    }
+  }
+}

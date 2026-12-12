@@ -41,6 +41,14 @@ import {
   type SoundingsLodData,
   type SoundingTuple,
 } from "@/lib/batimetri-data";
+import {
+  classDepthRangeLabel,
+  fetchPortSuitabilityData,
+  PORT_CHART_DATUM,
+  PORT_SUITABILITY_CLASSES,
+  type PortSuitabilityGridData,
+  type UkcScenarioKey,
+} from "@/lib/kesesuaian-pelabuhan";
 import { Slider } from "@/components/ui/slider";
 import { cn } from "@/lib/utils";
 
@@ -565,24 +573,123 @@ export function NauticalChartChromeOverlays({
         </div>
       </div>
 
-      {/* Catatan bawah khas peta laut */}
+      {/* Catatan bawah khas peta laut + atribusi wajib OSM & Sentinel-2 */}
       <div className="pointer-events-none absolute bottom-3 left-1/2 z-[650] hidden -translate-x-1/2 rounded-full border border-cream-300 bg-white/92 px-3 py-1 text-[10.5px] font-medium whitespace-nowrap text-ocean-800 shadow-xs md:block dark:border-border dark:bg-ocean-900/92 dark:text-ocean-100">
         Angka di laut = kedalaman (m) – klik angka untuk detail koordinat · Datum LLWS
+      </div>
+      <div className="pointer-events-auto absolute right-3 bottom-1 z-[655] rounded bg-white/88 px-1.5 py-0.5 text-[9.5px] text-ocean-800/85 shadow-xs dark:bg-ocean-900/88 dark:text-ocean-200">
+        <a
+          href="https://www.openstreetmap.org/copyright"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline hover:text-primary"
+        >
+          © OpenStreetMap contributors
+        </a>{" "}
+        · Sentinel-2 / Copernicus · PT. Indonav Tech
       </div>
     </>
   );
 }
 
-/* ---------------- 5. Blok Legenda Batimetri (Siap Digabung ke Legenda Zona) ---------------- */
+/* ---------------- 5. Overlay & Legenda Kesesuaian Pelabuhan (Shared) ---------------- */
+
+export function PortSuitabilityOverlayLayer({
+  enabled,
+  ukcPct,
+  opacity,
+}: {
+  enabled: boolean;
+  ukcPct: UkcScenarioKey;
+  opacity: number;
+}) {
+  const [grid, setGrid] = useState<PortSuitabilityGridData | null>(null);
+
+  useEffect(() => {
+    if (!enabled) return;
+    let active = true;
+    fetchPortSuitabilityData()
+      .then((g) => {
+        if (active) setGrid(g);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [enabled]);
+
+  if (!enabled || !grid) return null;
+  const sc = grid.scenarios[String(ukcPct) as "10" | "15" | "20"];
+  if (!sc) return null;
+
+  return (
+    <ImageOverlay
+      key={`port-suit-${ukcPct}`}
+      url={sc.overlayUrl}
+      bounds={grid.bounds}
+      opacity={opacity}
+      zIndex={265}
+    />
+  );
+}
+
+export function PortSuitabilityLegendSection({
+  ukcPct,
+  compact = false,
+  dividerTop = false,
+}: {
+  ukcPct: UkcScenarioKey;
+  compact?: boolean;
+  dividerTop?: boolean;
+}) {
+  return (
+    <div className={cn(dividerTop && "mt-2 border-t border-border/70 pt-2")}>
+      <div className="flex items-center justify-between gap-1.5">
+        <p className="text-[10px] font-bold tracking-wide text-muted-foreground uppercase">
+          Kesesuaian Pelabuhan (UKC {ukcPct}% · {PORT_CHART_DATUM})
+        </p>
+        <span className="rounded-full border border-ocean-500/30 bg-ocean-500/12 px-1.5 py-0.5 text-[9px] font-semibold text-ocean-700 dark:text-ocean-200">
+          Olahan
+        </span>
+      </div>
+      <div className={cn("mt-1.5 flex flex-col", compact ? "gap-1 text-[10.5px]" : "gap-1.5 text-[11px]")}>
+        {PORT_SUITABILITY_CLASSES.map((cls) => (
+          <span key={cls.id} className="flex items-center justify-between gap-2 text-foreground">
+            <span className="flex items-center gap-1.5">
+              <span
+                className="h-2.5 w-3.5 shrink-0 rounded-[3px] border border-black/15"
+                style={{ backgroundColor: cls.color }}
+              />
+              <span className="leading-tight">{cls.shortCategory}</span>
+            </span>
+            <span className="font-mono text-[9.5px] text-muted-foreground">
+              {classDepthRangeLabel(cls, ukcPct)}
+            </span>
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- 6. Blok Legenda Batimetri (Siap Digabung ke Legenda Zona) ---------------- */
 
 export function BathymetryLegendSection({
   compact = false,
   dividerTop = false,
+  showShading = true,
+  showContours = true,
+  showSoundings = true,
 }: {
   compact?: boolean;
   /** Tambahkan garis pemisah atas jika diletakkan di bawah legenda Zona Wisata / Zona Mitigasi */
   dividerTop?: boolean;
+  showShading?: boolean;
+  showContours?: boolean;
+  showSoundings?: boolean;
 }) {
+  if (!showShading && !showContours && !showSoundings) return null;
+
   const classes = [
     { label: "< 0 m (Di atas LLWS)", color: "#e8dfb8" },
     { label: "0 – 1 m (Sangat Dangkal)", color: "#d7f0eb" },
@@ -594,29 +701,40 @@ export function BathymetryLegendSection({
 
   return (
     <div className={cn(dividerTop && "mt-2 border-t border-border/70 pt-2")}>
-      <p className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground">
-        Batimetri (Datum LLWS)
-      </p>
+      <div className="flex items-center justify-between gap-1.5">
+        <p className="text-[10px] font-bold tracking-wide text-muted-foreground uppercase">
+          Batimetri (Datum LLWS)
+        </p>
+        <span className="rounded-full border border-reef-500/30 bg-reef-500/15 px-1.5 py-0.5 text-[9px] font-semibold text-reef-700 dark:text-reef-300">
+          Data asli
+        </span>
+      </div>
       <div className={cn("mt-1.5 flex flex-col", compact ? "gap-1 text-[10.5px]" : "gap-1.5 text-[11px]")}>
-        {classes.map((c) => (
-          <span key={c.label} className="flex items-center gap-1.5 text-foreground">
-            <span
-              className="h-2.5 w-3.5 shrink-0 rounded-[3px] border border-black/15"
-              style={{ backgroundColor: c.color }}
-            />
-            <span className="leading-tight">{c.label}</span>
+        {showShading
+          ? classes.map((c) => (
+              <span key={c.label} className="flex items-center gap-1.5 text-foreground">
+                <span
+                  className="h-2.5 w-3.5 shrink-0 rounded-[3px] border border-black/15"
+                  style={{ backgroundColor: c.color }}
+                />
+                <span className="leading-tight">{c.label}</span>
+              </span>
+            ))
+          : null}
+        {showContours ? (
+          <span className="mt-0.5 flex items-center gap-1.5 text-muted-foreground">
+            <span className="inline-block w-3.5 border-t-2 border-[#215c82]" />
+            Kontur 0,5 m (tebal tiap 1 m)
           </span>
-        ))}
-        <span className="mt-0.5 flex items-center gap-1.5 text-muted-foreground">
-          <span className="inline-block w-3.5 border-t-2 border-[#215c82]" />
-          Kontur 0,5 m (tebal tiap 1 m)
-        </span>
-        <span className="flex items-center gap-1.5 text-muted-foreground">
-          <span className="inline-block w-3.5 text-center font-mono text-[9.5px] font-bold text-[#10354f] dark:text-ocean-200">
-            2.8
+        ) : null}
+        {showSoundings ? (
+          <span className="flex items-center gap-1.5 text-muted-foreground">
+            <span className="inline-block w-3.5 text-center font-mono text-[9.5px] font-bold text-[#10354f] dark:text-ocean-200">
+              2.8
+            </span>
+            Titik &amp; Sounding USV (8.909 titik)
           </span>
-          Titik &amp; Sounding USV (8.909 titik)
-        </span>
+        ) : null}
       </div>
     </div>
   );
