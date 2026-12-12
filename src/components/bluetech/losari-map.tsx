@@ -495,30 +495,33 @@ export function LosariMap({
           onMapClick={onMapClick}
         />
 
-        {/* Garis batas tegas area survei batimetri (mis. pada menu Kesesuaian Pelabuhan) */}
+        {/* Garis batas tegas area survei batimetri + label di sudut kiri atas agar tidak menutupi angka kedalaman */}
         {surveyOutline ? (
-          <Rectangle
-            bounds={surveyOutline.bounds}
-            pathOptions={{
-              color: "#0b3d5f",
-              weight: 2.4,
-              dashArray: "7 5",
-              opacity: 0.95,
-              fill: false,
-              interactive: false,
-            }}
-          >
-            <Tooltip
-              permanent
-              direction="top"
-              offset={[0, -4]}
-              className="losari-hover-tooltip"
-            >
-              <span className="text-[11px] font-bold text-ocean-950">
-                {surveyOutline.label}
-              </span>
-            </Tooltip>
-          </Rectangle>
+          <>
+            <Rectangle
+              bounds={surveyOutline.bounds}
+              pathOptions={{
+                color: "#0b3d5f",
+                weight: 2.4,
+                dashArray: "7 5",
+                opacity: 0.95,
+                fill: false,
+                interactive: false,
+              }}
+            />
+            <Marker
+              position={[surveyOutline.bounds[1][0], surveyOutline.bounds[0][1]]}
+              interactive={false}
+              keyboard={false}
+              zIndexOffset={450}
+              icon={L.divIcon({
+                className: "survey-outline-label",
+                html: `<div style="display:inline-block;transform:translate(6px,-10px);white-space:nowrap;border-radius:6px;border:1px solid rgba(11,61,95,0.45);background:rgba(255,255,255,0.94);padding:2px 7px;font-size:10.5px;font-weight:700;color:#0b3d5f;box-shadow:0 2px 6px rgba(0,0,0,0.12);">${surveyOutline.label}</div>`,
+                iconSize: [0, 0],
+                iconAnchor: [0, 0],
+              })}
+            />
+          </>
         ) : null}
 
         {/* Titik terpilih (mode input koordinat Admin) */}

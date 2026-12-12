@@ -181,7 +181,12 @@ export function Sidebar({ active, onNavigate, onExit }: SidebarProps) {
                 </div>
               </DropdownMenuTrigger>
 
-              <DropdownMenuContent align="start" side="top" className="astrix-theme w-56">
+              <DropdownMenuContent
+                align="start"
+                side="top"
+                sideOffset={8}
+                className="z-[100] w-60 rounded-xl border border-border bg-white text-slate-900 shadow-xl dark:bg-slate-900 dark:text-slate-100"
+              >
                 <DropdownMenuGroup>
                   <DropdownMenuLabel className="font-normal">
                     <p className="font-medium text-foreground">Pengelola Bluetech</p>

@@ -119,7 +119,7 @@ export function Topbar({ onNavigate, onSelectWilayah }: TopbarProps) {
           ) : null}
 
           {open && (
-            <div className="absolute top-12 right-0 left-0 z-40 overflow-hidden rounded-lg border bg-popover shadow-lg">
+            <div className="absolute top-12 right-0 left-0 z-[100] overflow-hidden rounded-lg border border-border bg-white text-slate-900 shadow-xl dark:bg-slate-900 dark:text-slate-100">
               {results.length === 0 ? (
                 <p className="px-4 py-3 text-[13px] text-muted-foreground">
                   Lokasi &quot;{query}&quot; tidak ditemukan di area Pantai Losari.
@@ -172,7 +172,10 @@ export function Topbar({ onNavigate, onSelectWilayah }: TopbarProps) {
               ) : null}
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-80">
+          <DropdownMenuContent
+            align="end"
+            className="z-[100] w-80 rounded-xl border border-border bg-white text-slate-900 shadow-xl dark:bg-slate-900 dark:text-slate-100"
+          >
             <DropdownMenuLabel className="flex items-center justify-between">
               <span>Laporan Warga Aktif</span>
               <span className="text-[11px] font-normal text-muted-foreground">
