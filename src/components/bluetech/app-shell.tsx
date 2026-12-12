@@ -46,6 +46,10 @@ const PublicSumberData = dynamic(
 const DashboardView = dynamic(() => import("./dashboard-view").then((m) => m.DashboardView), {
   loading: ViewLoading,
 });
+const KesesuaianPelabuhanAdminView = dynamic(
+  () => import("./kesesuaian-pelabuhan-admin-view").then((m) => m.KesesuaianPelabuhanAdminView),
+  { loading: ViewLoading },
+);
 const KesesuaianView = dynamic(() => import("./kesesuaian-view").then((m) => m.KesesuaianView), {
   loading: ViewLoading,
 });
@@ -169,6 +173,7 @@ export function AppShell() {
         <div className="flex-1 overflow-y-auto">
           <div key={view} className="view-enter">
             {view === "dashboard" && <DashboardView wilayah={wilayah} onNavigate={navigate} />}
+            {view === "kesesuaian-pelabuhan" && <KesesuaianPelabuhanAdminView />}
             {view === "kesesuaian-wisata" && <KesesuaianView mode="wisata" />}
             {view === "kesesuaian-mitigasi" && <KesesuaianView mode="mitigasi" />}
             {view === "mitigasi" && <MitigasiBencanaView />}

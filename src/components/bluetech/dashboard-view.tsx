@@ -142,7 +142,7 @@ export function DashboardView({
       <PageHeader
         icon={Layers}
         title="Dashboard Pengelola — Kawasan Pantai Losari"
-        subtitle={`Fokus wilayah: ${wilayah || "Kawasan Pantai Losari"} · Data tersinkronisasi dengan database SQLite`}
+        subtitle={`Fokus wilayah: ${wilayah || "Kawasan Pantai Losari"} · Data tersinkronisasi dengan database server`}
         action={
           <Button
             type="button"

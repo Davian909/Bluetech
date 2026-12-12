@@ -10,6 +10,7 @@ export type Role = "masyarakat" | "admin";
 
 export type AdminMenuKey =
   | "dashboard"
+  | "kesesuaian-pelabuhan"
   | "kesesuaian-wisata"
   | "kesesuaian-mitigasi"
   | "mitigasi"

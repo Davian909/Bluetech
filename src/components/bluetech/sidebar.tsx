@@ -4,6 +4,7 @@
    memakai primitif ui/sidebar (shadcn) dengan palet Bluetech. */
 
 import {
+  Anchor,
   BarChart3,
   BookOpenCheck,
   CircleUser,
@@ -46,6 +47,7 @@ import { cn } from "@/lib/utils";
 const NAV_ITEMS: { key: MenuKey; label: string; icon: React.ElementType; badge?: string }[] = [
   { key: "dashboard", label: "Dashboard", icon: LayoutGrid },
   { key: "data", label: "Manajemen Data", icon: Database },
+  { key: "kesesuaian-pelabuhan", label: "Kesesuaian Pelabuhan", icon: Anchor },
   { key: "kesesuaian-wisata", label: "Zona & Atraksi Wisata", icon: Compass },
   { key: "mitigasi", label: "Mitigasi & Laporan Warga", icon: Siren },
   { key: "kesesuaian-mitigasi", label: "Kelola Edukasi", icon: BookOpenCheck },
