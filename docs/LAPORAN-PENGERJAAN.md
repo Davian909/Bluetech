@@ -176,3 +176,38 @@ Dokumen ini mencatat laporan setiap tahap pengerjaan sesuai protokol (Tahap 1 s.
    - Jalankan `node scripts/buat-hash-sandi.mjs` secara lokal untuk membuat `ADMIN_PASSWORD_HASH` dan `AUTH_SECRET` baru, lalu masukkan `ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH`, `AUTH_SECRET`, dan `DATABASE_URL` di Vercel Environment Variables (jangan pernah dibagikan di chat).
    - Tinjau butir terbuka di `data/ANOMALI.md` (`ANM-01`, `ANM-02`, `ANM-03`, `ANM-04`).
 8. **Branch & Commit:** Branch `perbaikan-akhir` — commit: `Tahap 6: Perkuat autentikasi scrypt, lindungi seluruh API, port Monte Carlo ke TS, dan siapkan Vercel`.
+
+
+---
+
+## LAPORAN TAHAP 7 — Verifikasi Akhir & Pembaruan Dokumentasi (`perbaikan-akhir`)
+
+1. **Ringkasan:** Dokumentasi utama proyek (`data/DATA-CATALOG.md` dan `AGENTS.md`) telah diperbarui mencakup seluruh aset Kesesuaian Pelabuhan (3 overlay PNG UKC 10/15/20% + grid query), 8 thumbnail foto destinasi 480 px, batas wilayah studi eksak Kawasan Pantai Losari, aturan panel layer bersama, konvensi Peta Laut, dan skema autentikasi aman tanpa kredensial di repositori. Verifikasi akhir (`tsc --noEmit`, `eslint` seluruh kode aplikasi, pemeriksaan kebocoran kredensial, dan uji runtime keamanan + aset) lulus tanpa error baru.
+2. **Checklist:**
+   | Item | Status | Catatan |
+   |---|---|---|
+   | Pembaruan `data/DATA-CATALOG.md` | Selesai | Menambahkan aset `suitability_grid.json`, `suitability_ukc10/15/20.png`, 8 thumbnail `thumb/`, catatan pasut & penyedia PT. Indonav Tech |
+   | Pembaruan `AGENTS.md` | Selesai | Wilayah studi + bbox eksak, spesifikasi UI publik 7 menu, aturan Kesesuaian Pelabuhan & Panel Layer, konvensi Peta Laut, keamanan tanpa kredensial |
+   | Pemeriksaan TypeScript (`npx tsc --noEmit`) | Selesai | 0 error di `src/` & `next.config.ts` (hanya 2 error lama `examples/websocket/`) |
+   | Pemeriksaan ESLint kode aplikasi | Selesai | 0 error baru di seluruh `src/lib/`, `src/app/`, `src/components/bluetech/`, `next.config.ts`, `scripts/buat-hash-sandi.mjs` |
+   | Pemeriksaan bebas kebocoran kredensial | Selesai | 0 sandi plaintext / connection string asli di seluruh repo |
+   | Commit akhir pada `perbaikan-akhir` (tanpa push) | Selesai | Siap ditinjau dan di-push oleh pemilik |
+3. **File:**
+   - **Diubah:** `data/DATA-CATALOG.md`, `AGENTS.md`, `docs/LAPORAN-PENGERJAAN.md`
+   - **Dibuat / Dihapus:** Tidak ada.
+4. **Keputusan & Asumsi:**
+   - `[VERIFIED]` Seluruh 44 berkas statis di `public/data/` + `public/images/` berjumlah 3,25 MB (terbesar 560,9 KB < batas 2 MB) dan siap di-commit ke Git untuk Vercel.
+   - `[VERIFIED]` `git push` dan deploy tidak dijalankan otomatis sesuai aturan protokol kerja; pemilik yang akan mendorong ke GitHub & Vercel.
+5. **Pengujian:**
+   - `npx tsc --noEmit` (`NODE_OPTIONS=--max-old-space-size=4096`): 0 error di `src/`.
+   - `npx eslint src/lib/ src/app/ src/components/bluetech/ next.config.ts scripts/buat-hash-sandi.mjs`: 0 error (1 warning lama di `gis-map.tsx:408`).
+   - `git grep` kebocoran kredensial: 0 kredensial asli.
+   - Uji runtime gabungan Tahap 5b (26/26 lulus) + Tahap 6 (23/23 lulus: auth scrypt, 401 pada 7 endpoint sensitif, zod/honeypot/batas 16 KB `POST /api/reports`, `/api/mcda` TypeScript 2.000 iterasi, header keamanan & cache).
+   - `npm run build` penuh: tidak dijalankan otomatis untuk menghindari lonjakan RAM di laptop 4 GB tanpa izin; siap dijalankan pemilik atau langsung di build server Vercel.
+6. **Masalah, Risiko, & Sisa Pekerjaan:**
+   - 4 anomali data masih terbuka di `data/ANOMALI.md` (`ANM-01` s.d. `ANM-04`).
+   - 2 error TS lama di `examples/websocket/` & 2 error ESLint lama di `carousel.tsx` / `use-mobile.ts` dibiarkan tidak tersentuh.
+   - Saran pengembangan lanjutan: analisis rute/koridor pelayaran, *Mode Pasang* (setelah offset LLWS–LAT & arti `EST` terkonfirmasi), dan pemeriksaan kolam putar (*turning basin* berdiameter 2–3 × panjang kapal).
+7. **Yang Perlu Dilakukan Pemilik:**
+   - Jalankan `node scripts/buat-hash-sandi.mjs`, masukkan 4 variabel lingkungan di Vercel, push branch `perbaikan-akhir` (atau merge ke `main`/`preview`), dan jalankan daftar uji manual pada URL preview Vercel.
+8. **Branch & Commit:** Branch `perbaikan-akhir` — commit: `Tahap 7: Perbarui DATA-CATALOG.md, AGENTS.md, dan verifikasi akhir proyek`.

@@ -2,7 +2,7 @@
 
 Daftar data proyek. Informasi bertanda **[terverifikasi]** dibaca langsung dari file (header TIFF, isi CSV/GeoJSON, daftar arsip). Bertanda **[dugaan]** berarti belum pasti dan perlu dikonfirmasi pemilik data.
 
-Terakhir diperiksa: 25 November 2026. Total data sekitar 1,8 GB (termasuk data batimetri USV/DEM terbaru dan 8 foto destinasi wisata).
+Terakhir diperiksa: 13 Desember 2026. Total data mentah & olahan lokal sekitar 1,8 GB; seluruh aset siap-web di `public/data/` dan `public/images/` berjumlah 44 berkas (total 3,25 MB, terbesar 560,9 KB). Penyedia data batimetri & pasang surut terkonfirmasi: **PT. Indonav Tech**. Catatan anomali terbuka dilacak di `data/ANOMALI.md`.
 
 ## Pemetaan nama folder dan file
 
@@ -83,7 +83,7 @@ Keduanya mencakup **21 November – 20 Desember 2026**.
 | `pasang_surut_terendah.csv` | `Pasang Surut Terendah.csv` | 75 | `Waktu`, `Ketinggian (m)`, `Jenis` | Daftar kejadian puncak pasang dan lembah surut (37 Pasang, 38 Surut). Ketinggian -0,83 s.d. 0,83 m |
 | `pasang_surut_tertinggi.csv` | `Pasang Surut Tertinggi.csv` | 4.320 | `Date`, `EST`, `MSL`, `LAT` | Deret waktu tiap 10 menit. `MSL` -0,83 s.d. 0,83; `LAT` 0,05 s.d. 1,72; `EST` 0,64 s.d. 2,30 |
 
-> **Perlu dicek:** nama file tampaknya tidak mencerminkan isi (file "Terendah" berisi daftar kejadian, file "Tertinggi" berisi deret waktu). Arti `EST` belum diketahui. `MSL` diduga ketinggian terhadap Mean Sea Level dan `LAT` terhadap Lowest Astronomical Tide. Konfirmasi dengan sumber data.
+> **Perlu dicek (`ANM-02` & `ANM-03` di `data/ANOMALI.md`):** Penyedia resmi = **PT. Indonav Tech**. Nama file tertukar terhadap isinya (file "Terendah" berisi daftar 75 kejadian ekstrem, file "Tertinggi" berisi deret waktu 10-menitan). Pada deret waktu, `LAT - MSL = +0,88 m` konstan dan `EST - MSL = +1,47 m` konstan, tetapi arti kolom `EST` serta offset pasti antara datum **LLWS** (batimetri) dan **LAT** (CSV pasut) belum terverifikasi, sehingga belum dipakai untuk konversi kedalaman real-time (*Mode Pasang*).
 
 ---
 
@@ -158,29 +158,32 @@ Dihasilkan otomatis oleh skrip `scripts/prepare_public_data.mjs` (untuk raster/v
 | `batimetri/bathy_contours.geojson` | `data/raw/batimetri/DEM_Apache_Makassar.tif` | Marching-squares kontur kedalaman interval `0,5 m` (indeks tebal tiap `1,0 m`), 15 garis + 9 label (~9,4 KB) |
 | `batimetri/soundings_lod.json` | `data/raw/batimetri/Pengolahan_Batimetri_USV_RTK_Palem.xlsx` | Memuat **seluruh 8.909 titik survei** (`allPoints`, 7.113 OK + 1.796 CHECK) + 4 level label *shoal-biased*: `z15` (39), `z16` (120), `z17` (299), `z18` (533) (~381 KB) |
 | `batimetri/losari_land.png` | `data/raw/citra_satelit/` (`B03` & `B08` Sentinel-2) | Masker daratan/laut NDWI resolusi 10 m (`440 × 450` px, ~6,7 KB) untuk latar Mode Peta Laut (`#f6e9ac` daratan, `#a5924d` garis pantai) |
-| `batimetri/bathy_summary.json` | Excel USV + DEM TIFF | Metadata datum LLWS, batas studi, distribusi kelas kedalaman, dan 389 sel grid indikator 15 m (~74,7 KB) untuk UI & `/api/mcda` |
+| `batimetri/bathy_summary.json` | Excel USV + DEM TIFF | Metadata datum LLWS, batas studi, distribusi kelas kedalaman, dan 389 sel grid indikator 15 m (~78,5 KB) untuk UI & `/api/mcda` |
+| `batimetri/suitability_grid.json` | `DEM_Apache_Makassar.tif` + `src/lib/kesesuaian-pelabuhan.ts` | Dihasilkan oleh `scripts/prepare_port_suitability.mjs`. Grid kedalaman ringan (cell ~5 m, ~72,6 KB) + statistik luas per kelas untuk query klik Kesesuaian Pelabuhan |
+| `batimetri/suitability_ukc10.png`, `suitability_ukc15.png`, `suitability_ukc20.png` | `DEM_Apache_Makassar.tif` (`scripts/prepare_port_suitability.mjs`) | 3 overlay PNG klasifikasi deterministik Kesesuaian Pelabuhan berbasis draft + Gross UKC 10%, 15% (default), dan 20% (~4,1 KB per berkas) |
 | `manifest.json` | Semua sumber di atas | Metadata koordinat batas (`bounds`), legenda, dan statistik ringkas untuk antarmuka publik |
 
 ---
 
-## 7. Foto destinasi wisata (`public/images/destinasi/`) — [terverifikasi]
+## 7. Foto destinasi wisata (`public/images/destinasi/` & `thumb/`) — [terverifikasi]
 
-Seluruh 8 file berformat JPEG, penamaan `snake_case`, berukuran di bawah 400 KB, dan dipakai untuk visualisasi kartu serta popup klik di menu **Zona Potensial Wisata** (tanpa kredit foto sesuai arahan pemilik data):
+Seluruh 8 foto asli berformat JPEG (`snake_case`, < 400 KB) tidak diubah, dan 8 thumbnail ringan lebar `480 px` (9,8–29,4 KB/berkas, total 177,9 KB) dibuat di `public/images/destinasi/thumb/` oleh `scripts/prepare_destinasi_thumbs.mjs` memakai `sharp`. Digunakan untuk kartu hover & klik di **Zona Potensial Wisata** dan **Peta Interaktif** (tanpa kredit foto sesuai arahan pemilik data; metadata terpusat di `src/lib/destinasi.ts`):
 
-| File | Dimensi (px) | Ukuran | Pemetaan ke Titik Atraksi |
+| File Asli (`destinasi/`) | Dimensi & Ukuran Asli | Thumbnail (`destinasi/thumb/`) | Pemetaan ke Titik Atraksi |
 |---|---|---|---|
-| `gedung_mulo.jpg` | 1200 × 676 | 135 KB | Gedung Mulo |
-| `jalan_metro_tanjung_bunga.jpg` | 1200 × 675 | 313 KB | Koridor Jl. Metro Tanjung Bunga (`osm_id 10168131146`, verifikasi manual) |
-| `kanebo_art_shop_makassar.jpg` | 1360 × 1020 | 379 KB | Kanebo Art Shop Makassar |
-| `museum_kota_makassar.jpg` | 678 × 452 | 85 KB | Museum Kota Makassar |
-| `patung_tedong_bonga.jpg` | 600 × 450 | 63 KB | Patung Tedong Bonga |
-| `taman_patung_macan.jpg` | 1024 × 576 | 72 KB | Patung Macan |
-| `tugu_ikan_mas.jpg` | 736 × 1635 (potret) | 111 KB | Tugu Ikan Mas (`osm_id 11922187303`, verifikasi manual) |
-| `tugu_sultan_hasanuddin.jpg` | 1024 × 539 | 43 KB | Tugu Sultan Hasanuddin |
+| `gedung_mulo.jpg` | 1200 × 676 (135 KB) | `gedung_mulo.jpg` (18,9 KB) | Gedung Mulo |
+| `jalan_metro_tanjung_bunga.jpg` | 1200 × 675 (313 KB) | `jalan_metro_tanjung_bunga.jpg` (28,3 KB) | Koridor Jl. Metro Tanjung Bunga (`osm_id 10168131146`, verifikasi manual) |
+| `kanebo_art_shop_makassar.jpg` | 1360 × 1020 (379 KB) | `kanebo_art_shop_makassar.jpg` (25,2 KB) | Kanebo Art Shop Makassar |
+| `museum_kota_makassar.jpg` | 678 × 452 (85 KB) | `museum_kota_makassar.jpg` (29,1 KB) | Museum Kota Makassar |
+| `patung_tedong_bonga.jpg` | 600 × 450 (63 KB) | `patung_tedong_bonga.jpg` (19,8 KB) | Patung Tedong Bonga |
+| `taman_patung_macan.jpg` | 1024 × 576 (72 KB) | `taman_patung_macan.jpg` (29,4 KB) | Patung Macan |
+| `tugu_ikan_mas.jpg` | 736 × 1635 (111 KB) | `tugu_ikan_mas.jpg` (21,8 KB) | Tugu Ikan Mas (`osm_id 11922187303`, verifikasi manual) |
+| `tugu_sultan_hasanuddin.jpg` | 1024 × 539 (43 KB) | `tugu_sultan_hasanuddin.jpg` (9,8 KB) | Tugu Sultan Hasanuddin |
 
 ---
 
 ## Catatan untuk pengerjaan berikutnya
 - Jalankan ulang `node scripts/prepare_public_data.mjs` setiap kali ada pembaruan file di `data/processed/` atau `data/parameter/`.
-- Jalankan ulang `NODE_OPTIONS=--max-old-space-size=4096 node scripts/prepare_bathymetry.mjs` setiap kali ada pembaruan data batimetri di `data/raw/batimetri/`.
+- Jalankan ulang `NODE_OPTIONS=--max-old-space-size=4096 node scripts/prepare_bathymetry.mjs` lalu `node scripts/prepare_port_suitability.mjs` setiap kali ada pembaruan data batimetri di `data/raw/batimetri/`.
+- Jalankan ulang `node scripts/prepare_destinasi_thumbs.mjs` bila ada foto destinasi baru di `public/images/destinasi/`.
 - Catat setiap file baru yang dibuat di dokumen ini, lengkap dengan sumber, CRS, dan metode pembuatannya.
