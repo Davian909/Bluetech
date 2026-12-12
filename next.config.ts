@@ -14,6 +14,25 @@ const nextConfig: NextConfig = {
       "./public/data/batimetri/bathy_summary.json",
     ],
   },
+  outputFileTracingExcludes: {
+    "*": [
+      "./data/**",
+      "./db/**",
+      "./python/**",
+      "./scripts/**",
+      "./examples/**",
+      "./docs/**",
+      "./tests/**",
+      "./public/images/**",
+      "./public/data/raster/**",
+      "./public/data/vector/**",
+      "./public/data/parameter/**",
+      "./public/data/batimetri/soundings_lod.json",
+      "./public/data/batimetri/suitability_grid.json",
+      "./public/data/batimetri/*.png",
+      "./public/data/batimetri/*.geojson",
+    ],
+  },
   async headers() {
     return [
       {
