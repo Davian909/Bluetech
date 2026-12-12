@@ -692,6 +692,13 @@ export function getRenormalizedCritWeights(cfg: PemanfaatanConfig): {
 }
 
 /**
+ * Penjelasan relasi antara skor indikator Batimetri di MCDA dan aturan deterministik
+ * menu Kesesuaian Pelabuhan agar tidak saling bertentangan.
+ */
+export const MCDA_PORT_SUITABILITY_NOTE =
+  "Skor MCDA menilai kesesuaian multi-kriteria ruang pesisir (pariwisata/mitigasi, skala 0–100 di mana perairan dangkal 1–3 m justru optimal bagi wisata pantai), sedangkan menu Kesesuaian Pelabuhan memakai aturan deterministik keselamatan lunas (kedalaman LLWS ≥ draft + UKC 10/15/20%) sehingga perairan lebih dalam melayani kelas kapal ber-draft lebih besar.";
+
+/**
  * Menjalankan analisis kesesuaian MCDA pada 389 sel batimetri NYATA Kawasan Pantai Losari
  * (Seluruh 8.909 titik USV + DEM Apache Makassar 0,1 m, datum LLWS).
  * Indikator kedalaman & kemiringan dasar berasal dari data nyata; indikator oseanografi,

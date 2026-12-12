@@ -10,7 +10,9 @@
 #      skor kesesuaian terhadap ketidakpastian data spasial
 #   3. Probabilitas kelas S1/S2/S3/N per sel & stabilitas kesimpulan
 #
-# Semua data adalah DEMO. Bukan hasil kajian resmi.
+# Indikator kedalaman & kemiringan berasal dari data batimetri nyata (USV + DEM, LLWS);
+# indikator pelengkap non-batimetri berstatus simulasi (lihat dataProvenance).
+# Bukan untuk navigasi pelayaran.
 # =====================================================================
 
 import json
@@ -50,8 +52,8 @@ def main() -> None:
     }
 
     def classify(scores: np.ndarray):
-        # return kelas 0..3 (S1, S2, S3, N)
-        k = np.ones(scores.shape, dtype=np.int8)          # default N
+        # return kelas 0..3 (S1=0, S2=1, S3=2, N=3)
+        k = np.full(scores.shape, 3, dtype=np.int8)       # default N (kelas 3)
         k[scores >= thr["s3"]] = 2
         k[scores >= thr["s2"]] = 1
         k[scores >= thr["s1"]] = 0
@@ -75,9 +77,7 @@ def main() -> None:
         noise = rng.normal(0.0, sigma, size=(m, n_cells, n_crit)).astype(np.float32)
         Xn = np.clip(X[None, :, :] + noise, 0.0, 100.0)
         S = np.clip(Xn @ weights, 0.0, 100.0)             # (m, nCells)
-        C = (
-            np.ones(S.shape, dtype=np.int8)
-        )
+        C = np.full(S.shape, 3, dtype=np.int8)
         C[S >= thr["s3"]] = 2
         C[S >= thr["s2"]] = 1
         C[S >= thr["s1"]] = 0

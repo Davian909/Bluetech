@@ -31,6 +31,7 @@ import {
 import {
   CRITERIA_GROUPS,
   LOSARI_DEPTH_CLASSES,
+  MCDA_PORT_SUITABILITY_NOTE,
   runLosariBathymetryAnalysis,
   type RealBathyCell,
 } from "@/lib/analysis-engine";
@@ -473,16 +474,24 @@ export function LosariAnalysisPanel({
         ) : null}
       </div>
 
-      {/* Transparansi data nyata vs simulasi */}
-      <div className="flex items-start gap-2 rounded-xl border border-info/25 bg-info/8 p-3 text-[11.5px] leading-relaxed text-muted-foreground">
-        <Info className="mt-0.5 size-4 shrink-0 text-info" />
-        <p>
-          <b>Keterbukaan sumber data analisis:</b> Indikator <b>Kedalaman Perairan</b> dan{" "}
-          <b>Kemiringan Dasar</b> dihitung langsung dari data <b>batimetri nyata</b> survei USV &amp; DEM
-          Pantai Losari (cakupan 365 × 360 m, datum LLWS, RMSE Excel vs DEM{" "}
-          {summary.sources.crossCheck.rmseM !== null ? `${(summary.sources.crossCheck.rmseM * 100).toFixed(1)} cm` : "—"}).
-          Indikator pelengkap lainnya (gelombang, arus, angin, ekosistem, aksesibilitas, tata ruang)
-          masih menggunakan model pendekatan lokal untuk simulasi pembobotan MCDA.
+      {/* Transparansi data nyata vs simulasi + relasi terhadap Kesesuaian Pelabuhan */}
+      <div className="flex flex-col gap-2 rounded-xl border border-info/25 bg-info/8 p-3.5 text-[11.5px] leading-relaxed text-muted-foreground">
+        <div className="flex items-start gap-2">
+          <Info className="mt-0.5 size-4 shrink-0 text-info" />
+          <p>
+            <b>Keterbukaan sumber data analisis:</b> Indikator <b>Kedalaman Perairan</b> dan{" "}
+            <b>Kemiringan Dasar</b> (<span className="font-semibold text-reef-700 dark:text-reef-300">Data Asli</span>)
+            dihitung langsung dari batimetri survei USV &amp; DEM Pantai Losari — PT. Indonav Tech
+            (cakupan 365 × 360 m, datum LLWS, RMSE Excel vs DEM{" "}
+            {summary.sources.crossCheck.rmseM !== null ? `${(summary.sources.crossCheck.rmseM * 100).toFixed(1)} cm` : "—"}).
+            Sepuluh indikator pelengkap lainnya (gelombang, arus, angin, ekosistem, jarak pantai/pelabuhan,
+            akses, risiko, garis pantai, tata ruang) berstatus{" "}
+            <span className="font-semibold text-amber-700 dark:text-amber-300">Simulasi</span>{" "}
+            karena belum tersedia lapisan spasial lokal 15 m di folder data.
+          </p>
+        </div>
+        <p className="border-t border-info/20 pt-2 pl-6 text-[11px] text-muted-foreground">
+          <b>Relasi dengan Kesesuaian Pelabuhan:</b> {MCDA_PORT_SUITABILITY_NOTE}
         </p>
       </div>
     </section>
