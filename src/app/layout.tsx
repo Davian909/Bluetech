@@ -14,26 +14,27 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Bluetech — WebGIS Kawasan Pantai Losari",
+  title: "Bluetech — WebGIS Kesesuaian Pelabuhan & Mitigasi Bencana Pantai Losari",
   description:
-    "WebGIS Perencanaan Ruang Laut dan Mitigasi Bencana Kawasan Pantai Losari, Kota Makassar. Peta raster bahaya, zona potensial wisata, mitigasi bencana, dan edukasi pesisir.",
+    "WebGIS Kesesuaian Perairan Pelabuhan (berbasis batimetri LLWS & UKC), Mitigasi Bencana Pesisir, dan Zona Potensial Wisata Kawasan Pantai Losari, Kota Makassar.",
   keywords: [
     "Bluetech",
     "WebGIS",
     "Kawasan Pantai Losari",
     "Makassar",
-    "Perencanaan Ruang Laut",
+    "Kesesuaian Pelabuhan",
+    "Batimetri LLWS",
     "Mitigasi Bencana Pesisir",
     "Zona Potensial Wisata",
   ],
-  authors: [{ name: "Bluetech" }],
+  authors: [{ name: "Kelompok 3 Prokon Mahasiswa — Bluetech" }],
   icons: {
     icon: "/logo.svg",
   },
   openGraph: {
-    title: "Bluetech — WebGIS Kawasan Pantai Losari",
+    title: "Bluetech — WebGIS Kesesuaian Pelabuhan & Mitigasi Bencana",
     description:
-      "WebGIS Perencanaan Ruang Laut dan Mitigasi Bencana Kawasan Pantai Losari, Kota Makassar.",
+      "WebGIS Kesesuaian Perairan Pelabuhan, Mitigasi Bencana, dan Zona Potensial Wisata Kawasan Pantai Losari, Makassar.",
     siteName: "Bluetech",
     type: "website",
   },

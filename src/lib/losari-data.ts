@@ -4,6 +4,8 @@
  * (dibangkitkan lewat: node scripts/prepare_public_data.mjs).
  */
 
+import { resolveDestinationRecord } from "@/lib/destinasi";
+
 export const LOSARI_CENTER: [number, number] = [-5.1438, 119.4005];
 export const LOSARI_DEFAULT_ZOOM = 14;
 // Bounding box turunan dari gabungan zona_mitigasi, zona_wisata, atraksi_wisata + buffer 0,005 deg (~550 m)
@@ -17,86 +19,18 @@ export const LOSARI_SURVEY_BATHY_CENTER: [number, number] = [-5.14011, 119.40332
 export interface DestinationVisualMeta {
   title: string;
   photo: string | null;
+  thumbnail: string | null;
+  alt: string;
   category: string;
   description: string;
-  groundedNote?: string;
+  longDescription: string;
+  credit: string | null;
+  verified: boolean;
 }
 
 /**
- * Pemetaan foto destinasi nyata di public/images/destinasi/ dan informasi singkat
- * yang berlandaskan atribut OSM + hasil cross-check lokasi Kawasan Pantai Losari.
- * Tanpa teks kredit foto sesuai keputusan pengguna.
+ * Delegasikan pemetaan visual destinasi ke registry tunggal src/lib/destinasi.ts.
  */
-const DEST_BY_CODE: Record<string, DestinationVisualMeta> = {
-  "1333197829": {
-    title: "Gedung Mulo",
-    photo: "/images/destinasi/gedung_mulo.jpg",
-    category: "Museum / Bangunan Cagar Budaya",
-    description:
-      "Bangunan bersejarah peninggalan era kolonial di pusat Kota Makassar (tercatat di OSM sebagai museum) yang menjadi bagian wisata sejarah kawasan sekitar Pantai Losari.",
-  },
-  "2077058728": {
-    title: "Kanebo Art Shop Makassar",
-    photo: "/images/destinasi/kanebo_art_shop_makassar.jpg",
-    category: "Galeri & Karya Seni",
-    description:
-      "Ruang galeri dan gerai karya seni di kawasan pesisir utara Pantai Losari (tercatat di OSM sebagai titik artwork) yang memperkaya daya tarik wisata kreatif lokal.",
-  },
-  "10168131146": {
-    title: "Koridor Jl. Metro Tanjung Bunga",
-    photo: "/images/destinasi/jalan_metro_tanjung_bunga.jpg",
-    category: "Karya Seni & Koridor Pesisir",
-    description:
-      "Titik karya seni publik (OSM artwork: graffiti) di sepanjang koridor Jl. Metro Tanjung Bunga menuju kawasan wisata pesisir selatan Pantai Losari.",
-  },
-  "10699282990": {
-    title: "Patung Tedong Bonga",
-    photo: "/images/destinasi/patung_tedong_bonga.jpg",
-    category: "Patung / Monumen Budaya",
-    description:
-      "Patung beton kerbau belang khas Toraja yang berdiri di Anjungan Toraja, Pantai Losari, Kota Makassar (terdokumentasi langsung pada atribut deskripsi OSM).",
-  },
-  "11922187303": {
-    title: "Tugu Ikan Mas",
-    photo: "/images/destinasi/tugu_ikan_mas.jpg",
-    category: "Monumen & Karya Seni",
-    description:
-      "Monumen ikonik berbentuk sepasang ikan berwarna emas di atas kolam pantul pada kawasan ruang publik pesisir Centre Point of Indonesia (CPI), Pantai Losari.",
-  },
-  "12824935757": {
-    title: "Tugu Sultan Hasanuddin",
-    photo: "/images/destinasi/tugu_sultan_hasanuddin.jpg",
-    category: "Monumen Sejarah",
-    description:
-      "Monumen penghormatan bagi Pahlawan Nasional Sultan Hasanuddin di dekat koridor pantai utara Losari (tercatat di OSM sebagai artwork: statue).",
-  },
-  "12824935762": {
-    title: "Patung Macan",
-    photo: "/images/destinasi/taman_patung_macan.jpg",
-    category: "Taman & Patung Publik",
-    description:
-      "Landmark patung publik di kawasan taman kota dekat koridor pesisir Ujung Pandang dan Pantai Losari (tercatat di OSM sebagai artwork: statue).",
-  },
-  "13203610381": {
-    title: "Museum Kota Makassar",
-    photo: "/images/destinasi/museum_kota_makassar.jpg",
-    category: "Museum Sejarah",
-    description:
-      "Museum sejarah Kota Makassar (Makassar City Museum) yang dikelola Pemerintah Kota Makassar, menyajikan koleksi sejarah kota dan warisan maritim.",
-  },
-};
-
-const DEST_BY_ATR_ID: Record<string, string> = {
-  "atr-1": "1333197829",
-  "atr-2": "2077058728",
-  "atr-3": "10168131146",
-  "atr-4": "10699282990",
-  "atr-5": "11922187303",
-  "atr-6": "12824935757",
-  "atr-7": "12824935762",
-  "atr-8": "13203610381",
-};
-
 export function resolveDestinationVisual(item: {
   id?: string;
   osm_id?: string | null;
@@ -104,39 +38,17 @@ export function resolveDestinationVisual(item: {
   kategori?: string;
   deskripsi?: string;
 }): DestinationVisualMeta {
-  const code = String(item.osm_id ?? "").trim().replace(/^n/i, "");
-  if (code && DEST_BY_CODE[code]) {
-    return DEST_BY_CODE[code];
-  }
-  const codeLower = code.toLowerCase();
-  if (codeLower && DEST_BY_ATR_ID[codeLower]) {
-    return DEST_BY_CODE[DEST_BY_ATR_ID[codeLower]];
-  }
-  const idLower = String(item.id ?? "").trim().toLowerCase();
-  if (idLower && DEST_BY_ATR_ID[idLower]) {
-    return DEST_BY_CODE[DEST_BY_ATR_ID[idLower]];
-  }
-  const low = item.name.toLowerCase();
-  if (low.includes("mulo")) return DEST_BY_CODE["1333197829"];
-  if (low.includes("kanebo")) return DEST_BY_CODE["2077058728"];
-  if (low.includes("tedong")) return DEST_BY_CODE["10699282990"];
-  if (low.includes("hasanuddin")) return DEST_BY_CODE["12824935757"];
-  if (low.includes("macan")) return DEST_BY_CODE["12824935762"];
-  if (low.includes("museum kota")) return DEST_BY_CODE["13203610381"];
-  if (low.includes("tanjung bunga") || low.includes("grafiti")) return DEST_BY_CODE["10168131146"];
-  if (
-    low.includes("ikan mas") ||
-    low.includes("patung pesisir") ||
-    low.includes("instalasi pesisir") ||
-    low.includes("patung/instalasi")
-  ) {
-    return DEST_BY_CODE["11922187303"];
-  }
+  const rec = resolveDestinationRecord(item);
   return {
-    title: item.name,
-    photo: null,
-    category: item.kategori || "Atraksi Wisata",
-    description: item.deskripsi || "Titik atraksi wisata pada Kawasan Pantai Losari.",
+    title: rec.name,
+    photo: rec.originalPhoto,
+    thumbnail: rec.thumbnail,
+    alt: rec.alt,
+    category: rec.category,
+    description: rec.shortDescription,
+    longDescription: rec.longDescription,
+    credit: rec.credit,
+    verified: rec.verified,
   };
 }
 

@@ -8,6 +8,7 @@
 
 import { useEffect, useState } from "react";
 import {
+  Anchor,
   BookOpenCheck,
   Building2,
   ChevronRight,
@@ -45,13 +46,19 @@ const DAFTAR_MENU: {
   {
     key: "pub-peta",
     judul: "Peta Interaktif",
-    desc: "Satu peta lengkap: 7 raster, Batimetri nyata (Mode Peta Laut), zona & titik wisata/mitigasi, serta analisis MCDA.",
+    desc: "Satu peta terpadu: Batimetri nyata (Mode Peta Laut), Kesesuaian Pelabuhan, bahaya, zona & titik wisata/mitigasi, serta MCDA.",
     icon: MapIcon,
+  },
+  {
+    key: "pub-pelabuhan",
+    judul: "Kesesuaian Pelabuhan",
+    desc: "Analisis awal kedalaman (LLWS) terhadap kelas kapal berbasis draft + UKC 10%/15%/20% beserta info klik.",
+    icon: Anchor,
   },
   {
     key: "pub-pariwisata",
     judul: "Zona Potensial Wisata",
-    desc: "Zonasi kelas Tinggi–Rendah, lapisan batimetri, serta 8 destinasi lengkap dengan foto & popup detail.",
+    desc: "Zonasi kelas Tinggi–Rendah, lapisan batimetri, serta 8 destinasi dengan kartu foto hover & klik.",
     icon: Compass,
   },
   {
@@ -161,15 +168,15 @@ export function PublicBeranda({ onNavigate }: { onNavigate: (key: MenuKey) => vo
               </button>
             </div>
             <h1 className="max-w-3xl text-[25px] leading-tight font-bold text-white md:text-[32px]">
-              Bluetech — WebGIS Perencanaan Ruang Laut &amp; Mitigasi Bencana Pesisir
+              Bluetech — WebGIS Kesesuaian Pelabuhan &amp; Mitigasi Bencana Pesisir
             </h1>
             <p className="max-w-3xl text-[14px] leading-relaxed text-white/88 md:text-[15px]">
               <b className="text-white">Bluetech</b> adalah sistem informasi geografis berbasis web
-              yang mengintegrasikan pemetaan <b className="text-white">potensi wisata pesisir</b>{" "}
-              dan <b className="text-white">mitigasi kebencanaan</b> untuk wilayah studi{" "}
-              <b className="text-white">Kawasan Pantai Losari</b>. Platform ini menyajikan hasil
-              pengolahan data spasial dari <b className="text-white">inaRISK, BIG, OSM, dan BMKG</b>{" "}
-              ke dalam peta interaktif yang mudah dipahami masyarakat maupun pengelola.
+              yang menyoroti <b className="text-white">analisis kesesuaian perairan pelabuhan</b>{" "}
+              (berbasis kedalaman batimetri LLWS &amp; skenario UKC) serta{" "}
+              <b className="text-white">mitigasi kebencanaan dan wisata pesisir</b> untuk wilayah
+              studi <b className="text-white">Kawasan Pantai Losari, Makassar</b> (119,38–119,42° BT,
+              5,12–5,16° LS).
             </p>
 
             <div className="mt-1 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[12px] text-white/80">
@@ -187,7 +194,7 @@ export function PublicBeranda({ onNavigate }: { onNavigate: (key: MenuKey) => vo
             <p className="mb-3 text-[11.5px] font-bold uppercase tracking-wider text-white/75">
               Daftar Menu Utama Bluetech
             </p>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
               {DAFTAR_MENU.map((m) => {
                 const Icon = m.icon;
                 return (
@@ -220,12 +227,61 @@ export function PublicBeranda({ onNavigate }: { onNavigate: (key: MenuKey) => vo
             Ringkasan Informasi Setiap Menu
           </h2>
           <p className="mt-0.5 text-[13px] text-muted-foreground">
-            Ikhtisar data utama dari Peta Interaktif, Zona Potensial Wisata, Mitigasi Bencana, dan
-            Edukasi Mitigasi pada Kawasan Pantai Losari.
+            Ikhtisar data utama dari Kesesuaian Pelabuhan, Peta Interaktif, Zona Potensial Wisata,
+            Mitigasi Bencana, dan Edukasi Mitigasi pada Kawasan Pantai Losari.
           </p>
         </div>
 
         <div className="grid gap-5 lg:grid-cols-2">
+          {/* Ringkasan Menu Utama Baru: Kesesuaian Pelabuhan */}
+          <article className="pub-card flex flex-col rounded-2xl border-primary/35 p-5 lg:col-span-2">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <span className="flex size-10 items-center justify-center rounded-xl bg-primary/14 text-primary">
+                  <Anchor className="size-5" />
+                </span>
+                <div>
+                  <h3 className="text-[15.5px] font-bold text-foreground">
+                    Kesesuaian Perairan untuk Pelabuhan
+                  </h3>
+                  <p className="text-[12px] text-muted-foreground">
+                    Analisis awal kedalaman batimetri LLWS terhadap kelas kapal berbasis draft + UKC (10% / 15% / 20%)
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => onNavigate("pub-pelabuhan")}
+                className="inline-flex items-center gap-0.5 rounded-xl bg-primary px-3 py-1.5 text-[12px] font-semibold text-primary-foreground hover:opacity-92"
+              >
+                Buka Analisis Pelabuhan <ChevronRight className="size-3.5" />
+              </button>
+            </div>
+
+            <div className="mt-4 grid gap-2.5 sm:grid-cols-3">
+              <div className="pub-row rounded-xl p-3">
+                <p className="text-[10.5px] font-semibold text-muted-foreground">Data Utama (PT. Indonav Tech)</p>
+                <p className="mt-0.5 font-mono text-[14px] font-bold text-foreground">
+                  8.909 titik USV · DEM 0,1 m
+                </p>
+                <p className="text-[11px] text-muted-foreground">Kedalaman 0,00 – 4,17 m LLWS (RMSE 1,12 cm)</p>
+              </div>
+              <div className="pub-row rounded-xl p-3">
+                <p className="text-[10.5px] font-semibold text-muted-foreground">Skenario UKC (PIANC 121 &amp; PM 129/2016)</p>
+                <p className="mt-0.5 font-mono text-[14px] font-bold text-primary">
+                  10% · 15% (Standar) · 20%
+                </p>
+                <p className="text-[11px] text-muted-foreground">Klasifikasi berdasarkan draft kapal, bukan GT</p>
+              </div>
+              <div className="pub-row rounded-xl p-3">
+                <p className="text-[10.5px] font-semibold text-muted-foreground">Info Klik Interaktif</p>
+                <p className="mt-0.5 text-[13px] font-bold text-foreground">
+                  Kelas Kapal &amp; Jarak Sounding
+                </p>
+                <p className="text-[11px] text-muted-foreground">Menampilkan kedalaman min. (draft + UKC) &amp; penafian</p>
+              </div>
+            </div>
+          </article>
           {/* Ringkasan Menu 1: Peta Interaktif */}
           <article className="pub-card flex flex-col rounded-2xl p-5">
             <div className="flex items-center justify-between gap-3">

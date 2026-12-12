@@ -25,6 +25,10 @@ function ViewLoading() {
 const PublicPeta = dynamic(() => import("./public-peta").then((m) => m.PublicPeta), {
   loading: ViewLoading,
 });
+const PublicPelabuhan = dynamic(
+  () => import("./public-pelabuhan").then((m) => m.PublicPelabuhan),
+  { loading: ViewLoading },
+);
 const PublicPariwisata = dynamic(
   () => import("./public-pariwisata").then((m) => m.PublicPariwisata),
   { loading: ViewLoading },
@@ -115,12 +119,14 @@ export function AppShell() {
     return (
       <PublicShell active={view} onNavigate={navigate} onAdminLogin={masukAdmin}>
         {view === "pub-beranda" && <PublicBeranda onNavigate={navigate} />}
-        {view === "pub-peta" && <PublicPeta />}
+        {view === "pub-peta" && <PublicPeta onNavigate={navigate} />}
+        {view === "pub-pelabuhan" && <PublicPelabuhan onNavigate={navigate} />}
         {view === "pub-pariwisata" && <PublicPariwisata onNavigate={navigate} />}
         {view === "pub-mitigasi" && <PublicMitigasi />}
         {view === "pub-edukasi" && <PublicEdukasi />}
         {view !== "pub-beranda" &&
           view !== "pub-peta" &&
+          view !== "pub-pelabuhan" &&
           view !== "pub-pariwisata" &&
           view !== "pub-mitigasi" &&
           view !== "pub-edukasi" && <PublicBeranda onNavigate={navigate} />}

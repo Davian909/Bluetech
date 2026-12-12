@@ -5,6 +5,8 @@
 
 import { useEffect, useState } from "react";
 import {
+  Anchor,
+  BookOpen,
   Compass,
   GraduationCap,
   Home,
@@ -22,7 +24,8 @@ import { cn } from "@/lib/utils";
 const PUB_NAV: { key: MenuKey; label: string; shortLabel: string; icon: React.ElementType }[] = [
   { key: "pub-beranda", label: "Beranda", shortLabel: "Beranda", icon: Home },
   { key: "pub-peta", label: "Peta Interaktif", shortLabel: "Peta", icon: MapIcon },
-  { key: "pub-pariwisata", label: "Zona Potensial Wisata", shortLabel: "Zona Wisata", icon: Compass },
+  { key: "pub-pelabuhan", label: "Kesesuaian Pelabuhan", shortLabel: "Pelabuhan", icon: Anchor },
+  { key: "pub-pariwisata", label: "Zona Potensial Wisata", shortLabel: "Wisata", icon: Compass },
   { key: "pub-mitigasi", label: "Mitigasi Bencana", shortLabel: "Mitigasi", icon: ShieldAlert },
   { key: "pub-edukasi", label: "Edukasi Mitigasi", shortLabel: "Edukasi", icon: GraduationCap },
 ];
@@ -157,11 +160,22 @@ export function PublicShell({ active, onNavigate, onAdminLogin, children }: Publ
               />
             </div>
           </div>
-          <p className="max-w-lg text-[11.5px] leading-relaxed text-muted-foreground/85">
-            Sumber data spasial, batimetri &amp; parameter: <b>Indonavtech</b>,{" "}
-            <b>inaRISK (BNPB)</b>, <b>BIG</b>, <b>OpenStreetMap</b>, dan <b>BMKG</b>. Digunakan
-            sebagai informasi perencanaan dan mitigasi pesisir — bukan untuk navigasi pelayaran.
-          </p>
+          <div className="flex flex-col items-center gap-1.5 md:items-end">
+            <p className="max-w-lg text-[11.5px] leading-relaxed text-muted-foreground/85">
+              Sumber data spasial, batimetri &amp; parameter: <b>PT. Indonav Tech</b>,{" "}
+              <b>inaRISK (BNPB)</b>, <b>BIG</b>, <b>OpenStreetMap</b>, dan <b>BMKG</b>. Digunakan
+              sebagai informasi perencanaan pelabuhan dan mitigasi pesisir — bukan untuk navigasi
+              pelayaran.
+            </p>
+            <button
+              type="button"
+              onClick={() => onNavigate("pub-sumber-data")}
+              className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-primary underline-offset-2 hover:underline"
+            >
+              <BookOpen className="size-3.5" />
+              Sumber Data, Metode &amp; Lisensi
+            </button>
+          </div>
         </div>
       </footer>
     </div>

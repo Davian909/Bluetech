@@ -21,9 +21,11 @@ export type AdminMenuKey =
 export type PublicMenuKey =
   | "pub-beranda"
   | "pub-peta"
+  | "pub-pelabuhan"
   | "pub-pariwisata"
   | "pub-mitigasi"
-  | "pub-edukasi";
+  | "pub-edukasi"
+  | "pub-sumber-data";
 
 export type MenuKey = AdminMenuKey | PublicMenuKey;
 

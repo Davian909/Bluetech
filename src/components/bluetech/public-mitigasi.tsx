@@ -34,19 +34,33 @@ import {
   fetchPasangSurutDeret,
   fetchPasangSurutEkstrem,
   fetchZonaMitigasi,
+  fetchZonaWisata,
   formatTanggalSingkat,
   formatTanggalWaktuId,
   LOSARI_SURVEY_BATHY_CENTER,
+  resolveDestinationVisual,
   type LosariManifest,
   type PasangSurutDeretData,
   type PasangSurutEkstremData,
 } from "@/lib/losari-data";
+import type { BathymetryControlState } from "@/lib/batimetri-data";
 import {
-  DEFAULT_BATHY_STATE,
-  type BathymetryControlState,
-} from "@/lib/batimetri-data";
-import { LosariMapNoSsr } from "./losari-map-loader";
-import { BathymetryControlBar, BathymetryLegendSection } from "./bathymetry-layers";
+  LosariMapNoSsr,
+  type LosariGeoJsonLayer,
+  type LosariPointMarker,
+  type LosariRasterOverlay,
+} from "./losari-map-loader";
+import {
+  BathymetryLegendSection,
+  PortSuitabilityLegendSection,
+} from "./bathymetry-layers";
+import {
+  DataStatusPill,
+  loadStoredLayerState,
+  MapLayerPanel,
+  PUBLIC_HAZARD_OPTIONS,
+  type UnifiedMapLayerState,
+} from "./map-layer-panel";
 import { PublicLapor } from "./public-lapor";
 import { cn } from "@/lib/utils";
 
@@ -90,6 +104,7 @@ function BagianHeader({
 export function PublicMitigasi() {
   const [manifest, setManifest] = useState<LosariManifest | null>(null);
   const [mitigasiGeo, setMitigasiGeo] = useState<GeoJSON.FeatureCollection | null>(null);
+  const [wisataGeo, setWisataGeo] = useState<GeoJSON.FeatureCollection | null>(null);
   const [ekstrem, setEkstrem] = useState<PasangSurutEkstremData | null>(null);
   const [deret, setDeret] = useState<PasangSurutDeretData | null>(null);
 
@@ -99,7 +114,9 @@ export function PublicMitigasi() {
     "Bahaya Rendah": true,
     "Sempadan Pantai": true,
   });
-  const [bathyState, setBathyState] = useState<BathymetryControlState>(DEFAULT_BATHY_STATE);
+  const [layerState, setLayerState] = useState<UnifiedMapLayerState>(() =>
+    loadStoredLayerState("mitigasi"),
+  );
   const [focus, setFocus] = useState<{ lat: number; lon: number; zoom?: number; seq: number } | null>(null);
 
   // Kontrol grafik pasang surut
@@ -132,37 +149,129 @@ export function PublicMitigasi() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!layerState.showZonaWisata || wisataGeo) return;
+    let active = true;
+    fetchZonaWisata()
+      .then((z) => {
+        if (active) setWisataGeo(z);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [layerState.showZonaWisata, wisataGeo]);
+
   const filteredGeo = useMemo<GeoJSON.FeatureCollection | null>(() => {
-    if (!mitigasiGeo) return null;
+    if (!mitigasiGeo || !layerState.showZonaMitigasi) return null;
     return {
       ...mitigasiGeo,
       features: mitigasiGeo.features.filter(
         (f) => aktifZona[String(f.properties?.zona_mitigasi_bencana ?? "")] !== false,
       ),
     };
-  }, [mitigasiGeo, aktifZona]);
+  }, [mitigasiGeo, aktifZona, layerState.showZonaMitigasi]);
+
+  const bathyControlState = useMemo<BathymetryControlState>(
+    () => ({
+      enabled: layerState.showDepthShading || layerState.showContours || layerState.showSoundings,
+      showShading: layerState.showDepthShading,
+      showContours: layerState.showContours,
+      showSoundings: layerState.showSoundings,
+      opacity: layerState.depthShadingOpacity,
+    }),
+    [
+      layerState.showDepthShading,
+      layerState.showContours,
+      layerState.showSoundings,
+      layerState.depthShadingOpacity,
+    ],
+  );
+
+  const mapRasters = useMemo<LosariRasterOverlay[]>(() => {
+    if (!manifest) return [];
+    const out: LosariRasterOverlay[] = [];
+    if (layerState.showHazard) {
+      const r = manifest.rasters.find((x) => x.id === layerState.hazardId);
+      if (r) out.push({ id: r.id, url: r.url, bounds: r.bounds, opacity: layerState.hazardOpacity, zIndex: 210 });
+    }
+    if (layerState.showPotensiWisataRaster) {
+      const r = manifest.rasters.find((x) => x.id === "potensi_wisata");
+      if (r) out.push({ id: r.id, url: r.url, bounds: r.bounds, opacity: layerState.potensiWisataRasterOpacity, zIndex: 220 });
+    }
+    return out;
+  }, [
+    manifest,
+    layerState.showHazard,
+    layerState.hazardId,
+    layerState.hazardOpacity,
+    layerState.showPotensiWisataRaster,
+    layerState.potensiWisataRasterOpacity,
+  ]);
+
+  const extraGeojsons = useMemo<LosariGeoJsonLayer[]>(() => {
+    if (!layerState.showZonaWisata || !wisataGeo) return [];
+    return [
+      {
+        id: "mit-zona-wisata",
+        data: wisataGeo,
+        style: (f?: GeoJSON.Feature): L.PathOptions => {
+          const warna = (f?.properties?.warna as string) || "#0ea5e9";
+          return { color: warna, fillColor: warna, weight: 1.5, opacity: 0.9, fillOpacity: layerState.zonaWisataOpacity };
+        },
+      },
+    ];
+  }, [layerState.showZonaWisata, layerState.zonaWisataOpacity, wisataGeo]);
+
+  const markers = useMemo<LosariPointMarker[]>(() => {
+    if (!layerState.showTitikWisata || !manifest) return [];
+    return (manifest.vectors.ringkasan.atraksiWisata ?? []).map((a) => {
+      const vis = resolveDestinationVisual(a);
+      return {
+        id: `mit-attr-${a.id}`,
+        lat: a.lat,
+        lon: a.lon,
+        title: vis.title,
+        category: vis.category,
+        description: vis.description,
+        longDescription: vis.longDescription,
+        color: a.tourism === "museum" ? "#0f507a" : "#7c3aed",
+        glyph: a.tourism === "museum" ? "museum" : "art",
+        photo: vis.photo,
+        thumbnail: vis.thumbnail,
+        photoAlt: vis.alt,
+        credit: vis.credit,
+        dataStatus: "asli",
+      };
+    });
+  }, [layerState.showTitikWisata, manifest]);
 
   const geoKey = useMemo(
     () =>
       Object.entries(aktifZona)
         .filter(([, v]) => v)
         .map(([k]) => k)
-        .join("|"),
-    [aktifZona],
+        .join("|") + `-${Math.round(layerState.zonaMitigasiOpacity * 100)}`,
+    [aktifZona, layerState.zonaMitigasiOpacity],
   );
 
-  const geojsonStyle = useCallback((feature?: GeoJSON.Feature): L.PathOptions => {
-    const warna = (feature?.properties?.warna as string) || "#0284c7";
-    const isSempadan = feature?.properties?.zona_mitigasi_bencana === "Sempadan Pantai";
-    return {
-      color: warna,
-      fillColor: warna,
-      weight: isSempadan ? 2 : 1.6,
-      dashArray: isSempadan ? "5 4" : undefined,
-      opacity: 0.95,
-      fillOpacity: isSempadan ? 0.35 : 0.5,
-    };
-  }, []);
+  const geojsonStyle = useCallback(
+    (feature?: GeoJSON.Feature): L.PathOptions => {
+      const warna = (feature?.properties?.warna as string) || "#0284c7";
+      const isSempadan = feature?.properties?.zona_mitigasi_bencana === "Sempadan Pantai";
+      return {
+        color: warna,
+        fillColor: warna,
+        weight: isSempadan ? 2 : 1.6,
+        dashArray: isSempadan ? "5 4" : undefined,
+        opacity: 0.95,
+        fillOpacity: isSempadan
+          ? Math.max(0.2, layerState.zonaMitigasiOpacity - 0.13)
+          : layerState.zonaMitigasiOpacity,
+      };
+    },
+    [layerState.zonaMitigasiOpacity],
+  );
 
   const geojsonHoverTooltip = useCallback((feature: GeoJSON.Feature): string => {
     const p = feature.properties || {};
@@ -276,46 +385,95 @@ export function PublicMitigasi() {
             </div>
           </div>
 
-          <BathymetryControlBar
-            state={bathyState}
-            onChange={setBathyState}
-            onFocusSurvey={() => {
-              setBathyState((s) => ({ ...s, enabled: true }));
-              setFocus({
-                lat: LOSARI_SURVEY_BATHY_CENTER[0],
-                lon: LOSARI_SURVEY_BATHY_CENTER[1],
-                zoom: 16,
-                seq: Date.now(),
-              });
-            }}
-          />
+          <div className="grid gap-4 lg:grid-cols-[320px_1fr]">
+            <MapLayerPanel
+              menuId="mitigasi"
+              state={layerState}
+              onChange={setLayerState}
+              onFocusBathymetry={() =>
+                setFocus({
+                  lat: LOSARI_SURVEY_BATHY_CENTER[0],
+                  lon: LOSARI_SURVEY_BATHY_CENTER[1],
+                  zoom: 16,
+                  seq: Date.now(),
+                })
+              }
+            />
 
-          <LosariMapNoSsr
-            height="520px"
-            geojson={filteredGeo}
-            geojsonKey={`mitigasi-${geoKey}`}
-            geojsonStyle={geojsonStyle}
-            geojsonHoverTooltip={geojsonHoverTooltip}
-            bathymetry={bathyState}
-            focus={focus}
-            bottomRightSlot={
-              <div className="max-h-[290px] overflow-y-auto rounded-xl border border-border/80 bg-white/95 p-3 shadow-md backdrop-blur-sm dark:bg-ocean-900/95">
-                <p className="text-[10.5px] font-bold uppercase tracking-wide text-muted-foreground">
-                  Legenda Zona Mitigasi
-                </p>
-                <div className="mt-1.5 flex flex-col gap-1 text-[11px] text-foreground">
-                  {zonaRingkasan.map((z) => (
-                    <span key={z.zona} className="flex items-center gap-2">
-                      <span className="h-2.5 w-3.5 rounded-[3px]" style={{ backgroundColor: z.warna }} />
-                      {z.zona} ({z.luasHa.toLocaleString("id-ID")} Ha)
-                    </span>
-                  ))}
-                </div>
-                {/* Legenda Batimetri menyatu di bawah legenda Zona Mitigasi */}
-                {bathyState.enabled ? <BathymetryLegendSection compact dividerTop /> : null}
-              </div>
-            }
-          />
+            <LosariMapNoSsr
+              height="520px"
+              rasters={mapRasters}
+              geojson={filteredGeo}
+              geojsonKey={`mitigasi-${geoKey}`}
+              geojsonStyle={geojsonStyle}
+              geojsonHoverTooltip={geojsonHoverTooltip}
+              extraGeojsons={extraGeojsons}
+              markers={markers}
+              bathymetry={bathyControlState}
+              portSuitability={{
+                enabled: layerState.showPortSuitability,
+                ukcPct: layerState.ukcPct,
+                opacity: layerState.portSuitabilityOpacity,
+              }}
+              focus={focus}
+              bottomRightSlot={
+                layerState.showZonaMitigasi ||
+                bathyControlState.enabled ||
+                layerState.showPortSuitability ||
+                layerState.showHazard ? (
+                  <div className="max-h-[290px] overflow-y-auto rounded-xl border border-border/80 bg-white/95 p-3 shadow-md backdrop-blur-sm dark:bg-ocean-900/95">
+                    {layerState.showZonaMitigasi ? (
+                      <>
+                        <div className="flex items-center justify-between gap-1.5">
+                          <p className="text-[10.5px] font-bold tracking-wide text-muted-foreground uppercase">
+                            Legenda Zona Mitigasi
+                          </p>
+                          <DataStatusPill status="olahan" />
+                        </div>
+                        <div className="mt-1.5 flex flex-col gap-1 text-[11px] text-foreground">
+                          {zonaRingkasan.map((z) => (
+                            <span key={z.zona} className="flex items-center gap-2">
+                              <span
+                                className="h-2.5 w-3.5 rounded-[3px]"
+                                style={{ backgroundColor: z.warna }}
+                              />
+                              {z.zona} ({z.luasHa.toLocaleString("id-ID")} Ha)
+                            </span>
+                          ))}
+                        </div>
+                      </>
+                    ) : null}
+                    {layerState.showHazard ? (
+                      <div className="mt-1.5 border-t border-border/60 pt-1.5 text-[10.5px] font-semibold text-foreground">
+                        Bahaya:{" "}
+                        {PUBLIC_HAZARD_OPTIONS.find((o) => o.id === layerState.hazardId)?.label}
+                      </div>
+                    ) : null}
+                    {layerState.showPortSuitability ? (
+                      <PortSuitabilityLegendSection
+                        compact
+                        ukcPct={layerState.ukcPct}
+                        dividerTop={layerState.showZonaMitigasi || layerState.showHazard}
+                      />
+                    ) : null}
+                    {bathyControlState.enabled ? (
+                      <BathymetryLegendSection
+                        compact
+                        dividerTop={
+                          layerState.showZonaMitigasi ||
+                          layerState.showHazard ||
+                          layerState.showPortSuitability
+                        }
+                        showShading={layerState.showDepthShading}
+                        showContours={layerState.showContours}
+                        showSoundings={layerState.showSoundings}
+                      />
+                    ) : null}
+                  </div>
+                ) : null
+              }
+            />
+          </div>
         </div>
 
         {/* Kartu arahan per zona mitigasi */}

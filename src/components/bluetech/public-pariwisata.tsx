@@ -30,12 +30,24 @@ import {
   type AtraksiItem,
   type LosariManifest,
 } from "@/lib/losari-data";
+import type { BathymetryControlState } from "@/lib/batimetri-data";
 import {
-  DEFAULT_BATHY_STATE,
-  type BathymetryControlState,
-} from "@/lib/batimetri-data";
-import { LosariMapNoSsr, type LosariPointMarker } from "./losari-map-loader";
-import { BathymetryControlBar, BathymetryLegendSection } from "./bathymetry-layers";
+  LosariMapNoSsr,
+  type LosariGeoJsonLayer,
+  type LosariPointMarker,
+  type LosariRasterOverlay,
+} from "./losari-map-loader";
+import {
+  BathymetryLegendSection,
+  PortSuitabilityLegendSection,
+} from "./bathymetry-layers";
+import {
+  DataStatusPill,
+  loadStoredLayerState,
+  MapLayerPanel,
+  type UnifiedMapLayerState,
+} from "./map-layer-panel";
+import { fetchZonaMitigasi } from "@/lib/losari-data";
 import { cn } from "@/lib/utils";
 
 type FilterKelas = "Semua" | "Tinggi" | "Sedang" | "Rendah";
@@ -51,10 +63,12 @@ function escapeHtml(text: string): string {
 export function PublicPariwisata({ onNavigate }: { onNavigate: (key: MenuKey) => void }) {
   const [manifest, setManifest] = useState<LosariManifest | null>(null);
   const [zonaGeo, setZonaGeo] = useState<GeoJSON.FeatureCollection | null>(null);
+  const [zonaMitigasiGeo, setZonaMitigasiGeo] = useState<GeoJSON.FeatureCollection | null>(null);
   const [liveAtraksi, setLiveAtraksi] = useState<AtraksiItem[] | null>(null);
   const [filterKelas, setFilterKelas] = useState<FilterKelas>("Semua");
-  const [tampilAtraksi, setTampilAtraksi] = useState(true);
-  const [bathyState, setBathyState] = useState<BathymetryControlState>(DEFAULT_BATHY_STATE);
+  const [layerState, setLayerState] = useState<UnifiedMapLayerState>(() =>
+    loadStoredLayerState("wisata"),
+  );
   const [focus, setFocus] = useState<{ lat: number; lon: number; zoom?: number; seq: number } | null>(null);
   const [sorotId, setSorotId] = useState<string | null>(null);
 
@@ -107,6 +121,20 @@ export function PublicPariwisata({ onNavigate }: { onNavigate: (key: MenuKey) =>
     };
   }, []);
 
+  // Lazy-load zona mitigasi hanya bila pengguna menyalakannya di panel layer
+  useEffect(() => {
+    if (!layerState.showZonaMitigasi || zonaMitigasiGeo) return;
+    let active = true;
+    fetchZonaMitigasi()
+      .then((z) => {
+        if (active) setZonaMitigasiGeo(z);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [layerState.showZonaMitigasi, zonaMitigasiGeo]);
+
   const atraksiEnriched = useMemo(() => {
     const raw = liveAtraksi ?? manifest?.vectors.ringkasan.atraksiWisata ?? [];
     return raw.map((a) => {
@@ -116,22 +144,83 @@ export function PublicPariwisata({ onNavigate }: { onNavigate: (key: MenuKey) =>
         displayTitle: vis.title,
         displayCategory: vis.category,
         displayDescription: vis.description,
+        displayLongDescription: vis.longDescription,
         photo: vis.photo,
+        thumbnail: vis.thumbnail,
+        alt: vis.alt,
+        credit: vis.credit,
       };
     });
   }, [liveAtraksi, manifest]);
 
   const filteredGeo = useMemo<GeoJSON.FeatureCollection | null>(() => {
-    if (!zonaGeo) return null;
+    if (!zonaGeo || !layerState.showZonaWisata) return null;
     if (filterKelas === "Semua") return zonaGeo;
     return {
       ...zonaGeo,
       features: zonaGeo.features.filter((f) => f.properties?.kelas === filterKelas),
     };
-  }, [zonaGeo, filterKelas]);
+  }, [zonaGeo, filterKelas, layerState.showZonaWisata]);
+
+  const bathyControlState = useMemo<BathymetryControlState>(
+    () => ({
+      enabled: layerState.showDepthShading || layerState.showContours || layerState.showSoundings,
+      showShading: layerState.showDepthShading,
+      showContours: layerState.showContours,
+      showSoundings: layerState.showSoundings,
+      opacity: layerState.depthShadingOpacity,
+    }),
+    [
+      layerState.showDepthShading,
+      layerState.showContours,
+      layerState.showSoundings,
+      layerState.depthShadingOpacity,
+    ],
+  );
+
+  const mapRasters = useMemo<LosariRasterOverlay[]>(() => {
+    if (!manifest) return [];
+    const out: LosariRasterOverlay[] = [];
+    if (layerState.showHazard) {
+      const r = manifest.rasters.find((x) => x.id === layerState.hazardId);
+      if (r) out.push({ id: r.id, url: r.url, bounds: r.bounds, opacity: layerState.hazardOpacity, zIndex: 210 });
+    }
+    if (layerState.showPotensiWisataRaster) {
+      const r = manifest.rasters.find((x) => x.id === "potensi_wisata");
+      if (r) out.push({ id: r.id, url: r.url, bounds: r.bounds, opacity: layerState.potensiWisataRasterOpacity, zIndex: 220 });
+    }
+    return out;
+  }, [
+    manifest,
+    layerState.showHazard,
+    layerState.hazardId,
+    layerState.hazardOpacity,
+    layerState.showPotensiWisataRaster,
+    layerState.potensiWisataRasterOpacity,
+  ]);
+
+  const extraGeojsons = useMemo<LosariGeoJsonLayer[]>(() => {
+    if (!layerState.showZonaMitigasi || !zonaMitigasiGeo) return [];
+    return [
+      {
+        id: "wisata-zona-mitigasi",
+        data: zonaMitigasiGeo,
+        style: (f?: GeoJSON.Feature): L.PathOptions => {
+          const warna = (f?.properties?.warna as string) || "#ef4444";
+          return {
+            color: warna,
+            fillColor: warna,
+            weight: 1.5,
+            opacity: 0.9,
+            fillOpacity: layerState.zonaMitigasiOpacity,
+          };
+        },
+      },
+    ];
+  }, [layerState.showZonaMitigasi, layerState.zonaMitigasiOpacity, zonaMitigasiGeo]);
 
   const markers = useMemo<LosariPointMarker[]>(() => {
-    if (!tampilAtraksi) return [];
+    if (!layerState.showTitikWisata) return [];
     return atraksiEnriched.map((a) => ({
       id: a.id,
       lat: a.lat,
@@ -139,24 +228,31 @@ export function PublicPariwisata({ onNavigate }: { onNavigate: (key: MenuKey) =>
       title: a.displayTitle,
       category: a.displayCategory,
       description: a.displayDescription,
+      longDescription: a.displayLongDescription,
       color: a.tourism === "museum" ? "#0f507a" : "#7c3aed",
       glyph: a.tourism === "museum" ? "museum" : "art",
       photo: a.photo,
-      photoAlt: a.displayTitle,
+      thumbnail: a.thumbnail,
+      photoAlt: a.alt,
+      credit: a.credit,
       extra: a.operator ? `Pengelola: ${a.operator}` : null,
+      dataStatus: "asli",
     }));
-  }, [atraksiEnriched, tampilAtraksi]);
+  }, [atraksiEnriched, layerState.showTitikWisata]);
 
-  const geojsonStyle = useCallback((feature?: GeoJSON.Feature): L.PathOptions => {
-    const warna = (feature?.properties?.warna as string) || "#0ea5e9";
-    return {
-      color: warna,
-      fillColor: warna,
-      weight: 1.8,
-      opacity: 0.95,
-      fillOpacity: 0.45,
-    };
-  }, []);
+  const geojsonStyle = useCallback(
+    (feature?: GeoJSON.Feature): L.PathOptions => {
+      const warna = (feature?.properties?.warna as string) || "#0ea5e9";
+      return {
+        color: warna,
+        fillColor: warna,
+        weight: 1.8,
+        opacity: 0.95,
+        fillOpacity: layerState.zonaWisataOpacity,
+      };
+    },
+    [layerState.zonaWisataOpacity],
+  );
 
   const geojsonHoverTooltip = useCallback((feature: GeoJSON.Feature): string => {
     const p = feature.properties || {};
@@ -187,7 +283,7 @@ export function PublicPariwisata({ onNavigate }: { onNavigate: (key: MenuKey) =>
   const totalLuasHa = zonaRingkasan.reduce((acc, z) => acc + z.luasHa, 0);
 
   const lihatAtraksi = (a: (typeof atraksiEnriched)[number]) => {
-    setTampilAtraksi(true);
+    setLayerState((s) => ({ ...s, showTitikWisata: true }));
     setSorotId(a.id);
     setFocus({ lat: a.lat, lon: a.lon, zoom: 16, seq: Date.now() });
     requestAnimationFrame(() => {
@@ -196,7 +292,6 @@ export function PublicPariwisata({ onNavigate }: { onNavigate: (key: MenuKey) =>
   };
 
   const focusBathy = () => {
-    setBathyState((s) => ({ ...s, enabled: true }));
     setFocus({
       lat: LOSARI_SURVEY_BATHY_CENTER[0],
       lon: LOSARI_SURVEY_BATHY_CENTER[1],
@@ -312,60 +407,113 @@ export function PublicPariwisata({ onNavigate }: { onNavigate: (key: MenuKey) =>
 
             <button
               type="button"
-              onClick={() => setTampilAtraksi((v) => !v)}
+              onClick={() => setLayerState((s) => ({ ...s, showTitikWisata: !s.showTitikWisata }))}
               className={cn(
                 "rounded-xl border px-3 py-1.5 text-[12px] font-semibold transition-colors",
-                tampilAtraksi
+                layerState.showTitikWisata
                   ? "border-reef-600 bg-reef-600 text-white"
                   : "border-border bg-card text-muted-foreground hover:text-foreground",
               )}
             >
-              {tampilAtraksi ? "Titik Destinasi: Aktif" : "Titik Destinasi: Sembunyi"}
+              {layerState.showTitikWisata ? "Titik Destinasi: Aktif" : "Titik Destinasi: Sembunyi"}
             </button>
           </div>
         </div>
 
-        {/* Kontrol layer Batimetri bersama */}
-        <BathymetryControlBar state={bathyState} onChange={setBathyState} onFocusSurvey={focusBathy} />
+        {/* Panel Layer Terpadu (4.3) + Peta */}
+        <div className="grid gap-4 lg:grid-cols-[320px_1fr]">
+          <MapLayerPanel
+            menuId="wisata"
+            state={layerState}
+            onChange={setLayerState}
+            onFocusBathymetry={focusBathy}
+          />
 
-        <LosariMapNoSsr
-          height="540px"
-          geojson={filteredGeo}
-          geojsonKey={`wisata-${filterKelas}`}
-          geojsonStyle={geojsonStyle}
-          geojsonHoverTooltip={geojsonHoverTooltip}
-          bathymetry={bathyState}
-          markers={markers}
-          focus={focus}
-          bottomRightSlot={
-            <div className="max-h-[290px] overflow-y-auto rounded-xl border border-border/80 bg-white/95 p-3 shadow-md backdrop-blur-sm dark:bg-ocean-900/95">
-              <p className="text-[10.5px] font-bold uppercase tracking-wide text-muted-foreground">
-                Legenda Zona Wisata
-              </p>
-              <div className="mt-1.5 flex flex-col gap-1 text-[11px] text-foreground">
-                {zonaRingkasan.map((z) => (
-                  <span key={z.kelas} className="flex items-center gap-2">
-                    <span className="h-2.5 w-3.5 rounded-[3px]" style={{ backgroundColor: z.warna }} />
-                    Potensi {z.kelas} ({z.luasHa.toLocaleString("id-ID")} Ha)
-                  </span>
-                ))}
-                {tampilAtraksi ? (
-                  <div className="mt-1 flex flex-col gap-1 border-t border-border/50 pt-1">
-                    <span className="flex items-center gap-2">
-                      <span className="size-2.5 rounded-full bg-[#0f507a]" /> Museum ({atraksiEnriched.filter((a) => a.tourism === "museum").length} titik)
-                    </span>
-                    <span className="flex items-center gap-2">
-                      <span className="size-2.5 rounded-full bg-[#7c3aed]" /> Destinasi &amp; Karya Seni ({atraksiEnriched.filter((a) => a.tourism !== "museum").length} titik)
-                    </span>
-                  </div>
-                ) : null}
-              </div>
+          <LosariMapNoSsr
+            height="540px"
+            rasters={mapRasters}
+            geojson={filteredGeo}
+            geojsonKey={`wisata-${filterKelas}-${Math.round(layerState.zonaWisataOpacity * 100)}`}
+            geojsonStyle={geojsonStyle}
+            geojsonHoverTooltip={geojsonHoverTooltip}
+            extraGeojsons={extraGeojsons}
+            bathymetry={bathyControlState}
+            portSuitability={{
+              enabled: layerState.showPortSuitability,
+              ukcPct: layerState.ukcPct,
+              opacity: layerState.portSuitabilityOpacity,
+            }}
+            markers={markers}
+            focus={focus}
+            bottomRightSlot={
+              layerState.showZonaWisata ||
+              layerState.showTitikWisata ||
+              bathyControlState.enabled ||
+              layerState.showPortSuitability ? (
+                <div className="max-h-[290px] overflow-y-auto rounded-xl border border-border/80 bg-white/95 p-3 shadow-md backdrop-blur-sm dark:bg-ocean-900/95">
+                  {layerState.showZonaWisata || layerState.showTitikWisata ? (
+                    <>
+                      <div className="flex items-center justify-between gap-1.5">
+                        <p className="text-[10px] font-bold tracking-wide text-muted-foreground uppercase">
+                          Legenda Zona Wisata
+                        </p>
+                        <DataStatusPill status="olahan" />
+                      </div>
+                      <div className="mt-1.5 flex flex-col gap-1 text-[11px] text-foreground">
+                        {layerState.showZonaWisata
+                          ? zonaRingkasan.map((z) => (
+                              <span key={z.kelas} className="flex items-center gap-2">
+                                <span
+                                  className="h-2.5 w-3.5 rounded-[3px]"
+                                  style={{ backgroundColor: z.warna }}
+                                />
+                                Potensi {z.kelas} ({z.luasHa.toLocaleString("id-ID")} Ha)
+                              </span>
+                            ))
+                          : null}
+                        {layerState.showTitikWisata ? (
+                          <div className="mt-1 flex flex-col gap-1 border-t border-border/50 pt-1">
+                            <span className="flex items-center gap-2">
+                              <span className="size-2.5 rounded-full bg-[#0f507a]" /> Museum (
+                              {atraksiEnriched.filter((a) => a.tourism === "museum").length} titik)
+                            </span>
+                            <span className="flex items-center gap-2">
+                              <span className="size-2.5 rounded-full bg-[#7c3aed]" /> Destinasi &amp;
+                              Karya Seni (
+                              {atraksiEnriched.filter((a) => a.tourism !== "museum").length} titik)
+                            </span>
+                          </div>
+                        ) : null}
+                      </div>
+                    </>
+                  ) : null}
 
-              {/* Legenda Batimetri menyatu di bawah legenda Zona Wisata */}
-              {bathyState.enabled ? <BathymetryLegendSection compact dividerTop /> : null}
-            </div>
-          }
-        />
+                  {layerState.showPortSuitability ? (
+                    <PortSuitabilityLegendSection
+                      compact
+                      ukcPct={layerState.ukcPct}
+                      dividerTop={layerState.showZonaWisata || layerState.showTitikWisata}
+                    />
+                  ) : null}
+
+                  {bathyControlState.enabled ? (
+                    <BathymetryLegendSection
+                      compact
+                      dividerTop={
+                        layerState.showZonaWisata ||
+                        layerState.showTitikWisata ||
+                        layerState.showPortSuitability
+                      }
+                      showShading={layerState.showDepthShading}
+                      showContours={layerState.showContours}
+                      showSoundings={layerState.showSoundings}
+                    />
+                  ) : null}
+                </div>
+              ) : null
+            }
+          />
+        </div>
       </section>
 
       {/* Penjelasan detail 3 kelas zona */}
@@ -420,11 +568,12 @@ export function PublicPariwisata({ onNavigate }: { onNavigate: (key: MenuKey) =>
                 <div>
                   {/* Foto destinasi (object-cover agar potret maupun lanskap rapi) */}
                   <div className="relative aspect-[16/10] w-full overflow-hidden bg-secondary">
-                    {a.photo ? (
+                    {a.thumbnail || a.photo ? (
                       <img
-                        src={a.photo}
-                        alt={a.displayTitle}
+                        src={a.thumbnail || a.photo || ""}
+                        alt={a.alt}
                         loading="lazy"
+                        decoding="async"
                         className="size-full object-cover transition-transform duration-300 hover:scale-105"
                       />
                     ) : (

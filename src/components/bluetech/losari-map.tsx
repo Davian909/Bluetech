@@ -34,6 +34,7 @@ import {
   NauticalChartChromeOverlays,
   PortSuitabilityOverlayLayer,
 } from "./bathymetry-layers";
+import { DestinationCardContent } from "./destination-card";
 
 export type LosariBasemap = "standard" | "satelit" | "nautical";
 
@@ -221,6 +222,170 @@ function MapController({
   return null;
 }
 
+/** Marker destinasi/titik dengan kartu HOVER berfoto (delay ~150 ms, fokus keyboard, Esc tutup) & popup KLIK pin. */
+function InteractivePointMarker({ marker: m }: { marker: LosariPointMarker }) {
+  const markerRef = useRef<L.Marker | null>(null);
+  const openTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hasRichCard = Boolean(m.photo || m.thumbnail || m.glyph === "museum" || m.glyph === "art");
+
+  const clearTimers = useCallback(() => {
+    if (openTimerRef.current) {
+      clearTimeout(openTimerRef.current);
+      openTimerRef.current = null;
+    }
+    if (closeTimerRef.current) {
+      clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    const marker = markerRef.current;
+    if (!marker) return;
+    const el = marker.getElement();
+    if (!el) return;
+
+    const onFocus = () => {
+      clearTimers();
+      if (!marker.isPopupOpen()) {
+        openTimerRef.current = setTimeout(() => marker.openTooltip(), 150);
+      }
+    };
+    const onBlur = () => {
+      clearTimers();
+      closeTimerRef.current = setTimeout(() => marker.closeTooltip(), 120);
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        clearTimers();
+        marker.closeTooltip();
+        marker.closePopup();
+      } else if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        clearTimers();
+        marker.closeTooltip();
+        marker.openPopup();
+      }
+    };
+
+    el.setAttribute("tabindex", "0");
+    el.setAttribute("role", "button");
+    el.setAttribute("aria-label", `${m.title} (${m.category}) — tekan Enter untuk detail`);
+    el.addEventListener("focus", onFocus);
+    el.addEventListener("blur", onBlur);
+    el.addEventListener("keydown", onKeyDown);
+
+    return () => {
+      clearTimers();
+      el.removeEventListener("focus", onFocus);
+      el.removeEventListener("blur", onBlur);
+      el.removeEventListener("keydown", onKeyDown);
+    };
+  }, [m.title, m.category, clearTimers]);
+
+  useEffect(() => {
+    const onEsc = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      clearTimers();
+      markerRef.current?.closeTooltip();
+      markerRef.current?.closePopup();
+    };
+    window.addEventListener("keydown", onEsc);
+    return () => window.removeEventListener("keydown", onEsc);
+  }, [clearTimers]);
+
+  return (
+    <Marker
+      ref={markerRef}
+      position={[m.lat, m.lon]}
+      icon={createMarkerIcon(m.color, m.glyph)}
+      zIndexOffset={520}
+      keyboard
+      title={m.title}
+      eventHandlers={{
+        mouseover: (e) => {
+          clearTimers();
+          const mk = e.target as L.Marker;
+          mk.closeTooltip();
+          if (!mk.isPopupOpen()) {
+            openTimerRef.current = setTimeout(() => {
+              if (!mk.isPopupOpen()) mk.openTooltip();
+            }, 150);
+          }
+        },
+        mouseout: (e) => {
+          clearTimers();
+          const mk = e.target as L.Marker;
+          closeTimerRef.current = setTimeout(() => mk.closeTooltip(), 120);
+        },
+        click: (e) => {
+          clearTimers();
+          (e.target as L.Marker).closeTooltip();
+        },
+      }}
+    >
+      <Tooltip direction="top" offset={[0, -20]} opacity={0.99} className="losari-hover-tooltip">
+        {hasRichCard ? (
+          <DestinationCardContent
+            mode="hover"
+            title={m.title}
+            category={m.category}
+            description={m.description}
+            color={m.color}
+            photo={m.photo}
+            thumbnail={m.thumbnail}
+            alt={m.photoAlt}
+            dataStatus={m.dataStatus}
+          />
+        ) : (
+          <div className="min-w-[170px] max-w-[230px]">
+            <p className="text-[11px] font-semibold tracking-wide text-ocean-500 uppercase">
+              {m.category}
+            </p>
+            <p className="text-[12.5px] font-bold text-ocean-900">{m.title}</p>
+            <p className="mt-0.5 text-[11px] leading-snug text-ocean-700">{m.description}</p>
+          </div>
+        )}
+      </Tooltip>
+      <Popup maxWidth={290}>
+        {hasRichCard ? (
+          <DestinationCardContent
+            mode="pinned"
+            title={m.title}
+            category={m.category}
+            description={m.description}
+            longDescription={m.longDescription}
+            color={m.color}
+            photo={m.photo}
+            thumbnail={m.thumbnail}
+            alt={m.photoAlt}
+            extra={m.extra}
+            credit={m.credit}
+            coordText={fmtCoord(m.lat, m.lon)}
+            dataStatus={m.dataStatus}
+          />
+        ) : (
+          <div className="w-[245px] text-[12px] leading-snug text-ocean-900">
+            <span
+              className="inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold text-white"
+              style={{ backgroundColor: m.color }}
+            >
+              {m.category}
+            </span>
+            <p className="mt-1.5 text-[13.5px] font-bold">{m.title}</p>
+            <p className="mt-1 text-ocean-700">{m.description}</p>
+            {m.extra ? <p className="mt-1 text-[11px] text-ocean-500">{m.extra}</p> : null}
+            <p className="mt-2 rounded bg-ocean-50 px-2 py-1 font-mono text-[10.5px] text-ocean-700">
+              {fmtCoord(m.lat, m.lon)}
+            </p>
+          </div>
+        )}
+      </Popup>
+    </Marker>
+  );
+}
+
 /* ---------------- Komponen Utama ---------------- */
 
 export function LosariMap({
@@ -378,50 +543,9 @@ export function LosariMap({
           />
         ))}
 
-        {/* Marker titik atraksi / mitigasi dengan hover tooltip & popup klik berfoto */}
+        {/* Marker titik atraksi / mitigasi dengan kartu hover berfoto (delay 150ms) & popup klik pin */}
         {markers.map((m) => (
-          <Marker
-            key={m.id}
-            position={[m.lat, m.lon]}
-            icon={createMarkerIcon(m.color, m.glyph)}
-            zIndexOffset={520}
-          >
-            <Tooltip direction="top" offset={[0, -14]} opacity={0.97} className="losari-hover-tooltip">
-              <div className="min-w-[170px] max-w-[230px]">
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-ocean-500">
-                  {m.category}
-                </p>
-                <p className="text-[12.5px] font-bold text-ocean-900">{m.title}</p>
-                <p className="mt-0.5 text-[11px] leading-snug text-ocean-700">{m.description}</p>
-              </div>
-            </Tooltip>
-            <Popup maxWidth={280}>
-              <div className="w-[245px] text-[12px] leading-snug text-ocean-900">
-                {m.photo ? (
-                  <div className="mb-2 overflow-hidden rounded-lg border border-black/10 bg-ocean-50">
-                    <img
-                      src={m.photo}
-                      alt={m.photoAlt || m.title}
-                      loading="lazy"
-                      className="h-[132px] w-full object-cover"
-                    />
-                  </div>
-                ) : null}
-                <span
-                  className="inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold text-white"
-                  style={{ backgroundColor: m.color }}
-                >
-                  {m.category}
-                </span>
-                <p className="mt-1.5 text-[13.5px] font-bold">{m.title}</p>
-                <p className="mt-1 text-ocean-700">{m.description}</p>
-                {m.extra ? <p className="mt-1 text-[11px] text-ocean-500">{m.extra}</p> : null}
-                <p className="mt-2 rounded bg-ocean-50 px-2 py-1 font-mono text-[10.5px] text-ocean-700">
-                  {fmtCoord(m.lat, m.lon)}
-                </p>
-              </div>
-            </Popup>
-          </Marker>
+          <InteractivePointMarker key={m.id} marker={m} />
         ))}
       </MapContainer>
 

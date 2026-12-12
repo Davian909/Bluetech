@@ -66,3 +66,26 @@ Dokumen ini mencatat laporan setiap tahap pengerjaan sesuai protokol (Tahap 1 s.
 6. **Masalah, Risiko & Sisa Kerja:** Integrasi Panel Layer Terpadu, halaman baru Kesesuaian Pelabuhan, thumbnail & kartu hover destinasi berfoto dikerjakan pada Tahap 4.
 7. **Perlu Konfirmasi Pengguna:** Tidak ada hambatan; otomatis lanjut ke Tahap 4.
 8. **Branch & Commit:** Branch `fitur-batimetri` — commit: `Tahap 3: Tambah konfigurasi & data Kesesuaian Pelabuhan (UKC 10/15/20%) serta Panel Layer Terpadu 4.3`.
+
+---
+
+## LAPORAN TAHAP 4 — Seluruh Menu Publik, Kesesuaian Pelabuhan & Kartu Destinasi Berfoto (4.1–4.4)
+
+1. **Ringkasan:** Membangun halaman baru **Kesesuaian Perairan untuk Pelabuhan** (`public-pelabuhan.tsx`, dipasang tepat setelah Peta Interaktif) lengkap dengan pemilih UKC 10%/15%/20%, peta batimetri + zona kesesuaian, info klik detail, matriks sensitivitas, dan akordeon ringkas Sumber Data & Metode; mengintegrasikan **1 Panel Layer Terpadu (`MapLayerPanel`)** ke keempat menu peta (`Peta Interaktif`, `Kesesuaian Pelabuhan`, `Zona Potensial Wisata`, `Mitigasi Bencana`); menghasilkan 8 thumbnail 480 px (`public/images/destinasi/thumb/`, total 177,9 KB) lewat `sharp` tanpa mengubah foto asli; membangun registry `src/lib/destinasi.ts` + kartu hover/klik destinasi berfoto (`destination-card.tsx`, delay ~150 ms, skeleton, fallback netral, fokus keyboard & `Esc`); serta memperbarui Beranda & judul aplikasi menyoroti Kesesuaian Pelabuhan & Mitigasi Bencana sambil mempertahankan seluruh blok mitra **Indonavtech** utuh.
+2. **Checklist:**
+   - Menu & halaman baru **Kesesuaian Pelabuhan** (4.2) | Selesai | UKC 10/15/20%, query klik, jarak sounding, penanganan darat/kering/luar cakupan, penafian, tanpa fitur/kata "jalur"/"alur-pelayaran".
+   - **Peta Interaktif** dengan 1 peta + Panel Layer Terpadu 4.3 + toggle Kesesuaian & tautan *"Buka di Kesesuaian Pelabuhan"* | Selesai | Lazy-load layer berat, default 4.3, Mode Peta Laut.
+   - **Zona Potensial Wisata** + thumbnail 480 px + kartu hover berfoto (delay 150 ms) & klik pin (4.4) | Selesai | `src/lib/destinasi.ts`, `scripts/prepare_destinasi_thumbs.mjs`, `destination-card.tsx`.
+   - **Mitigasi Bencana** dengan Panel Layer Terpadu 4.3 + batimetri | Selesai | Default zona mitigasi + kontur + soundings ON; Lapor Masyarakat & pasut tetap aktif.
+   - **Beranda** & judul aplikasi | Selesai | Sorotan Kesesuaian Pelabuhan & Mitigasi Bencana, kartu ringkasan baru, blok Indonavtech tetap utuh.
+3. **File:**
+   - Dibuat: `scripts/prepare_destinasi_thumbs.mjs`, `public/images/destinasi/thumb/*.jpg` (8 file, 177,9 KB), `src/lib/destinasi.ts`, `src/components/bluetech/destination-card.tsx`, `src/components/bluetech/public-pelabuhan.tsx`
+   - Diubah: `src/lib/losari-data.ts`, `src/lib/bluetech-data.ts`, `src/app/layout.tsx`, `src/components/bluetech/losari-map.tsx`, `src/components/bluetech/public-shell.tsx`, `src/components/bluetech/app-shell.tsx`, `src/components/bluetech/public-peta.tsx`, `src/components/bluetech/public-pariwisata.tsx`, `src/components/bluetech/public-mitigasi.tsx`, `src/components/bluetech/public-beranda.tsx`, `docs/LAPORAN-PENGERJAAN.md`
+   - Dihapus: tidak ada
+4. **Keputusan & Asumsi:**
+   - `VERIFIED`: 8 thumbnail 480×300 px berukuran 9,5–28,7 KB (semua ≤ 60 KB, total 177,9 KB); foto asli tidak diubah; kredit foto dikecualikan sesuai keputusan pengguna; tidak ada fitur rute/jalur.
+   - `ASSUMPTION`: 2 titik OSM tanpa nama (`atr-3`, `atr-5`) ditandai `verified: false` di `src/lib/destinasi.ts` dengan catatan hasil verifikasi manual pemilik proyek.
+5. **Tes:** `prepare_destinasi_thumbs.mjs` berhasil (exit 0); ESLint pada seluruh file Tahap 4 dijalankan sebelum commit.
+6. **Masalah, Risiko & Sisa Kerja:** Tautan *"Sumber Data, Metode & Lisensi"* di footer dan akordeon Pelabuhan saat ini mengarah ke `pub-sumber-data` yang langsung dibangun di Tahap 5.
+7. **Perlu Konfirmasi Pengguna:** Tidak ada hambatan; otomatis lanjut ke Tahap 5.
+8. **Branch & Commit:** Branch `fitur-batimetri` — commit: `Tahap 4: Bangun menu Kesesuaian Pelabuhan, Panel Layer di 4 menu, thumbnail & kartu hover destinasi`.
