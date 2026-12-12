@@ -487,8 +487,8 @@ export function LosariAnalysisPanel({
             <b>Keterbukaan sumber data analisis:</b> Indikator <b>Kedalaman Perairan</b> dan{" "}
             <b>Kemiringan Dasar</b> (<span className="font-semibold text-reef-700 dark:text-reef-300">Data Asli</span>)
             dihitung langsung dari batimetri survei USV &amp; DEM Pantai Losari — PT. Indonav Tech
-            (cakupan 365 × 360 m, datum LLWS, RMSE Excel vs DEM{" "}
-            {summary.sources.crossCheck.rmseM !== null ? `${(summary.sources.crossCheck.rmseM * 100).toFixed(1)} cm` : "—"}).
+            (cakupan survei terbatas 365 × 360 m, datum LLWS; uji konsistensi internal Excel vs DEM{" "}
+            {summary.sources.crossCheck.rmseM !== null ? `${(summary.sources.crossCheck.rmseM * 100).toFixed(1)} cm` : "—"}, bukan validasi independen).
             Sepuluh indikator pelengkap lainnya (gelombang, arus, angin, ekosistem, jarak pantai/pelabuhan,
             akses, risiko, garis pantai, tata ruang) berstatus{" "}
             <span className="font-semibold text-amber-700 dark:text-amber-300">Simulasi</span>{" "}

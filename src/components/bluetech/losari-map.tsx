@@ -17,6 +17,7 @@ import {
   MapContainer,
   Marker,
   Popup,
+  Rectangle,
   TileLayer,
   Tooltip,
   useMap,
@@ -88,6 +89,11 @@ export interface LosariMapProps {
   markers?: LosariPointMarker[];
   focus?: { lat: number; lon: number; zoom?: number; seq: number } | null;
   fitBounds?: [[number, number], [number, number]];
+  fitMaxZoom?: number;
+  surveyOutline?: {
+    bounds: [[number, number], [number, number]];
+    label: string;
+  } | null;
   onMapClick?: (lat: number, lon: number) => void;
   pickedPoint?: { lat: number; lon: number } | null;
   showBasemapToggle?: boolean;
@@ -181,12 +187,14 @@ function makeOnEachFeature(
 function MapController({
   focus,
   fitBounds,
+  fitMaxZoom = 15,
   onReady,
   onCursorMove,
   onMapClick,
 }: {
   focus?: LosariMapProps["focus"];
   fitBounds: [[number, number], [number, number]];
+  fitMaxZoom?: number;
   onReady: (map: L.Map) => void;
   onCursorMove: (pos: [number, number] | null) => void;
   onMapClick?: (lat: number, lon: number) => void;
@@ -204,8 +212,8 @@ function MapController({
   }, [focus, map]);
 
   useEffect(() => {
-    map.fitBounds(fitBounds, { padding: [20, 20], maxZoom: 15 });
-  }, [map, fitBounds]);
+    map.fitBounds(fitBounds, { padding: [24, 24], maxZoom: fitMaxZoom });
+  }, [map, fitBounds, fitMaxZoom]);
 
   useMapEvents({
     mousemove(e) {
@@ -404,6 +412,8 @@ export function LosariMap({
   markers = [],
   focus = null,
   fitBounds = LOSARI_BOUNDS,
+  fitMaxZoom = 15,
+  surveyOutline = null,
   onMapClick,
   pickedPoint = null,
   showBasemapToggle = true,
@@ -479,10 +489,37 @@ export function LosariMap({
         <MapController
           focus={focus}
           fitBounds={fitBounds}
+          fitMaxZoom={fitMaxZoom}
           onReady={handleReady}
           onCursorMove={handleCursorMove}
           onMapClick={onMapClick}
         />
+
+        {/* Garis batas tegas area survei batimetri (mis. pada menu Kesesuaian Pelabuhan) */}
+        {surveyOutline ? (
+          <Rectangle
+            bounds={surveyOutline.bounds}
+            pathOptions={{
+              color: "#0b3d5f",
+              weight: 2.4,
+              dashArray: "7 5",
+              opacity: 0.95,
+              fill: false,
+              interactive: false,
+            }}
+          >
+            <Tooltip
+              permanent
+              direction="top"
+              offset={[0, -4]}
+              className="losari-hover-tooltip"
+            >
+              <span className="text-[11px] font-bold text-ocean-950">
+                {surveyOutline.label}
+              </span>
+            </Tooltip>
+          </Rectangle>
+        ) : null}
 
         {/* Titik terpilih (mode input koordinat Admin) */}
         {pickedPoint ? (

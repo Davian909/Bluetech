@@ -164,8 +164,11 @@ export function PublicSumberData() {
               <code>QC=CHECK</code>, kolom <i>Bottom Elevation - Tide</i>) dan BigTIFF DEM 0,1 m
               direproyeksi dari UTM Zona 50S (<code>EPSG:32750</code>) ke <code>EPSG:4326</code>{" "}
               menggunakan skrip <code className="text-[11px]">scripts/prepare_bathymetry.mjs</code>.
-              Elevasi negatif dikonversi ke kedalaman positif terhadap <b>{PORT_CHART_DATUM}</b>;
-              hasil cross-check Excel vs DEM memiliki <b>RMSE 1,12 cm</b>.
+              Elevasi negatif dikonversi ke kedalaman positif terhadap <b>{PORT_CHART_DATUM}</b>.
+              Karena DEM diinterpolasi dari rangkaian pemeruman USV yang sama, selisih Excel vs DEM
+              (<b>RMSE 1,12 cm</b> pada 886 sampel terhadap grid DEM 1 m; <b>1,33 cm</b> pada DEM
+              0,1 m) merupakan <b>uji konsistensi internal antar berkas olahan</b>, bukan validasi
+              independen terhadap pengukuran lapangan terpisah.
             </p>
           </div>
 
@@ -339,13 +342,19 @@ export function PublicSumberData() {
           </div>
         </div>
 
-        {/* Penafian & Penanggung Jawab */}
+        {/* Penafian, Keterbatasan Cakupan & Penanggung Jawab */}
         <div className="flex flex-col gap-2.5 rounded-xl border border-amber-500/35 bg-amber-500/10 p-4 text-[12px] text-amber-950 dark:text-amber-200">
           <p className="flex items-start gap-2">
             <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-300" />
             <span>
               <b>Batasan &amp; Penafian Wajib:</b> {PORT_SUITABILITY_DISCLAIMER}.
             </span>
+          </p>
+          <p className="border-t border-amber-500/20 pt-2 pl-6 text-[11.5px] leading-relaxed">
+            <b>Keterbatasan Cakupan Survei:</b> Data batimetri USV/DEM dan klasifikasi Kesesuaian
+            Pelabuhan hanya mencakup area survei seluas <b>365 × 360 m</b> (~13,15 Ha kotak batas;
+            ~8,14 Ha piksel DEM valid) di depan Anjungan Pantai Losari, sehingga tidak mewakili
+            kedalaman perairan Makassar di luar batas survei tersebut.
           </p>
           <p className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-amber-500/25 pt-2 text-[11.5px]">
             <span className="inline-flex items-center gap-1.5">

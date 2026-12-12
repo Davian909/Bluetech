@@ -176,7 +176,8 @@ export function PublicBeranda({ onNavigate }: { onNavigate: (key: MenuKey) => vo
               (berbasis kedalaman batimetri LLWS &amp; skenario UKC) serta{" "}
               <b className="text-white">mitigasi kebencanaan dan wisata pesisir</b> untuk wilayah
               studi <b className="text-white">Kawasan Pantai Losari, Makassar</b> (119,38–119,42° BT,
-              5,12–5,16° LS).
+              5,12–5,16° LS), dengan cakupan survei batimetri aktual terbatas pada area{" "}
+              <b className="text-white">365 × 360 m</b> di depan Anjungan Pantai Losari.
             </p>
 
             <div className="mt-1 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[12px] text-white/80">
@@ -264,7 +265,9 @@ export function PublicBeranda({ onNavigate }: { onNavigate: (key: MenuKey) => vo
                 <p className="mt-0.5 font-mono text-[14px] font-bold text-foreground">
                   8.909 titik USV · DEM 0,1 m
                 </p>
-                <p className="text-[11px] text-muted-foreground">Kedalaman 0,00 – 4,17 m LLWS (RMSE 1,12 cm)</p>
+                <p className="text-[11px] text-muted-foreground">
+                  Cakupan survei 365 × 360 m · kedalaman 0,00 – 4,17 m LLWS (uji konsistensi DEM–Excel 1,12 cm)
+                </p>
               </div>
               <div className="pub-row rounded-xl p-3">
                 <p className="text-[10.5px] font-semibold text-muted-foreground">Skenario UKC (PIANC 121 &amp; PM 129/2016)</p>

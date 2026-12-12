@@ -244,6 +244,16 @@ export function PortClickInfoCard({
   );
 }
 
+const SURVEY_AREA_BOUNDS: [[number, number], [number, number]] = [
+  [-5.141743, 119.40168],
+  [-5.138477, 119.404962],
+];
+
+const SURVEY_OUTLINE = {
+  bounds: SURVEY_AREA_BOUNDS,
+  label: "Area survei",
+};
+
 export function PublicPelabuhan({ onNavigate }: { onNavigate: (key: MenuKey) => void }) {
   const [manifest, setManifest] = useState<LosariManifest | null>(null);
   const [grid, setGrid] = useState<PortSuitabilityGridData | null>(null);
@@ -259,12 +269,7 @@ export function PublicPelabuhan({ onNavigate }: { onNavigate: (key: MenuKey) => 
     loadStoredLayerState("pelabuhan"),
   );
   const [focus, setFocus] = useState<{ lat: number; lon: number; zoom?: number; seq: number } | null>(
-    () => ({
-      lat: LOSARI_SURVEY_BATHY_CENTER[0],
-      lon: LOSARI_SURVEY_BATHY_CENTER[1],
-      zoom: 16,
-      seq: 1,
-    }),
+    null,
   );
   const [clickedCoord, setClickedCoord] = useState<{ lat: number; lon: number } | null>(null);
   const [metodeOpen, setMetodeOpen] = useState(false);
@@ -463,7 +468,7 @@ export function PublicPelabuhan({ onNavigate }: { onNavigate: (key: MenuKey) => 
     setFocus({
       lat: LOSARI_SURVEY_BATHY_CENTER[0],
       lon: LOSARI_SURVEY_BATHY_CENTER[1],
-      zoom: 16,
+      zoom: 17,
       seq: Date.now(),
     });
   }, []);
@@ -601,6 +606,13 @@ export function PublicPelabuhan({ onNavigate }: { onNavigate: (key: MenuKey) => 
 
         <div className="flex flex-col gap-4">
           <div className="pub-card overflow-hidden rounded-2xl p-3">
+            <p className="mb-2 flex flex-wrap items-center justify-between gap-2 px-1 text-[12px] font-medium text-muted-foreground">
+              <span>Cakupan survei: 365 x 360 m di depan Anjungan Pantai Losari</span>
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-ocean-800 dark:text-ocean-200">
+                <span className="inline-block h-2.5 w-4 rounded-[2px] border-[1.5px] border-dashed border-[#0b3d5f]" />
+                Batas Area Survei
+              </span>
+            </p>
             <LosariMapNoSsr
               height="560px"
               basemap={basemap}
@@ -615,6 +627,9 @@ export function PublicPelabuhan({ onNavigate }: { onNavigate: (key: MenuKey) => 
               extraGeojsons={extraGeojsons}
               markers={markers}
               focus={focus}
+              fitBounds={SURVEY_AREA_BOUNDS}
+              fitMaxZoom={18}
+              surveyOutline={SURVEY_OUTLINE}
               pickedPoint={clickedCoord}
               onMapClick={handleMapClick}
               bottomRightSlot={

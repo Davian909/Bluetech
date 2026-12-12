@@ -63,7 +63,7 @@ export const DATA_PROVENANCE_REGISTRY: DatasetProvenanceRecord[] = [
     processingScript: "scripts/prepare_bathymetry.mjs",
     lastUpdated: "2026-12-12",
     qualityNote:
-      "Tag CRS header TIFF kosong; diverifikasi sesuai UTM 50S dengan RMSE 1,12 cm terhadap 886 sampel Excel USV.",
+      "Tag CRS header TIFF kosong; keselarasan UTM 50S dicek lewat uji konsistensi internal terhadap 886 sampel Excel USV (RMSE 1,12 cm; bukan validasi independen karena DEM berasal dari survei yang sama). Cakupan terbatas pada area survei 365×360 m.",
     publiclyShown: true,
   },
   {
