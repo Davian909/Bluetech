@@ -65,6 +65,7 @@ export function PublicPariwisata({ onNavigate }: { onNavigate: (key: MenuKey) =>
   const [zonaGeo, setZonaGeo] = useState<GeoJSON.FeatureCollection | null>(null);
   const [zonaMitigasiGeo, setZonaMitigasiGeo] = useState<GeoJSON.FeatureCollection | null>(null);
   const [liveAtraksi, setLiveAtraksi] = useState<AtraksiItem[] | null>(null);
+  const [visibleDatasetSlugs, setVisibleDatasetSlugs] = useState<Set<string> | null>(null);
   const [filterKelas, setFilterKelas] = useState<FilterKelas>("Semua");
   const [layerState, setLayerState] = useState<UnifiedMapLayerState>(() =>
     loadStoredLayerState("wisata"),
@@ -80,11 +81,17 @@ export function PublicPariwisata({ onNavigate }: { onNavigate: (key: MenuKey) =>
       fetch("/api/attractions", { cache: "no-store" })
         .then((r) => (r.ok ? r.json() : null))
         .catch(() => null),
+      fetch("/api/datasets?public=1", { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null),
     ])
-      .then(([m, z, attrResp]) => {
+      .then(([m, z, attrResp, dsResp]) => {
         if (!mounted) return;
         setManifest(m);
         setZonaGeo(z);
+        if (Array.isArray(dsResp?.items)) {
+          setVisibleDatasetSlugs(new Set(dsResp.items.map((d: { slug: string }) => d.slug)));
+        }
         if (Array.isArray(attrResp?.items)) {
           setLiveAtraksi(
             attrResp.items.map(
@@ -181,17 +188,19 @@ export function PublicPariwisata({ onNavigate }: { onNavigate: (key: MenuKey) =>
   const mapRasters = useMemo<LosariRasterOverlay[]>(() => {
     if (!manifest) return [];
     const out: LosariRasterOverlay[] = [];
-    if (layerState.showHazard) {
+    const allowed = (id: string) => !visibleDatasetSlugs || visibleDatasetSlugs.has(id);
+    if (layerState.showHazard && allowed(layerState.hazardId)) {
       const r = manifest.rasters.find((x) => x.id === layerState.hazardId);
       if (r) out.push({ id: r.id, url: r.url, bounds: r.bounds, opacity: layerState.hazardOpacity, zIndex: 210 });
     }
-    if (layerState.showPotensiWisataRaster) {
+    if (layerState.showPotensiWisataRaster && allowed("potensi_wisata")) {
       const r = manifest.rasters.find((x) => x.id === "potensi_wisata");
       if (r) out.push({ id: r.id, url: r.url, bounds: r.bounds, opacity: layerState.potensiWisataRasterOpacity, zIndex: 220 });
     }
     return out;
   }, [
     manifest,
+    visibleDatasetSlugs,
     layerState.showHazard,
     layerState.hazardId,
     layerState.hazardOpacity,

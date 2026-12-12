@@ -4,8 +4,9 @@
  * Kartu Destinasi Wisata Berfoto (Spesifikasi 4.4) — dipakai bersama untuk:
  *   - Kartu HOVER (thumbnail 480 px, kategori, nama, 1–2 baris deskripsi singkat)
  *   - Kartu KLIK / PIN (foto penuh, deskripsi lengkap, koordinat, kredit bila ada)
- * Dilengkapi skeleton saat memuat, rasio 16:10 tetap, lazy-load, serta fallback netral
- * bila foto kosong atau gagal dimuat (tidak pernah menampilkan ikon gambar rusak).
+ * Diperkuat agar foto langsung tampil andal di dalam Leaflet Popup/Tooltip
+ * (termasuk saat gambar sudah berada di cache browser) dengan fallback netral
+ * bila foto kosong atau gagal dimuat.
  */
 
 import { useState } from "react";
@@ -37,8 +38,8 @@ function DestinationPhotoFrame({
   alt: string;
   compact: boolean;
 }) {
-  const [loaded, setLoaded] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const failed = Boolean(src && failedSrc === src);
 
   return (
     <div
@@ -48,23 +49,15 @@ function DestinationPhotoFrame({
       )}
     >
       {src && !failed ? (
-        <>
-          {!loaded ? (
-            <div className="absolute inset-0 animate-pulse bg-ocean-100/80 dark:bg-ocean-800/70" />
-          ) : null}
-          <img
-            src={src}
-            alt={alt}
-            loading="lazy"
-            decoding="async"
-            onLoad={() => setLoaded(true)}
-            onError={() => setFailed(true)}
-            className={cn(
-              "size-full object-cover object-center transition-opacity duration-200",
-              loaded ? "opacity-100" : "opacity-0",
-            )}
-          />
-        </>
+        <img
+          key={src}
+          src={src}
+          alt={alt}
+          loading="eager"
+          decoding="async"
+          onError={() => setFailedSrc(src)}
+          className="block size-full object-cover object-center"
+        />
       ) : (
         <div className="flex size-full flex-col items-center justify-center gap-1 text-muted-foreground/75">
           <ImageOff className={compact ? "size-4" : "size-5"} />

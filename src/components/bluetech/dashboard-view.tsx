@@ -17,7 +17,7 @@ import {
   Siren,
 } from "lucide-react";
 import type { MenuKey } from "@/lib/bluetech-data";
-import { fetchManifest, type LosariManifest } from "@/lib/losari-data";
+import { fetchManifest, resolveDestinationVisual, type LosariManifest } from "@/lib/losari-data";
 import { LosariMapNoSsr, type LosariPointMarker, type LosariRasterOverlay } from "./losari-map-loader";
 import { NauticalChartCardNoSsr } from "./nautical-chart-loader";
 import { Card, PageHeader, StatusBadge } from "./page-ui";
@@ -42,10 +42,12 @@ interface DashboardSummary {
 
 interface DbAttraction {
   id: string;
+  code?: string | null;
   name: string;
   category: string;
   tourismType: string;
   description: string;
+  operator?: string | null;
   lat: number;
   lon: number;
   active: boolean;
@@ -124,16 +126,32 @@ export function DashboardView({
     () =>
       attractions
         .filter((a) => a.active)
-        .map((a) => ({
-          id: a.id,
-          lat: a.lat,
-          lon: a.lon,
-          title: a.name,
-          category: a.category,
-          description: a.description,
-          color: a.tourismType === "museum" ? "#0f507a" : "#7c3aed",
-          glyph: a.tourismType === "museum" ? "museum" : "art",
-        })),
+        .map((a) => {
+          const vis = resolveDestinationVisual({
+            id: a.id,
+            osm_id: a.code,
+            name: a.name,
+            kategori: a.category,
+            deskripsi: a.description,
+          });
+          return {
+            id: a.id,
+            lat: a.lat,
+            lon: a.lon,
+            title: vis.title,
+            category: vis.category,
+            description: vis.description,
+            longDescription: vis.longDescription,
+            color: a.tourismType === "museum" ? "#0f507a" : "#7c3aed",
+            glyph: a.tourismType === "museum" ? "museum" : "art",
+            photo: vis.photo,
+            thumbnail: vis.thumbnail,
+            photoAlt: vis.alt,
+            credit: vis.credit,
+            extra: a.operator ? `Pengelola: ${a.operator}` : null,
+            dataStatus: "asli",
+          };
+        }),
     [attractions],
   );
 

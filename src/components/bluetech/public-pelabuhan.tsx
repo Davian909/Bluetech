@@ -261,6 +261,8 @@ export function PublicPelabuhan({ onNavigate }: { onNavigate: (key: MenuKey) => 
   const [zonaWisataGeo, setZonaWisataGeo] = useState<GeoJSON.FeatureCollection | null>(null);
   const [zonaMitigasiGeo, setZonaMitigasiGeo] = useState<GeoJSON.FeatureCollection | null>(null);
   const [atraksiList, setAtraksiList] = useState<AtraksiItem[]>([]);
+  const [visibleDatasetSlugs, setVisibleDatasetSlugs] = useState<Set<string> | null>(null);
+  const [portAdminNote, setPortAdminNote] = useState<string>("");
   const [loadingMsg, setLoadingMsg] = useState<string | null>("Memuat grid kesesuaian pelabuhan...");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -274,16 +276,82 @@ export function PublicPelabuhan({ onNavigate }: { onNavigate: (key: MenuKey) => 
   const [clickedCoord, setClickedCoord] = useState<{ lat: number; lon: number } | null>(null);
   const [metodeOpen, setMetodeOpen] = useState(false);
 
-  // Muat data inti kesesuaian & soundings (ringan ~450 KB total)
+  // Muat data inti kesesuaian, soundings, atraksi live (/api/attractions), dataset publik, & acuan UKC Admin
   useEffect(() => {
     let mounted = true;
-    Promise.all([fetchPortSuitabilityData(), fetchBathySoundings(), fetchManifest()])
-      .then(([g, snd, m]) => {
+    Promise.all([
+      fetchPortSuitabilityData(),
+      fetchBathySoundings(),
+      fetchManifest(),
+      fetch("/api/attractions", { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null),
+      fetch("/api/datasets?public=1", { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null),
+      fetch("/api/settings/public", { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null),
+    ])
+      .then(([g, snd, m, attrResp, dsResp, pubSet]) => {
         if (!mounted) return;
         setGrid(g);
         setSoundings(snd.allPoints ?? snd.levels.z18);
         setManifest(m);
-        setAtraksiList(m.vectors.ringkasan.atraksiWisata ?? []);
+        if (Array.isArray(attrResp?.items)) {
+          setAtraksiList(
+            attrResp.items.map(
+              (it: {
+                id: string;
+                code?: string | null;
+                name: string;
+                category: string;
+                tourismType: string;
+                description: string;
+                operator?: string | null;
+                lat: number;
+                lon: number;
+              }) => ({
+                id: it.id,
+                osm_id: it.code ?? it.id,
+                name: it.name,
+                original_name: it.name,
+                tourism: it.tourismType,
+                kategori: it.category,
+                artwork_type: null,
+                operator: it.operator ?? null,
+                deskripsi: it.description,
+                lat: it.lat,
+                lon: it.lon,
+              }),
+            ),
+          );
+        } else {
+          setAtraksiList(m.vectors.ringkasan.atraksiWisata ?? []);
+        }
+        if (Array.isArray(dsResp?.items)) {
+          setVisibleDatasetSlugs(
+            new Set(dsResp.items.map((d: { slug: string }) => d.slug)),
+          );
+        }
+        if (pubSet && typeof pubSet.portAdminNote === "string") {
+          setPortAdminNote(pubSet.portAdminNote);
+        }
+        if (
+          pubSet &&
+          (pubSet.portDefaultUkc === 10 ||
+            pubSet.portDefaultUkc === 15 ||
+            pubSet.portDefaultUkc === 20)
+        ) {
+          try {
+            const hasSessionChoice = Boolean(
+              window.sessionStorage.getItem("bluetech-layer-pelabuhan-v1"),
+            );
+            if (!hasSessionChoice) {
+              setLayerState((prev) => ({ ...prev, ukcPct: pubSet.portDefaultUkc }));
+            }
+          } catch {}
+        }
         setLoadingMsg(null);
       })
       .catch((e) => {
@@ -354,11 +422,12 @@ export function PublicPelabuhan({ onNavigate }: { onNavigate: (key: MenuKey) => 
     ],
   );
 
-  // Lazy raster overlay (Bahaya dropdown + Potensi Wisata Lanjutan)
+  // Lazy raster overlay (Bahaya dropdown + Potensi Wisata Lanjutan — hormati toggle Tampil Publik dari Admin)
   const mapRasters = useMemo<LosariRasterOverlay[]>(() => {
     if (!manifest) return [];
     const out: LosariRasterOverlay[] = [];
-    if (layerState.showHazard) {
+    const allowed = (id: string) => !visibleDatasetSlugs || visibleDatasetSlugs.has(id);
+    if (layerState.showHazard && allowed(layerState.hazardId)) {
       const r = manifest.rasters.find((x) => x.id === layerState.hazardId);
       if (r) {
         out.push({
@@ -370,7 +439,7 @@ export function PublicPelabuhan({ onNavigate }: { onNavigate: (key: MenuKey) => 
         });
       }
     }
-    if (layerState.showPotensiWisataRaster) {
+    if (layerState.showPotensiWisataRaster && allowed("potensi_wisata")) {
       const r = manifest.rasters.find((x) => x.id === "potensi_wisata");
       if (r) {
         out.push({
@@ -385,6 +454,7 @@ export function PublicPelabuhan({ onNavigate }: { onNavigate: (key: MenuKey) => 
     return out;
   }, [
     manifest,
+    visibleDatasetSlugs,
     layerState.showHazard,
     layerState.hazardId,
     layerState.hazardOpacity,
@@ -538,8 +608,17 @@ export function PublicPelabuhan({ onNavigate }: { onNavigate: (key: MenuKey) => 
           Klasifikasi zona menggunakan aturan keselamatan lunas deterministik{" "}
           <b className="font-mono text-foreground">Kedalaman ({PORT_CHART_DATUM}) ≥ Draft × (1 + UKC)</b>{" "}
           dari data batimetri survei USV (8.909 titik) dan DEM 0,1 m (PT. Indonav Tech). Parameter{" "}
-          <b>GT</b> hanya ditampilkan sebagai informasi tambahan — bukan dasar penentuan kelas.
+          <b>GT</b> hanya ditampilkan sebagai informasi tambahan (indikatif, belum bersumber) — bukan dasar penentuan kelas.
         </p>
+
+        {portAdminNote ? (
+          <div className="flex items-start gap-2 rounded-xl border border-ocean-500/25 bg-ocean-500/8 px-3.5 py-2.5 text-[12px] leading-relaxed text-foreground/90">
+            <Info className="mt-0.5 size-4 shrink-0 text-ocean-600 dark:text-ocean-300" />
+            <p>
+              <b>Catatan Pengelola:</b> {portAdminNote}
+            </p>
+          </div>
+        ) : null}
 
         {/* Pemilih Skenario Gross UKC (10% / 15% / 20%) */}
         <div className="pub-card grid gap-3 rounded-2xl p-4 md:grid-cols-3">

@@ -110,6 +110,7 @@ export function PublicPeta({ onNavigate }: { onNavigate?: (key: MenuKey) => void
   const [suitGrid, setSuitGrid] = useState<PortSuitabilityGridData | null>(null);
   const [soundings, setSoundings] = useState<SoundingTuple[]>([]);
   const [atraksiList, setAtraksiList] = useState<AtraksiItem[]>([]);
+  const [visibleDatasetSlugs, setVisibleDatasetSlugs] = useState<Set<string> | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const [basemap, setBasemap] = useState<LosariBasemap>("standard");
@@ -119,7 +120,7 @@ export function PublicPeta({ onNavigate }: { onNavigate?: (key: MenuKey) => void
   const [focus, setFocus] = useState<{ lat: number; lon: number; zoom?: number; seq: number } | null>(null);
   const [clickedCoord, setClickedCoord] = useState<{ lat: number; lon: number } | null>(null);
 
-  // Muat ringan awal: hanya manifest + atraksi (default ON) — layer berat lain dimuat malas (lazy)
+  // Muat ringan awal: manifest + atraksi + katalog dataset publik aktif — layer berat lain dimuat malas (lazy)
   useEffect(() => {
     let mounted = true;
     Promise.all([
@@ -127,10 +128,16 @@ export function PublicPeta({ onNavigate }: { onNavigate?: (key: MenuKey) => void
       fetch("/api/attractions", { cache: "no-store" })
         .then((r) => (r.ok ? r.json() : null))
         .catch(() => null),
+      fetch("/api/datasets?public=1", { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null),
     ])
-      .then(([m, attrResp]) => {
+      .then(([m, attrResp, dsResp]) => {
         if (!mounted) return;
         setManifest(m);
+        if (Array.isArray(dsResp?.items)) {
+          setVisibleDatasetSlugs(new Set(dsResp.items.map((d: { slug: string }) => d.slug)));
+        }
         if (Array.isArray(attrResp?.items)) {
           setAtraksiList(
             attrResp.items.map(
@@ -253,13 +260,15 @@ export function PublicPeta({ onNavigate }: { onNavigate?: (key: MenuKey) => void
 
   const activeHazardMeta = useMemo(() => {
     if (!layerState.showHazard || !manifest) return null;
+    if (visibleDatasetSlugs && !visibleDatasetSlugs.has(layerState.hazardId)) return null;
     return manifest.rasters.find((r) => r.id === layerState.hazardId) ?? null;
-  }, [layerState.showHazard, layerState.hazardId, manifest]);
+  }, [layerState.showHazard, layerState.hazardId, manifest, visibleDatasetSlugs]);
 
   const activePotensiMeta = useMemo(() => {
     if (!layerState.showPotensiWisataRaster || !manifest) return null;
+    if (visibleDatasetSlugs && !visibleDatasetSlugs.has("potensi_wisata")) return null;
     return manifest.rasters.find((r) => r.id === "potensi_wisata") ?? null;
-  }, [layerState.showPotensiWisataRaster, manifest]);
+  }, [layerState.showPotensiWisataRaster, manifest, visibleDatasetSlugs]);
 
   const mapRasters = useMemo<LosariRasterOverlay[]>(() => {
     const out: LosariRasterOverlay[] = [];

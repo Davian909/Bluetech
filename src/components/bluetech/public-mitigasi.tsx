@@ -39,6 +39,7 @@ import {
   formatTanggalWaktuId,
   LOSARI_SURVEY_BATHY_CENTER,
   resolveDestinationVisual,
+  type AtraksiItem,
   type LosariManifest,
   type PasangSurutDeretData,
   type PasangSurutEkstremData,
@@ -105,6 +106,8 @@ export function PublicMitigasi() {
   const [manifest, setManifest] = useState<LosariManifest | null>(null);
   const [mitigasiGeo, setMitigasiGeo] = useState<GeoJSON.FeatureCollection | null>(null);
   const [wisataGeo, setWisataGeo] = useState<GeoJSON.FeatureCollection | null>(null);
+  const [atraksiList, setAtraksiList] = useState<AtraksiItem[]>([]);
+  const [visibleDatasetSlugs, setVisibleDatasetSlugs] = useState<Set<string> | null>(null);
   const [ekstrem, setEkstrem] = useState<PasangSurutEkstremData | null>(null);
   const [deret, setDeret] = useState<PasangSurutDeretData | null>(null);
 
@@ -132,13 +135,53 @@ export function PublicMitigasi() {
       fetchZonaMitigasi(),
       fetchPasangSurutEkstrem(),
       fetchPasangSurutDeret(),
+      fetch("/api/attractions", { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null),
+      fetch("/api/datasets?public=1", { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null),
     ])
-      .then(([m, g, e, d]) => {
+      .then(([m, g, e, d, attrResp, dsResp]) => {
         if (!mounted) return;
         setManifest(m);
         setMitigasiGeo(g);
         setEkstrem(e);
         setDeret(d);
+        if (Array.isArray(attrResp?.items)) {
+          setAtraksiList(
+            attrResp.items.map(
+              (it: {
+                id: string;
+                code?: string | null;
+                name: string;
+                category: string;
+                tourismType: string;
+                description: string;
+                operator?: string | null;
+                lat: number;
+                lon: number;
+              }) => ({
+                id: it.id,
+                osm_id: it.code ?? it.id,
+                name: it.name,
+                original_name: it.name,
+                tourism: it.tourismType,
+                kategori: it.category,
+                artwork_type: null,
+                operator: it.operator ?? null,
+                deskripsi: it.description,
+                lat: it.lat,
+                lon: it.lon,
+              }),
+            ),
+          );
+        } else {
+          setAtraksiList(m.vectors.ringkasan.atraksiWisata ?? []);
+        }
+        if (Array.isArray(dsResp?.items)) {
+          setVisibleDatasetSlugs(new Set(dsResp.items.map((x: { slug: string }) => x.slug)));
+        }
         if (d.tanggalTersedia.length > 0 && !d.tanggalTersedia.includes("2026-11-26")) {
           setTanggalPilih(d.tanggalTersedia[0]);
         }
@@ -191,17 +234,19 @@ export function PublicMitigasi() {
   const mapRasters = useMemo<LosariRasterOverlay[]>(() => {
     if (!manifest) return [];
     const out: LosariRasterOverlay[] = [];
-    if (layerState.showHazard) {
+    const allowed = (id: string) => !visibleDatasetSlugs || visibleDatasetSlugs.has(id);
+    if (layerState.showHazard && allowed(layerState.hazardId)) {
       const r = manifest.rasters.find((x) => x.id === layerState.hazardId);
       if (r) out.push({ id: r.id, url: r.url, bounds: r.bounds, opacity: layerState.hazardOpacity, zIndex: 210 });
     }
-    if (layerState.showPotensiWisataRaster) {
+    if (layerState.showPotensiWisataRaster && allowed("potensi_wisata")) {
       const r = manifest.rasters.find((x) => x.id === "potensi_wisata");
       if (r) out.push({ id: r.id, url: r.url, bounds: r.bounds, opacity: layerState.potensiWisataRasterOpacity, zIndex: 220 });
     }
     return out;
   }, [
     manifest,
+    visibleDatasetSlugs,
     layerState.showHazard,
     layerState.hazardId,
     layerState.hazardOpacity,
@@ -224,8 +269,8 @@ export function PublicMitigasi() {
   }, [layerState.showZonaWisata, layerState.zonaWisataOpacity, wisataGeo]);
 
   const markers = useMemo<LosariPointMarker[]>(() => {
-    if (!layerState.showTitikWisata || !manifest) return [];
-    return (manifest.vectors.ringkasan.atraksiWisata ?? []).map((a) => {
+    if (!layerState.showTitikWisata) return [];
+    return atraksiList.map((a) => {
       const vis = resolveDestinationVisual(a);
       return {
         id: `mit-attr-${a.id}`,
@@ -241,10 +286,11 @@ export function PublicMitigasi() {
         thumbnail: vis.thumbnail,
         photoAlt: vis.alt,
         credit: vis.credit,
+        extra: a.operator ? `Pengelola: ${a.operator}` : null,
         dataStatus: "asli",
       };
     });
-  }, [layerState.showTitikWisata, manifest]);
+  }, [layerState.showTitikWisata, atraksiList]);
 
   const geoKey = useMemo(
     () =>

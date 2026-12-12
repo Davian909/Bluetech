@@ -29,8 +29,14 @@ export interface DestinationVisualMeta {
 }
 
 /**
- * Delegasikan pemetaan visual destinasi ke registry tunggal src/lib/destinasi.ts.
+ * Delegasikan pemetaan visual destinasi ke registry tunggal src/lib/destinasi.ts,
+ * sembari menghormati perubahan nama/kategori/deskripsi yang disunting Admin di database.
  */
+const LEGACY_GENERIC_NAMES = new Set([
+  "karya seni — grafiti pesisir losari",
+  "karya seni — patung/instalasi pesisir",
+]);
+
 export function resolveDestinationVisual(item: {
   id?: string;
   osm_id?: string | null;
@@ -39,14 +45,23 @@ export function resolveDestinationVisual(item: {
   deskripsi?: string;
 }): DestinationVisualMeta {
   const rec = resolveDestinationRecord(item);
+  const trimmedName = item.name.trim();
+  const isLegacyName = LEGACY_GENERIC_NAMES.has(trimmedName.toLowerCase());
+  const useDbName = Boolean(trimmedName) && !isLegacyName;
+  const trimmedDesc = (item.deskripsi ?? "").trim();
+  const isGenericSeedDesc =
+    !trimmedDesc ||
+    trimmedDesc.toLowerCase().startsWith("objek wisata tercatat pada") ||
+    trimmedDesc.toLowerCase().startsWith("titik karya seni publik (osm");
+
   return {
-    title: rec.name,
+    title: useDbName ? trimmedName : rec.name,
     photo: rec.originalPhoto,
     thumbnail: rec.thumbnail,
     alt: rec.alt,
-    category: rec.category,
-    description: rec.shortDescription,
-    longDescription: rec.longDescription,
+    category: item.kategori?.trim() || rec.category,
+    description: isGenericSeedDesc ? rec.shortDescription : trimmedDesc,
+    longDescription: isGenericSeedDesc ? rec.longDescription : trimmedDesc,
     credit: rec.credit,
     verified: rec.verified,
   };

@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import { Card, PageHeader, StatusBadge } from "./page-ui";
 import { LosariMapNoSsr, type LosariPointMarker } from "./losari-map-loader";
-import { fetchZonaWisata, LOSARI_CENTER } from "@/lib/losari-data";
+import { fetchZonaWisata, LOSARI_CENTER, resolveDestinationVisual } from "@/lib/losari-data";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
@@ -121,16 +121,32 @@ function WisataCrudManager() {
 
   const markers = useMemo<LosariPointMarker[]>(
     () =>
-      items.map((a) => ({
-        id: a.id,
-        lat: a.lat,
-        lon: a.lon,
-        title: a.active ? a.name : `${a.name} (Nonaktif)`,
-        category: a.category,
-        description: a.description,
-        color: !a.active ? "#94a3b8" : a.tourismType === "museum" ? "#0f507a" : "#7c3aed",
-        glyph: a.tourismType === "museum" ? "museum" : "art",
-      })),
+      items.map((a) => {
+        const vis = resolveDestinationVisual({
+          id: a.id,
+          osm_id: a.code,
+          name: a.name,
+          kategori: a.category,
+          deskripsi: a.description,
+        });
+        return {
+          id: a.id,
+          lat: a.lat,
+          lon: a.lon,
+          title: a.active ? vis.title : `${vis.title} (Nonaktif)`,
+          category: vis.category,
+          description: vis.description,
+          longDescription: vis.longDescription,
+          color: !a.active ? "#94a3b8" : a.tourismType === "museum" ? "#0f507a" : "#7c3aed",
+          glyph: a.tourismType === "museum" ? "museum" : "art",
+          photo: vis.photo,
+          thumbnail: vis.thumbnail,
+          photoAlt: vis.alt,
+          credit: vis.credit,
+          extra: a.operator ? `Pengelola: ${a.operator}` : `Zona: ${a.zoneClass}`,
+          dataStatus: "asli",
+        };
+      }),
     [items],
   );
 
@@ -338,13 +354,39 @@ function WisataCrudManager() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/60">
-                {filtered.map((a) => (
+                {filtered.map((a) => {
+                  const vis = resolveDestinationVisual({
+                    id: a.id,
+                    osm_id: a.code,
+                    name: a.name,
+                    kategori: a.category,
+                    deskripsi: a.description,
+                  });
+                  const thumb = vis.thumbnail ?? vis.photo;
+                  return (
                   <tr key={a.id} className="hover:bg-secondary/35">
                     <td className="py-3 pr-3">
-                      <p className="font-semibold text-foreground">{a.name}</p>
-                      <p className="line-clamp-1 max-w-md text-[11.5px] text-muted-foreground">
-                        {a.description}
-                      </p>
+                      <div className="flex items-center gap-3">
+                        <div className="h-10 w-14 shrink-0 overflow-hidden rounded-lg border border-border/70 bg-secondary">
+                          {thumb ? (
+                            <img
+                              src={thumb}
+                              alt={vis.alt}
+                              className="size-full object-cover"
+                            />
+                          ) : (
+                            <div className="flex size-full items-center justify-center text-[9px] text-muted-foreground">
+                              —
+                            </div>
+                          )}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="font-semibold text-foreground">{vis.title}</p>
+                          <p className="line-clamp-1 max-w-md text-[11.5px] text-muted-foreground">
+                            {vis.description}
+                          </p>
+                        </div>
+                      </div>
                     </td>
                     <td className="py-3 pr-3">
                       <p className="font-medium text-foreground">{a.category}</p>
@@ -385,7 +427,8 @@ function WisataCrudManager() {
                       </div>
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>

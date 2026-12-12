@@ -191,7 +191,7 @@ export function MitigasiBencanaView() {
       }
       toast({
         title: repEditId ? "Laporan warga diperbarui" : "Laporan warga dicatat",
-        description: "Status & catatan petugas langsung tersinkron ke halaman publik.",
+        description: "Status & catatan tindak lanjut petugas berhasil disimpan di database Admin.",
       });
       setRepDialog(false);
       await loadAll();
